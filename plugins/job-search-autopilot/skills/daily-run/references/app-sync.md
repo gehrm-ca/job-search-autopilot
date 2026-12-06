@@ -1,0 +1,57 @@
+# Application sync from Gmail
+
+Keeps one accurate record of every application and where it stands, built from evidence in Gmail. The tracker script is the only writer of stages, and it only moves a stage forward (a closed outcome always wins), so it never undoes the user's own edits.
+
+## Searches (all with `after:YYYY/MM/DD` for the lookback; exclude drafts)
+
+1. Receipts: `("thank you for applying" OR "thanks for applying" OR "application received" OR "received your application" OR "thank you for your application" OR "application submitted" OR "thank you for your interest") -from:me`
+2. ATS senders: `from:(greenhouse.io OR greenhouse-mail.io OR lever.co OR ashbyhq.com OR myworkday.com OR icims.com OR smartrecruiters.com OR jobvite.com OR successfactors.com OR workable.com OR bamboohr.com OR rippling.com OR taleo.net OR oraclecloud.com OR paylocity.com OR dover.com OR wellfound.com)`
+3. Movement: `(interview OR "phone screen" OR "next steps" OR schedule OR availability OR calendly OR goodtime OR "invitation:" OR "take-home" OR assessment OR "speak with you") -category:promotions -from:me`
+4. Outcomes: `(unfortunately OR "not moving forward" OR "move forward with other" OR "other candidates" OR "not been selected" OR "no longer under consideration" OR "position has been filled" OR offer) -from:me`
+5. Their side: `in:sent (interview OR resume OR application OR role OR position OR availability)`
+6. Each live process by name: for every tracker row in Screening, Interviewing or Final round, search `"<company>"` so nothing in a thread is missed.
+
+## Read before you log
+
+Search results show only part of a thread. Open every candidate thread in full before writing an event. Never log a rejection, interview or offer from a snippet. Take the company, exact role title and requisition id from the email body.
+
+## Stage mapping
+
+| Evidence | stage |
+|---|---|
+| ATS receipt, "we received your application", an agency saying it submitted them | Applied |
+| A referral notice | Applied (channel: Referral) |
+| A recruiter or hiring manager invites, schedules or holds a first call | Screening |
+| A case, take-home, panel or interview round is scheduled | Interviewing |
+| Final round, onsite, or "last step" | Final round |
+| An offer, verbal or written | Offer |
+| A rejection or "not moving forward" | Rejected |
+| The requisition was cancelled or filled | Closed |
+| They withdrew (their sent mail) | Withdrawn |
+
+A reschedule keeps the stage; put the new time in `next_step` and `interview_note`.
+
+Never log job alerts, newsletters, webinars, course marketing, surveys or "complete your profile" nudges.
+
+## Events file
+
+`data/events/<date>.json`, a list:
+
+```json
+[{"company": "Orbit Analytics", "role": "Group Product Manager", "stage": "Interviewing",
+  "event_date": "2026-12-01", "stage_date": "2026-12-04", "channel": "Referral",
+  "contact": "Dana Lee <dana@orbit.example>", "next_step": "Product sense interview, Thu 10:00",
+  "next_step_due": "2026-12-04", "interview_note": "R1 product sense 12/4 10:00",
+  "note": "\"We'd love to set up a product sense interview\""}]
+```
+
+Required: company, role, stage, event_date. Add `id` (the tracker id) when the match is ambiguous. Then:
+
+```
+python3 tools/tracker.py apply-events data/events/<date>.json --dry-run
+python3 tools/tracker.py apply-events data/events/<date>.json
+```
+
+If the dry run shows a NEW row that should have matched an existing one, add its `id` to the event and run again.
+
+If Google Calendar is connected, add interview times found here to the digest's "Coming up" (do not create calendar events unless the user asked for that).

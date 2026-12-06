@@ -1,0 +1,1 @@
+# Companies to leave out of connection matches (one per line), e.g. your current employer

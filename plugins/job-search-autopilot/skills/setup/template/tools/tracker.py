@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+"""The application tracker: data/tracker.csv (one row per role), plus the run log.
+
+  python3 tools/tracker.py add --company X --role Y [--url U --source S --location L --work-model M
+                               --salary $ --fit N --access A --score N --status S --channel C --notes T]
+  python3 tools/tracker.py add-json data/matches/YYYY-MM-DD.json      bulk upsert of scored roles
+  python3 tools/tracker.py update <id> [--status S] [--note T] [--force] [--<field> value ...]
+  python3 tools/tracker.py seen --company X --role Y [--url U]          exit 0 + id if already tracked
+  python3 tools/tracker.py list [--status S] [--group G] [--json]
+  python3 tools/tracker.py stats [--json]                               funnel, this week, response rate
+  python3 tools/tracker.py followups [--days 7]                         applied rows with no movement
+  python3 tools/tracker.py apply-events data/events/YYYY-MM-DD.json [--dry-run]   Gmail status sync
+  python3 tools/tracker.py log-run --found N --shortlisted N --packages N --applied N --notes "..."
+  python3 tools/tracker.py export-xlsx [out.xlsx]                       needs openpyxl (optional)
+
+Statuses move forward only (a closed outcome always wins); pass --force to move one back by hand.
+Every write backs up the tracker once a day to data/backups/. Idempotent: re-running changes nothing.
+"""
+import argparse, datetime as dt, json, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import ROOT, TRACKER, RUNLOG, read_csv, write_csv, backup, today, now_iso, similar  # noqa: E402
+
+FIELDS = ["id", "company", "role", "location", "work_model", "salary", "source", "url", "date_found",
+          "fit", "access", "score", "status", "status_date", "applied_date", "channel", "contact",
+          "next_step", "next_step_due", "last_activity", "interviews", "package", "outcome", "notes", "updated"]
+
+# status -> (rank, group). Groups drive the dashboard's pipeline columns.
+STATUSES = {
+    "Found": (0, "Lead"), "Shortlisted": (1, "Lead"), "Package ready": (2, "Lead"),
+    "Ready to submit": (3, "Lead"),
+    "Applied": (4, "Applied"), "Screening": (5, "Screening"), "Interviewing": (6, "Interviewing"),
+    "Final round": (7, "Interviewing"), "Offer": (8, "Offer"), "Accepted": (9, "Offer"),
+    "Skipped": (99, "Closed"), "Rejected": (99, "Closed"), "Withdrawn": (99, "Closed"),
+    "Ghosted": (99, "Closed"), "Closed": (99, "Closed"), "Declined": (99, "Closed"),
+}
+ALIASES = {"recruiter screen": "Screening", "hiring manager screen": "Screening", "phone screen": "Screening",
+           "interview": "Interviewing", "onsite": "Final round", "final": "Final round",
+           "offer received": "Offer", "offer accepted": "Accepted", "rejected by company": "Rejected",
+           "position closed": "Closed", "filled": "Closed", "withdrew": "Withdrawn", "skip": "Skipped",
+           "package": "Package ready", "ready": "Ready to submit", "queued": "Ready to submit"}
+CLOSED = {s for s, (_, g) in STATUSES.items() if g == "Closed"}
+RESPONDED = {"Screening", "Interviewing", "Final round", "Offer", "Accepted"}
+
+
+def canon_status(s: str) -> str:
+    if not s:
+        return ""
+    for k in STATUSES:
+        if k.lower() == s.strip().lower():
+            return k
+    a = ALIASES.get(s.strip().lower())
+    if a:
+        return a
+    raise SystemExit(f"unknown status {s!r}; use one of: {', '.join(STATUSES)}")
+
+
+def load():
+    fields, rows = read_csv(TRACKER)
+    return rows
+
+
+def save(rows, tag=""):
+    backup(TRACKER, tag)
+    write_csv(TRACKER, FIELDS, rows)
+
+
+def next_id(rows) -> str:
+    n = max([int(r["id"][1:]) for r in rows if r.get("id", "").startswith("J") and r["id"][1:].isdigit()] or [0])
+    return f"J{n + 1:04d}"
+
+
+def find(rows, company="", role="", url="", rid=""):
+    if rid:
+        return next((r for r in rows if r["id"] == rid), None)
+    url = (url or "").strip().rstrip("/")
+    if url:
+        hit = next((r for r in rows if r.get("url", "").strip().rstrip("/") == url), None)
+        if hit:
+            return hit
+    best, best_s = None, 0.0
+    for r in rows:
+        if similar(r.get("company", ""), company) < 0.8:
+            continue
+        s = similar(r.get("role", ""), role)
+        if s > best_s:
+            best, best_s = r, s
+    return best if best_s >= 0.85 else None
+
+
+def advance(row, status, force=False) -> bool:
+    """Move row to status if it is forward (or force). Returns True when changed."""
+    status = canon_status(status)
+    cur = row.get("status") or "Found"
+    if cur == status:
+        return False
+    if not force:
+        if cur in CLOSED and cur != "Skipped":
+            return False
+        if status not in CLOSED and STATUSES[status][0] < STATUSES.get(cur, (0, ""))[0]:
+            return False
+    row["status"], row["status_date"] = status, today()
+    if STATUSES[status][0] >= STATUSES["Applied"][0] and status not in ("Skipped",) and not row.get("applied_date"):
+        if status != "Withdrawn" or cur in ("Applied", "Screening", "Interviewing", "Final round", "Offer"):
+            row["applied_date"] = today()
+    return True
+
+
+def add_note(row, text):
+    if text:
+        row["notes"] = (row.get("notes", "") + (" | " if row.get("notes") else "") + f"[{today()}] {text}").strip()
+
+
+def cmd_add(a):
+    rows = load()
+    hit = find(rows, a.company, a.role, a.url)
+    if hit:
+        print(f"exists {hit['id']} ({hit['status']}): {hit['company']} | {hit['role']}")
+        return 0
+    row = {k: "" for k in FIELDS}
+    row.update(id=next_id(rows), company=a.company, role=a.role, url=a.url or "", source=a.source or "",
+               location=a.location or "", work_model=a.work_model or "", salary=a.salary or "",
+               fit=a.fit or "", access=a.access or "", score=a.score or "", channel=a.channel or "",
+               date_found=today(), status=canon_status(a.status or "Found"), status_date=today(),
+               last_activity=today(), updated=now_iso())
+    if row["status"] == "Applied":
+        row["applied_date"] = today()
+    add_note(row, a.notes)
+    rows.append(row)
+    save(rows)
+    print(f"added {row['id']}: {row['company']} | {row['role']} ({row['status']})")
+    return 0
+
+
+def cmd_add_json(a):
+    items = json.loads(Path(a.file).read_text(encoding="utf-8"))
+    if isinstance(items, dict):
+        items = items.get("roles") or items.get("matches") or []
+    rows, added, updated = load(), 0, 0
+    for it in items:
+        hit = find(rows, it.get("company", ""), it.get("role", ""), it.get("url", ""))
+        if hit:
+            changed = False
+            for k in ("fit", "access", "score", "salary", "location", "work_model", "package", "contact"):
+                if it.get(k) not in (None, "") and str(it[k]) != hit.get(k, ""):
+                    hit[k] = str(it[k]); changed = True
+            if it.get("status") and advance(hit, it["status"]):
+                changed = True
+            if changed:
+                hit["updated"] = now_iso(); updated += 1
+            continue
+        row = {k: "" for k in FIELDS}
+        for k in FIELDS:
+            if it.get(k) not in (None, ""):
+                row[k] = str(it[k])
+        row["id"] = next_id(rows)
+        row["status"] = canon_status(it.get("status") or "Found")
+        row["date_found"] = it.get("date_found") or today()
+        row["status_date"] = today()
+        row["last_activity"] = row["date_found"] if row["date_found"] <= today() else today()
+        row["updated"] = now_iso()
+        row["notes"] = ""
+        add_note(row, it.get("notes") or it.get("why") or "")
+        rows.append(row); added += 1
+    save(rows)
+    print(f"{added} added, {updated} updated ({len(rows)} rows)")
+    return 0
+
+
+def cmd_update(a, extra):
+    rows = load()
+    row = find(rows, rid=a.id)
+    if not row:
+        raise SystemExit(f"no row {a.id}")
+    changed = False
+    if a.status:
+        changed |= advance(row, a.status, a.force)
+    it = iter(extra)
+    explicit = set()
+    for k in it:
+        key = k.lstrip("-").replace("-", "_")
+        if key not in FIELDS or key == "id":
+            raise SystemExit(f"unknown field {k}")
+        row[key] = next(it, ""); changed = True; explicit.add(key)
+    if a.note:
+        add_note(row, a.note); changed = True
+    if changed:
+        if "last_activity" not in explicit:
+            row["last_activity"] = today()
+        row["updated"] = now_iso()
+        save(rows)
+    print(f"{row['id']}: {row['company']} | {row['role']} -> {row['status']}{'' if changed else ' (no change)'}")
+    return 0
+
+
+def cmd_seen(a):
+    hit = find(load(), a.company, a.role, a.url)
+    if hit:
+        print(f"{hit['id']} {hit['status']}")
+        return 0
+    return 1
+
+
+def days_since(d):
+    try:
+        return (dt.date.today() - dt.date.fromisoformat(d[:10])).days
+    except Exception:
+        return None
+
+
+def cmd_list(a):
+    rows = load()
+    if a.status:
+        s = canon_status(a.status); rows = [r for r in rows if r["status"] == s]
+    if a.group:
+        rows = [r for r in rows if STATUSES.get(r["status"], (0, ""))[1].lower() == a.group.lower()]
+    if a.json:
+        print(json.dumps(rows, indent=1)); return 0
+    for r in rows:
+        print(f"{r['id']}  {r['status']:<15} {r['company'][:24]:<24} {r['role'][:44]:<44} fit {r['fit'] or '-':>3}  {r['access'] or ''}")
+    print(f"{len(rows)} row(s)")
+    return 0
+
+
+def stats(rows):
+    by_status = {s: 0 for s in STATUSES}
+    by_group = {}
+    for r in rows:
+        s = r.get("status") or "Found"
+        by_status[s] = by_status.get(s, 0) + 1
+        g = STATUSES.get(s, (0, "Lead"))[1]
+        by_group[g] = by_group.get(g, 0) + 1
+    applied = [r for r in rows if r.get("applied_date")]
+    responded = [r for r in applied if r["status"] in RESPONDED or (r["status"] in CLOSED and "screen" in r.get("notes", "").lower())]
+    monday = dt.date.today() - dt.timedelta(days=dt.date.today().weekday())
+    this_week = [r for r in applied if r["applied_date"] >= monday.isoformat()]
+    by_channel = {}
+    for r in applied:
+        ch = r.get("channel") or "Cold"
+        c = by_channel.setdefault(ch, {"applied": 0, "responded": 0})
+        c["applied"] += 1
+        c["responded"] += r in responded
+    return {
+        "total": len(rows), "by_status": by_status, "by_group": by_group,
+        "applied": len(applied), "responded": len(responded),
+        "response_rate": round(100 * len(responded) / len(applied)) if applied else 0,
+        "applied_this_week": len(this_week),
+        "cold_this_week": sum(1 for r in this_week if (r.get("channel") or "Cold").lower() in ("cold", "direct", "direct apply")),
+        "cold_ready": sum(1 for r in rows if r.get("status") in ("Package ready", "Ready to submit") and (r.get("access") or "none") == "none"),
+        "by_channel": by_channel,
+        "active": sum(1 for r in rows if STATUSES.get(r["status"], (0, ""))[1] in ("Applied", "Screening", "Interviewing", "Offer")),
+    }
+
+
+def cmd_stats(a):
+    st = stats(load())
+    if a.json:
+        print(json.dumps(st, indent=1)); return 0
+    print(f"{st['total']} tracked · {st['applied']} applied ({st['applied_this_week']} this week) · "
+          f"{st['responded']} responses ({st['response_rate']}%) · {st['active']} active")
+    for g, n in st["by_group"].items():
+        print(f"  {g:<13}{n}")
+    return 0
+
+
+def cmd_followups(a):
+    out = []
+    for r in load():
+        if r["status"] in ("Applied", "Screening", "Interviewing", "Final round"):
+            d = days_since(r.get("last_activity") or r.get("applied_date") or "")
+            if d is not None and d >= a.days:
+                out.append((d, r))
+    for d, r in sorted(out, key=lambda x: -x[0]):
+        hint = "send one follow-up, or mark Ghosted" if d >= 21 else "follow up if you have a contact"
+        print(f"{r['id']}  {d:>3}d  {r['status']:<13} {r['company']} | {r['role']}  -> {hint}")
+    if not out:
+        print("no follow-ups due")
+    return 0
+
+
+def cmd_apply_events(a):
+    events = json.loads(Path(a.file).read_text(encoding="utf-8"))
+    rows = load()
+    changes = []
+    for ev in events:
+        if not ev.get("company") or not ev.get("stage"):
+            changes.append(f"SKIP  event without company/stage: {ev}"); continue
+        stage = canon_status(ev["stage"])
+        row = find(rows, ev.get("company", ""), ev.get("role", ""), ev.get("url", ""), ev.get("id", ""))
+        if row is None:
+            row = {k: "" for k in FIELDS}
+            row.update(id=next_id(rows), company=ev["company"], role=ev.get("role") or "Unnamed role",
+                       source=ev.get("source") or "Gmail", date_found=ev.get("event_date") or today(),
+                       status="Found", status_date=today(), channel=ev.get("channel", ""))
+            rows.append(row)
+            changes.append(f"NEW   {row['id']} {row['company']} | {row['role']}")
+        before = row["status"]
+        had_applied = bool(row.get("applied_date"))
+        moved = advance(row, stage)
+        if moved and not had_applied and row.get("applied_date"):
+            row["applied_date"] = (ev.get("stage_date") if stage == "Applied" else None) or ev.get("event_date") or today()
+        for k_ev, k_row in (("channel", "channel"), ("contact", "contact"), ("next_step", "next_step"),
+                            ("next_step_due", "next_step_due"), ("location", "location")):
+            if ev.get(k_ev):
+                row[k_row] = ev[k_ev]
+        if ev.get("interview_note"):
+            row["interviews"] = (row.get("interviews", "") + "; " if row.get("interviews") else "") + ev["interview_note"]
+        tag = f"[sync {ev.get('event_date') or today()}] {ev.get('note', '')}".strip()
+        if tag not in row.get("notes", ""):
+            row["notes"] = (row.get("notes", "") + " | " if row.get("notes") else "") + tag
+        row["last_activity"] = max(row.get("last_activity") or "", ev.get("event_date") or today())
+        row["updated"] = now_iso()
+        if moved:
+            changes.append(f"MOVE  {row['id']} {row['company']} | {row['role']}: {before or 'new'} -> {row['status']}")
+    for c in changes:
+        print(c)
+    if a.dry_run:
+        print("(dry run: nothing written)"); return 0
+    save(rows, "sync")
+    print(f"{sum(c.startswith('MOVE') for c in changes)} stage change(s) written")
+    return 0
+
+
+def cmd_log_run(a):
+    fields = ["date", "mode", "found", "shortlisted", "packages", "applied", "notes_drafted", "notes"]
+    _, rows = read_csv(RUNLOG)
+    rows.append({"date": now_iso(), "mode": a.mode or "", "found": a.found, "shortlisted": a.shortlisted,
+                 "packages": a.packages, "applied": a.applied, "notes_drafted": a.notes_drafted, "notes": a.notes or ""})
+    write_csv(RUNLOG, fields, rows)
+    print(f"logged run ({len(rows)} total)")
+    return 0
+
+
+def cmd_export_xlsx(a):
+    try:
+        import openpyxl
+        from openpyxl.styles import Font, PatternFill
+    except ImportError:
+        raise SystemExit("openpyxl is not installed: pip install openpyxl")
+    out = Path(a.out or ROOT / "data" / "tracker.xlsx")
+    wb = openpyxl.Workbook(); ws = wb.active; ws.title = "Tracker"
+    ws.append(FIELDS)
+    for c in ws[1]:
+        c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="1F2A44")
+    for r in load():
+        ws.append([r.get(k, "") for k in FIELDS])
+    ws.freeze_panes = "A2"
+    wb.save(out)
+    print(f"wrote {out}")
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
+    sp = p.add_subparsers(dest="cmd", required=True)
+    s = sp.add_parser("add")
+    for f in ("company", "role"):
+        s.add_argument(f"--{f}", required=True)
+    for f in ("url", "source", "location", "work-model", "salary", "fit", "access", "score", "status", "channel", "notes"):
+        s.add_argument(f"--{f}")
+    s = sp.add_parser("add-json"); s.add_argument("file")
+    s = sp.add_parser("update", allow_abbrev=False); s.add_argument("id"); s.add_argument("--status"); s.add_argument("--note"); s.add_argument("--force", action="store_true")
+    s = sp.add_parser("seen"); s.add_argument("--company", required=True); s.add_argument("--role", required=True); s.add_argument("--url")
+    s = sp.add_parser("list"); s.add_argument("--status"); s.add_argument("--group"); s.add_argument("--json", action="store_true")
+    s = sp.add_parser("stats"); s.add_argument("--json", action="store_true")
+    s = sp.add_parser("followups"); s.add_argument("--days", type=int, default=7)
+    s = sp.add_parser("apply-events"); s.add_argument("file"); s.add_argument("--dry-run", action="store_true")
+    s = sp.add_parser("log-run")
+    for f in ("found", "shortlisted", "packages", "applied", "notes-drafted"):
+        s.add_argument(f"--{f}", default="0")
+    s.add_argument("--mode"); s.add_argument("--notes")
+    s = sp.add_parser("export-xlsx"); s.add_argument("out", nargs="?")
+    a, extra = p.parse_known_args()
+    if extra and a.cmd != "update":
+        p.error(f"unrecognized arguments: {' '.join(extra)}")
+    fn = {"add": cmd_add, "add-json": cmd_add_json, "seen": cmd_seen, "list": cmd_list, "stats": cmd_stats,
+          "followups": cmd_followups, "apply-events": cmd_apply_events, "log-run": cmd_log_run,
+          "export-xlsx": cmd_export_xlsx}
+    if a.cmd == "update":
+        return cmd_update(a, extra)
+    return fn[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

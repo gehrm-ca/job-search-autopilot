@@ -1,0 +1,138 @@
+{
+  "version": "1.2.0",
+  "owner": {
+    "name": "",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "timezone": ""
+  },
+  "mode": "copilot",
+  "autopilot": {
+    "max_submits_per_day": 3,
+    "min_fit": 75,
+    "allowed_sites": [
+      "greenhouse",
+      "lever",
+      "ashby",
+      "workable",
+      "smartrecruiters",
+      "linkedin-easy-apply"
+    ],
+    "submit_cover_letter_when_optional": false
+  },
+  "run_profile": "standard",
+  "profiles": {
+    "light": {
+      "packages_per_run": 2,
+      "notes_per_run": 2,
+      "linkedin_page_budget": 0,
+      "career_pages_days": [
+        "Tue"
+      ],
+      "web_searches": 1,
+      "fresh_eyes": "none",
+      "interview_prep": "card"
+    },
+    "standard": {
+      "packages_per_run": 4,
+      "notes_per_run": 4,
+      "linkedin_page_budget": 15,
+      "career_pages_days": [
+        "Tue",
+        "Fri"
+      ],
+      "web_searches": 3,
+      "fresh_eyes": "top",
+      "interview_prep": "full"
+    },
+    "deep": {
+      "packages_per_run": 8,
+      "notes_per_run": 8,
+      "linkedin_page_budget": 25,
+      "career_pages_days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "web_searches": 5,
+      "fresh_eyes": "all",
+      "interview_prep": "full+drills"
+    }
+  },
+  "volume": {
+    "cold_apps_per_week": 10
+  },
+  "scoring": {
+    "propose_fit_with_person": 50,
+    "propose_fit_first_degree": 60,
+    "propose_fit_cold": 75,
+    "max_posting_age_days": 7
+  },
+  "sources": {
+    "gmail_alerts": true,
+    "career_pages": true,
+    "web_search": true,
+    "linkedin_hiring_posts": false,
+    "hn_whos_hiring": false
+  },
+  "schedule": {
+    "enabled": false,
+    "mode": "",
+    "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri"
+    ],
+    "time": "07:00",
+    "scheduled_task": ""
+  },
+  "notifications": {
+    "email_digest": false,
+    "email_to": "",
+    "email_send_mode": "draft",
+    "telegram": false,
+    "push": true,
+    "digest_max_words": 400
+  },
+  "resume": {
+    "theme": "navy",
+    "font": "Calibri",
+    "pages": 2,
+    "filename_pattern": "{First}_{Last}_{Company}_{Role}",
+    "pdf": true
+  },
+  "cover_letter": {
+    "when": "required-only",
+    "max_words": 250
+  },
+  "connectors": {
+    "gmail": false,
+    "calendar": false,
+    "browser": ""
+  },
+  "setup": {
+    "basics": false,
+    "criteria": false,
+    "resume": false,
+    "voice": false,
+    "linkedin": false,
+    "mode": false,
+    "notifications": false,
+    "schedule": false,
+    "first_run": false
+  },
+  "review": {
+    "setup_completed_on": "",
+    "week_one_done": false,
+    "week_one_task": "",
+    "last_review": ""
+  },
+  "support": {
+    "email": "",
+    "issues_url": "https://github.com/gehrm-ca/job-search-autopilot/issues"
+  },
+  "last_run": ""
+}

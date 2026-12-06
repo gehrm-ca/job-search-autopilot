@@ -1,0 +1,43 @@
+# Note shapes
+
+Starting points, not scripts: write each in the user's voice (`profile/voice.md`) and sign-off. `<...>` marks what to fill; none may be left in.
+
+**Referral ask, close tie** (message, up to 400 characters)
+"Hi <name>, <specific relationship opener: 'great to see you leading the data team at X since we left Y'>! I'm applying for the <title> role at <Company>: <link>. Would you be open to referring me, or passing my name to the hiring manager? No worries at all if not. <sign-off>"
+
+**Referral ask, acquaintance** (message)
+"Hi <name>, hope all is well! I applied for the <title> role at <Company> (<req number>). <One headline story in plain words, no number, only if it matches the role.> If you know the hiring manager, would you pass my name along? No worries if not. <sign-off>"
+
+**Information ask** (message)
+"Hi <name>, hope you're well! I'm applying for <Company>'s <title> role. Any insight on the team or who's hiring for it? Happy to send my resume. <sign-off>"
+
+**Hiring manager, connection request** (up to 300 characters, aim for 200)
+"Hi <name>, I'm applying for <Company>'s <title> role. I've <headline story in 12 words or fewer>. Glad to connect. <first name>"
+
+**Hiring manager, after they accept** (message)
+"Thanks for connecting, <name>. <One line on what their team is doing, from the posting or a company announcement, and the story that matches it.> I applied for the <title> role: <link>. If you have 15 minutes, I'd love to hear what you're looking for. <sign-off>"
+
+**Recruiter, after applying** (message or email)
+"Hi <name>, I applied for <title>, req <number>. <The posting's top must-have, answered plainly.> <The one logistics fact the posting screens on: location, start date, work authorization.> Happy to work around your schedule for a screen. <sign-off>" No story, no numbers, never pay.
+
+**Forward ask, after a connection accepts** (message)
+"Hi <name>, thanks for connecting! I applied for the <title> role at <Company>: <link>. <One headline story that matches the top requirement, at most one number.> Would you mind forwarding my resume to your recruiting partner? No worries if not. <sign-off>" Open with a shared employer or school only if the profile shows one.
+
+**Pointed by a mutual contact** (only if that contact actually suggested it)
+"Hi <name>, <mutual's first name> suggested I reach out; <what they said, specifically>. <Matching story.> <One ask.> <sign-off>"
+
+**Networking, no open role** (message)
+"Hi <name>, thanks for connecting! I'm getting to know more <field> leaders in <city or industry>. If you have time, I'd love to hear about your background and how your team at <Company> works. <sign-off>" Vary the wording between people on the same day.
+
+**Cold email to a decision-maker** (up to 100 words before the signature)
+Subject: `<role title>: <headline story in six words or fewer>` (never "Quick question", no numbers).
+"Hi <first name>, <why them, one line>. I applied for the <title> role (<req>): <link>. <One story, at most one number.> If you have a few minutes, I'd love to hear what you're looking for. <sign-off>" Then a one-line signature: name, phone, LinkedIn.
+
+**Nudge** (one only, after 5 business days with no reply; in the same thread)
+"Hi <name>, floating this back up: <role and story in 15 words or fewer>. No pressure either way. <sign-off>"
+
+**Thank-you after an interview** (email, same day; up to 120 words)
+Thank them by name, mention one specific thing from the conversation, add one line that answers something they probed on (if there is a true, short answer), close plainly.
+
+**After a yes** (one or two lines)
+"Thank you, <name>! Here it is." with the package resume attached by the user. Then one personal line or question once they confirm.

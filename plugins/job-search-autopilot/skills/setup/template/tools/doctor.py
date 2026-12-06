@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Health check for your job-search folder: what's set up, what's missing, and what to say to fix it.
+
+  python3 tools/doctor.py            plain report
+  python3 tools/doctor.py --json     the same as data
+
+Checks Python and the resume builder, the folder layout, settings, how complete your profile and
+career story are, notifications, and when the search last ran. Changes nothing.
+"""
+import datetime as dt, importlib.util, json, re, shutil, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import ROOT, load_config, read_csv  # noqa: E402
+
+results = []
+
+
+def add(level, area, msg, fix=""):
+    results.append({"level": level, "area": area, "message": msg, "fix": fix})
+
+
+def text(rel):
+    p = ROOT / rel
+    return p.read_text(encoding="utf-8", errors="ignore") if p.exists() else None
+
+
+def main(argv):
+    # environment
+    v = sys.version_info
+    add("ok" if v >= (3, 9) else "fail", "Python", f"Python {v.major}.{v.minor}", "" if v >= (3, 9) else "Install Python 3.9 or newer")
+    if importlib.util.find_spec("docx"):
+        add("ok", "Python", "python-docx installed (resumes and letters)")
+    else:
+        add("fail", "Python", "python-docx is missing, so resumes can't be built", "pip install python-docx")
+    add("ok" if shutil.which("soffice") or shutil.which("libreoffice") else "info", "Python",
+        "LibreOffice found (PDF copies)" if shutil.which("soffice") or shutil.which("libreoffice") else "No LibreOffice: resumes are Word files only (fine; Word or Pages export PDFs)")
+
+    # layout
+    for rel in ("settings/config.json", "profile/about-me.md", "profile/criteria.md", "resume/career-corpus.md",
+                "resume/approved-numbers.md", "data/tracker.csv", "tools/checks.py", "interviews/interview-log.md"):
+        if not (ROOT / rel).exists():
+            add("fail", "Folder", f"{rel} is missing", 'say "continue setup" (it restores missing files without touching yours)')
+    cfg = load_config()
+
+    # settings
+    setup = cfg.get("setup", {})
+    todo = [k for k, done in setup.items() if not done]
+    add("ok" if not todo else "warn", "Setup", "all setup steps done" if not todo else f"setup steps not done yet: {', '.join(todo)}",
+        "" if not todo else 'say "continue setup"')
+    prof = cfg.get("run_profile", "standard")
+    add("ok" if prof in cfg.get("profiles", {}) else "warn", "Settings", f"run size: {prof}; mode: {cfg.get('mode', 'copilot')}",
+        "" if prof in cfg.get("profiles", {}) else 'say "switch to standard mode"')
+    sch = cfg.get("schedule", {})
+    if sch.get("enabled"):
+        add("ok", "Schedule", f"{'automatic' if sch.get('mode') != 'reminder' else 'reminder'}: {', '.join(sch.get('days', []))} at {sch.get('time', '?')}")
+    else:
+        add("warn", "Schedule", "no daily run scheduled", 'say "schedule my daily job search"')
+
+    # profile completeness
+    about = text("profile/about-me.md") or ""
+    blanks = len(re.findall(r"^- [^:\n]+:\s*$", about, re.M)) + about.lower().count("ask me")
+    add("ok" if blanks <= 3 else "warn", "Profile", f"about-me.md: {blanks} application answer(s) still blank",
+        "" if blanks <= 3 else 'say "continue setup" or fill them in profile/about-me.md; forms with those questions wait for you')
+    if not re.search(r"^- Portfolio[^:]*:\s*\S", about, re.M | re.I):
+        add("info", "Profile", "no portfolio or website on file (matters most for design, engineering and writing roles)")
+    crit = text("profile/criteria.md") or ""
+    lanes = [l for l in crit.splitlines() if re.match(r"^\|\s*[A-Z]\s*\|\s*[^|\s]", l)]
+    add("ok" if lanes else "warn", "Criteria", f"{len(lanes)} role lane(s) defined", "" if lanes else 'say "update my job criteria"')
+    _, companies = read_csv(ROOT / "profile" / "target-companies.csv")
+    add("ok" if len(companies) >= 10 else "warn", "Criteria", f"{len(companies)} target companies",
+        "" if len(companies) >= 10 else 'say "suggest more target companies"')
+
+    corpus = text("resume/career-corpus.md") or ""
+    gaps = corpus.count("❓")
+    roles = len([l for l in re.findall(r"^### .*$", corpus, re.M) if "YYYY" not in l and "Company | Title" not in l])
+    add("ok" if roles and gaps <= 10 else "warn", "Resume", f"career corpus: {roles} role(s), {gaps} open gap(s)",
+        "" if roles and gaps <= 10 else 'say "next role" for a 15-minute session')
+    nums = len(re.findall(r"^\|\s*[A-Z]{1,3}\d+\s*\|", text("resume/approved-numbers.md") or "", re.M))
+    add("ok" if nums >= 5 else "warn", "Resume", f"{nums} approved number(s)", "" if nums >= 5 else 'say "work on my master resume"')
+    if not list((ROOT / "resume").glob("*Master_Resume*.docx")):
+        add("warn", "Resume", "no master resume built yet", 'say "work on my master resume"')
+    add("ok" if (ROOT / "data" / "linkedin-matches.csv").exists() else "info", "LinkedIn",
+        "connections matched to target companies" if (ROOT / "data" / "linkedin-matches.csv").exists() else "LinkedIn connections not matched yet",
+        "" if (ROOT / "data" / "linkedin-matches.csv").exists() else "request Connections.csv from LinkedIn, drop it in inbox, say \"process my inbox\"")
+    voice = text("profile/voice.md") or ""
+    add("ok" if re.search(r"^## In one line\s*\n+[^#\s]", voice, re.M) else "warn", "Voice",
+        "writing voice on file" if re.search(r"^## In one line\s*\n+[^#\s]", voice, re.M) else "writing voice not set up",
+        "" if re.search(r"^## In one line\s*\n+[^#\s]", voice, re.M) else 'say "update my writing voice"')
+
+    # notifications
+    n = cfg.get("notifications", {})
+    chans = [c for c, on in (("email draft", n.get("email_digest")), ("Telegram", n.get("telegram")), ("phone", n.get("push"))) if on]
+    add("ok" if chans else "warn", "Notifications", "digest by " + (", ".join(chans) if chans else "no channel"), "" if chans else 'say "change my notifications"')
+    if n.get("telegram") and not (ROOT / "settings" / "telegram.json").exists():
+        add("fail", "Notifications", "Telegram is on but not connected", "double-click tools/setup-telegram.command")
+    queued = list((ROOT / "outbox" / "telegram").glob("*.txt")) if (ROOT / "outbox" / "telegram").exists() else []
+    if queued:
+        add("warn", "Notifications", f"{len(queued)} Telegram message(s) waiting in the outbox", "python3 tools/notify.py flush")
+
+    # activity
+    last = cfg.get("last_run", "")
+    if last:
+        age = (dt.datetime.now() - dt.datetime.fromisoformat(last[:19])).days
+        add("ok" if age <= 3 else "warn", "Runs", f"last run {age} day(s) ago", "" if age <= 3 else 'say "run my job search now"')
+    else:
+        add("info", "Runs", "no run yet", 'say "run my job search now"')
+    try:
+        from review import is_due
+        _, runs = read_csv(ROOT / "data" / "run-log.csv")
+        due, why = is_due(cfg, runs)
+        if due:
+            add("warn", "Review", why, 'say "review my first week" (about 10 minutes)')
+    except Exception:
+        pass  # the review check is a convenience; never let it break the health check
+
+    if "--json" in argv:
+        print(json.dumps(results, indent=1)); return 0
+    mark = {"ok": "OK  ", "info": "note", "warn": "FIX ", "fail": "FIX!"}
+    for r in results:
+        print(f"{mark[r['level']]}  {r['area']:<14}{r['message']}" + (f"\n{'':20}-> {r['fix']}" if r["fix"] and r["level"] in ("warn", "fail") else ""))
+    bad = sum(r["level"] in ("warn", "fail") for r in results)
+    print(f"\n{'All good.' if not bad else str(bad) + ' thing(s) to fix.'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

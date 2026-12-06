@@ -1,0 +1,63 @@
+# The digest
+
+One message a day, readable on a phone in under two minutes. At most `notifications.digest_max_words` (default 400) words outside code blocks and links. Notes go in code blocks so they copy cleanly and don't count toward the limit.
+
+## Format (`digests/<YYYY-MM-DD>.md`)
+
+```
+# Job search, <Weekday, Mon D>
+
+<One sentence: what needs them today. E.g. "Three roles to apply to, two notes to send, and a screen with Orbit on Thursday.">
+
+<Only if something was skipped or assumed:> What I couldn't do: <one line each>
+
+<Only when `python3 tools/review.py due` exits 0:> A week in: say "review my first week" (about 10 minutes) to tune your search.
+
+## Apply
+1. **<Company>, <Role>** (<location>, <pay or "pay unposted">)
+   Fit <82>: meets 7 of 8; gaps: <...>. Access: <who, or "cold">.
+   Posting: <direct link> · Package: applications/<dir>/
+   <Autopilot only: "Submitted 8:14" or "Ready to submit: <reason it waited>">
+2. ...
+
+## Send
+**<Name>**, <title> at <Company>. <Relationship line, e.g. "Former colleague (2019-2021)" or "Connected 2022, likely a former classmate: confirm">. <Channel: LinkedIn message / connection request / email draft link>
+```
+<note text>
+```
+
+## Coming up
+- <Thu Dec 4, 10:00> Orbit Analytics, product sense interview. Prep guide: interviews/Orbit_Analytics/<date>-product-sense.html
+- Reply from <name> at <company>: <one-line summary>. Suggested reply below.
+
+## Follow-ups
+- <Company>, <role>: 9 days quiet. Nudge drafted for <contact> (in the package's notes folder).
+
+Pipeline: <n> active, <n> applied this week (<n> cold of <cap>), response rate <n>%. Dashboard: dashboard.html
+```
+
+Omit any empty section. In co-pilot mode, end with: `Reply "apply to 1 and 3" in Claude and I'll fill them in for you to submit.`
+
+## today.json (the dashboard's Today view)
+
+Write `data/today.json` with the same content as structured data:
+
+```json
+{"date": "2026-12-01",
+ "apply": [{"id": "J0042", "company": "", "role": "", "fit": 82, "access": "1st-degree", "url": "",
+            "package": "applications/<dir>", "location": "", "salary": "", "status": "Package ready",
+            "why": "meets 7 of 8; gaps: card issuing. Priya Shah works there."}],
+ "send": [{"to": "", "company": "", "channel": "LinkedIn message", "relationship": "", "text": ""}],
+ "live": [{"company": "", "role": "", "what": "Product sense interview", "when": "2026-12-04", "guide": "interviews/<Company>/<date>-<round>.html"}],
+ "skipped": [{"company": "", "role": "", "reason": ""}]}
+```
+
+## Delivery
+
+Check first: `python3 tools/checks.py digest digests/<date>.md`. Over the limit: shorten the fit and access lines to one line each and move detail to the dashboard; never cut a posting link, a drafted note, or an interview.
+
+- **Email** (`notifications.email_digest`): with the Gmail connector, a draft to `notifications.email_to`, subject `Job search: <Mon D> (<n> to apply)`. Send it only if `email_send_mode` is `"send"` and this session has a tool that sends mail; otherwise leave the draft. If Gmail can't create drafts here, skip email and say so in the final message.
+- **Telegram** (`notifications.telegram`): `python3 tools/notify.py telegram digests/<date>.md` (it shortens the digest automatically). Exit code 3: Telegram couldn't be reached and the message was queued; it goes out when the background sender or `notify.py flush` next runs. Exit code 4: Telegram rejected the message (token revoked or chat missing); say in the final message that the user should run the Telegram setup again.
+- **Phone**: the scheduled task's notification shows the run's final message, so end the run with the digest's first sentence and the Apply list's company names.
+
+If a channel fails, say so in the final message; never retry more than once.

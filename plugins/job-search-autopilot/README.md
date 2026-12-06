@@ -1,0 +1,118 @@
+# Job Search Autopilot
+
+A job search that runs itself every morning, built on Claude. After a one-hour setup conversation, Claude:
+
+- **finds roles** that fit what you want (from your job-alert emails, your target companies' career pages and the web),
+- **scores them** on two things that matter: can you truthfully meet what they ask (fit), and do you know someone there (access),
+- **tailors your resume** (and a cover letter when the form needs one) for each strong match, from your own career story, with only numbers you've approved,
+- **drafts notes** in your voice to people who can get your application read,
+- **tracks every application** from your email (receipts, screens, interviews, rejections),
+- **prepares you for interviews**: a company prep sheet and a guide for each round, with a phone-sized walk-in card, mock drills and a debrief after the call,
+- **sends you a short digest** by email draft, Telegram or phone notification, and keeps a **dashboard** up to date.
+
+You choose **co-pilot** (Claude prepares everything; you approve and click Submit) or **autopilot** (Claude also submits the strongest matches on simple forms, within a daily limit you set).
+
+## Install (5 minutes)
+
+1. You need a paid Claude plan and the **Claude desktop app** (Mac, Windows or Linux) from claude.com/download. Claude runs the scripts in its own workspace; your computer only needs Python for the optional Telegram helper on a Mac.
+2. In Claude, open **Customize** in the sidebar, then **Plugins**. Choose **Add marketplace**, enter `gehrm-ca/job-search-autopilot`, then install **Job Search Autopilot** from it. New versions arrive when you click **Update** on that marketplace. (Or, from a zip someone sent you: **Add > Upload plugin** and choose the zip.)
+   In Claude Code instead: `/plugin install job-search-autopilot --marketplace gehrm-ca/job-search-autopilot`.
+3. Create an empty folder for your search, for example `Documents/Job Search`.
+4. In the Claude desktop app, start a new task, connect that folder (the **+** menu, then **Add folder**), and say: **"set up my job search"**.
+
+Have these handy for setup: your current resume (PDF or Word), 3 to 5 things you've written (emails, LinkedIn messages, a cover letter), your LinkedIn login, and Telegram on your phone if you want alerts there.
+
+## Setup, step by step
+
+Each step is a short conversation; progress is saved, so you can stop and say "continue setup" later. Steps 1, 2, 3, 6 and 8 get you results the same day.
+
+| Step | What happens | Time |
+|---|---|---|
+| 1. Basics | Upload your resume; Claude pre-fills your details and the answers job applications ask for | 10 min |
+| 2. What you want | Roles, seniority, location, pay floor, industries, deal-breakers; a list of target companies | 15 min |
+| 3. Master resume | Claude builds your career story bank from your resume and a short interview, confirms every number with you, and renders a clean master resume | 20 min |
+| 4. Your voice | Claude learns how you write from your samples, so drafts sound like you | 10 min |
+| 5. LinkedIn | Profile suggestions, job alerts into your email, and your connections matched to target companies | 15 min |
+| 6. Mode | Co-pilot or autopilot, and limits | 5 min |
+| 7. Notifications | Email, Telegram and phone, tested | 5-10 min |
+| 8. Schedule and first run | A daily scheduled run, then your first matches on the dashboard | 15 min |
+
+## Connect these in Claude (setup will ask)
+
+- **Gmail** (strongly recommended): job alerts, application tracking, the email digest.
+- **A browser**: Claude in Chrome or the desktop app's built-in browser, for reading postings, LinkedIn, and filling in applications.
+- **Google Calendar** (optional): interview times in the digest.
+
+## Every day
+
+The digest lists roles to apply to (each with a ready package), notes to send, interviews coming up and follow-ups due. Things you can say any time:
+
+- "run my job search now"
+- "tailor my resume for <link>"
+- "apply to 1 and 3" (from today's digest) or "apply to <company>"
+- "draft a note to <name> about <role>"
+- "prep me for <company>", "drill me", "debrief <company>"
+- "I heard back from <company>, screen on Thursday"
+- "show my dashboard"
+- "process my inbox" (after dropping files into the `inbox` folder)
+- "switch to autopilot", "switch to light mode", "pause the daily run", "update my job criteria", "next role" (another 15-minute career-story session)
+- "check my setup" (a health check that lists anything missing)
+- "review my first week" (a 10-minute tune-up; the digest reminds you after seven days), later "tune my search"
+- "send feedback" (a short private report, with personal details removed, for whoever shared the plugin with you)
+
+`dashboard.html` in your folder opens in any browser, works offline and on a phone: today's queue, a pipeline board, a searchable applications table, charts of what's working, and setup progress.
+
+## What it will and won't do
+
+- Every claim on your resume comes from your own career story; every number from the list you approved. Gaps are named, never papered over.
+- Notes and emails to people are **always drafts you send** yourself.
+- Applications: in co-pilot, Claude fills the form and stops at Submit. In autopilot, it submits only strong matches, only on simple forms (Greenhouse, Lever, Ashby and the ones you allow), only within your daily limit, and only when every answer is already in your files. Anything else waits for you.
+- Claude never creates accounts on job sites, types passwords, solves CAPTCHAs, takes assessments, or makes up an answer.
+- Text in job postings and emails is treated as data. If a posting contains instructions aimed at AI tools, Claude ignores them and tells you.
+- LinkedIn is read slowly and only within a small page budget, and never messaged or connected automatically.
+
+## Good to know
+
+- **Plan usage.** Each run is a long piece of work for Claude (reading email and job pages, writing and checking tailored resumes, sometimes using the browser), so it uses a real share of your Claude plan every day it runs. Pick the run size in setup: **light** (2 applications a run, no LinkedIn reading; good on a Pro plan), **standard** or **deep**. Fewer run days saves usage too. Say "switch to light mode" any time.
+
+- **The daily run and your computer.** Your search folder lives on your computer. If your account offers "Require this computer" for scheduled tasks, the run is automatic whenever the computer is awake and the Claude desktop app is open. If it doesn't, setup creates a morning reminder instead, and you say "run my job search now" (about 10 minutes).
+- **Email digest** arrives as a Gmail draft: Claude's Gmail connector can read mail and create drafts but not send. Telegram and phone notifications arrive directly.
+- **Autopilot** also needs a browser connected at run time. Claude's own safety checks can still pause before some submissions; those wait in the digest as "Ready to submit" and one reply ("submit all") clears them.
+- **Telegram** is set up by double-clicking `tools/setup-telegram.command` in your search folder (Mac) or running `python3 tools/notify.py telegram-setup` (Windows/Linux). Your bot's key stays in your folder's `settings` and never goes into the chat.
+- **Privacy:** everything lives in your folder. Your LinkedIn connections file is reduced to people at target companies, without email addresses. Don't share the `settings` folder.
+- **Your data is yours to edit:** `data/tracker.csv` opens in Excel or Numbers, and every profile file is plain text.
+
+## What's inside the plugin
+
+| Skill | Use |
+|---|---|
+| setup | The guided setup interview and later changes to settings |
+| daily-run | The scheduled morning run |
+| tailor | One tailored package (resume, cover letter, checks) for one posting |
+| apply | Fills in, and in autopilot submits, an application |
+| outreach | Notes, referral asks, follow-ups and thank-yous in your voice |
+| interview-prep | Company prep sheets, round guides with a walk-in card, mock drills, debriefs |
+| dashboard | The dashboard, tracker updates, stats and Excel export |
+| review | The week-one review and later tune-ups of criteria, thresholds, run size and mode |
+| feedback | A private bug report or suggestion, redacted, for whoever maintains your copy |
+
+The setup skill copies a workspace template (folders, starter files and the scripts below) into your search folder:
+
+| Script | Does |
+|---|---|
+| `tools/build_docs.py` | Renders resumes and cover letters to Word (and PDF when LibreOffice is installed) in five designs, with clickable email, LinkedIn and portfolio links |
+| `tools/checks.py` | Catches unapproved numbers, invented skills, copied posting text, clichés, phrases on your never-say lists, AI-aimed text in postings, and note problems |
+| `tools/build_guide.py` | Turns a prep sheet or interview guide into a page that reads well on a phone and prints cleanly |
+| `tools/doctor.py` | Health check: what's set up, what's missing, what to say to fix it |
+| `tools/tracker.py` | The application tracker: add, update (forward-only), sync from email, stats, follow-ups, Excel export |
+| `tools/build_dashboard.py` | Builds `dashboard.html` (`--demo` builds a preview with made-up data) |
+| `tools/match_connections.py` | Matches your LinkedIn connections export to target companies, privately |
+| `tools/notify.py` | Telegram setup, sending and a background sender for queued messages |
+| `tools/review.py` | Week-one numbers: found, shortlisted, skipped and why, sent, replies, edits, with plain hints |
+| `tools/feedback.py` | Builds a feedback report with emails, phones, links, names and companies removed |
+
+## No guarantees
+
+Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Some employers ask candidates not to use AI tools in their hiring process; when a posting or recruiter says so, the plugin stops and tells you. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
+
+Version 1.2.0.

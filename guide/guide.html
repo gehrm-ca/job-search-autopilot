@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job Search Autopilot: setup guide</title>
+<style>
+@font-face { font-family: "G"; font-weight: 400; src: url("fonts/Inter-Regular.ttf"); }
+@font-face { font-family: "G"; font-weight: 400; font-style: italic; src: url("fonts/Inter-Italic.ttf"); }
+@font-face { font-family: "G"; font-weight: 500; src: url("fonts/Inter-Medium.ttf"); }
+@font-face { font-family: "G"; font-weight: 600; src: url("fonts/Inter-SemiBold.ttf"); }
+@font-face { font-family: "G"; font-weight: 700; src: url("fonts/Inter-Bold.ttf"); }
+@font-face { font-family: "D"; font-weight: 600; src: url("fonts/InterDisplay-SemiBold.ttf"); }
+@font-face { font-family: "D"; font-weight: 700; src: url("fonts/InterDisplay-Bold.ttf"); }
+
+@page { size: Letter; margin: 0.7in 0.75in 0.75in; }
+@page :first { margin: 0; }
+
+:root {
+  --ink: #172033; --ink-2: #4f5a6e; --ink-3: #7d8697;
+  --navy: #18325c; --navy-2: #24477f; --tint: #edf2fa; --tint-2: #f5f7fb;
+  --rule: #dfe4ec; --warm: #fff4dc; --warm-ink: #6e4b00; --good: #0a7d1e; --good-tint: #e8f5ea;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 10.5pt/1.55 "G", sans-serif; color: var(--ink); }
+p { margin: 0 0 8pt; }
+b, strong { font-weight: 600; }
+code, .say { font-family: "G", sans-serif; font-weight: 600; color: var(--navy); background: var(--tint); padding: 1pt 5pt; border-radius: 4pt; white-space: nowrap; }
+.path { font-weight: 600; }
+.path i { font-style: normal; color: var(--ink-3); font-weight: 400; padding: 0 2pt; }
+
+/* ---------- cover ---------- */
+.cover { height: 11in; display: grid; grid-template-rows: auto 1fr auto; page-break-after: always; }
+.cover-top { background: var(--navy); color: #fff; padding: 0.9in 0.85in 0.6in; position: relative; overflow: hidden; }
+.cover-top .mark { display: flex; align-items: center; gap: 10pt; font-weight: 600; font-size: 11pt; letter-spacing: 0.01em; opacity: 0.92; margin-bottom: 34pt; }
+.cover-top h1 { font-family: "D"; font-weight: 700; font-size: 40pt; line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 12pt; max-width: 6.2in; }
+.cover-top .lede { font-size: 14pt; line-height: 1.4; max-width: 5.6in; color: #d9e3f3; margin: 0; }
+.cover-top svg.lines { position: absolute; right: -40pt; top: 30pt; opacity: 0.16; }
+.cover-body { padding: 0.45in 0.85in 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.45in; align-content: start; }
+.cover-body .intro { grid-column: 1 / -1; font-size: 11.5pt; color: var(--ink); margin-bottom: 22pt; max-width: 6.4in; }
+.cover h2 { font-family: "D"; font-weight: 600; font-size: 13pt; margin: 0 0 10pt; letter-spacing: -0.005em; }
+.need { list-style: none; margin: 0; padding: 0; }
+.need li { display: grid; grid-template-columns: 16pt 1fr; gap: 6pt; padding: 7pt 0; border-top: 1px solid var(--rule); font-size: 10pt; line-height: 1.4; }
+.need li:first-child { border-top: 0; padding-top: 0; }
+.box { width: 11pt; height: 11pt; border: 1.3pt solid var(--navy); border-radius: 3pt; margin-top: 2pt; }
+.glance { list-style: none; margin: 0; padding: 0; counter-reset: g; }
+.glance li { counter-increment: g; display: grid; grid-template-columns: 20pt 1fr auto; gap: 8pt; align-items: baseline; padding: 7pt 0; border-top: 1px solid var(--rule); font-size: 10pt; line-height: 1.35; }
+.glance li:first-child { border-top: 0; padding-top: 0; }
+.glance li::before { content: counter(g); font-family: "D"; font-weight: 700; color: var(--navy); font-size: 12pt; }
+.glance .t { color: var(--ink-3); font-size: 9pt; white-space: nowrap; }
+.cover-foot { padding: 0.3in 0.85in 0.55in; display: flex; justify-content: space-between; align-items: flex-end; color: var(--ink-3); font-size: 9pt; border-top: 1px solid var(--rule); margin: 0 0.85in; padding-left: 0; padding-right: 0; }
+.cover-foot b { color: var(--ink); }
+
+/* ---------- body ---------- */
+h2.section { font-family: "D"; font-weight: 700; font-size: 21pt; letter-spacing: -0.015em; line-height: 1.12; margin: 0 0 6pt; color: var(--ink); }
+.section-lede { font-size: 11pt; color: var(--ink-2); margin: 0 0 18pt; max-width: 6.3in; }
+h3 { font-family: "D"; font-weight: 600; font-size: 12.5pt; margin: 16pt 0 6pt; }
+.break { page-break-before: always; }
+
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8pt; margin: 4pt 0 16pt; }
+.flow div { background: var(--tint-2); border: 1px solid var(--rule); border-radius: 8pt; padding: 11pt 11pt 10pt; position: relative; }
+.flow div b { display: block; font-family: "D"; font-size: 11.5pt; color: var(--navy); margin-bottom: 3pt; }
+.flow div span { font-size: 9pt; color: var(--ink-2); line-height: 1.4; display: block; }
+.flow div:not(:last-child)::after { content: ""; position: absolute; right: -7pt; top: 50%; width: 6pt; height: 6pt; border-top: 1.5pt solid var(--navy-2); border-right: 1.5pt solid var(--navy-2); transform: translateY(-50%) rotate(45deg); background: transparent; }
+
+table { width: 100%; border-collapse: collapse; font-size: 9.6pt; line-height: 1.42; margin: 4pt 0 12pt; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 9pt; padding: 0 10pt 6pt 0; border-bottom: 1.2pt solid var(--ink); }
+td { padding: 7pt 10pt 7pt 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td:first-child { font-weight: 600; }
+td.min, th.min { white-space: nowrap; text-align: right; padding-right: 0; color: var(--ink-2); font-weight: 400; }
+table.modes td { padding-top: 5pt; padding-bottom: 5pt; }
+table.modes td:first-child { color: var(--ink-2); font-weight: 500; width: 1.55in; }
+table.modes th:not(:first-child) { color: var(--navy); font-size: 10.5pt; }
+
+figure { margin: 6pt 0 0; }
+figure img { width: 100%; max-height: 3.55in; object-fit: cover; object-position: top left; border: 1px solid var(--rule); border-radius: 8pt; display: block; }
+figcaption { font-size: 8.8pt; color: var(--ink-3); margin-top: 6pt; }
+
+/* steps */
+.step { display: grid; grid-template-columns: 38pt 1fr; gap: 0 12pt; margin: 0 0 22pt; break-inside: avoid; }
+.step .num { width: 30pt; height: 30pt; border-radius: 50%; background: var(--navy); color: #fff; font-family: "D"; font-weight: 700; font-size: 14pt; display: grid; place-items: center; margin-top: 1pt; }
+.step h3 { margin: 4pt 0 2pt; font-size: 14pt; }
+.step .time { font-size: 9pt; color: var(--ink-3); margin: 0 0 8pt; }
+ol.do { margin: 0 0 8pt; padding: 0; list-style: none; counter-reset: d; }
+ol.do > li { counter-increment: d; position: relative; padding: 0 0 6pt 22pt; }
+ol.do > li::before { content: counter(d); position: absolute; left: 0; top: 0.5pt; width: 15pt; height: 15pt; border-radius: 50%; border: 1.2pt solid var(--navy); color: var(--navy); font-size: 8.5pt; font-weight: 600; display: grid; place-items: center; line-height: 1; }
+ul.plain { margin: 0 0 8pt; padding-left: 14pt; }
+ul.plain li { margin-bottom: 4pt; }
+.ok { display: flex; gap: 7pt; align-items: baseline; background: var(--good-tint); color: #14491d; border-radius: 6pt; padding: 7pt 10pt; font-size: 9.6pt; margin-top: 4pt; }
+.ok::before { content: "\2713"; font-weight: 700; color: var(--good); }
+.note { background: var(--warm); color: var(--warm-ink); border-radius: 6pt; padding: 8pt 11pt; font-size: 9.6pt; margin: 6pt 0 0; line-height: 1.45; }
+.note b { color: #4f3600; }
+.tip { background: var(--tint); color: #1d355c; border-radius: 6pt; padding: 8pt 11pt; font-size: 9.6pt; margin: 6pt 0 0; line-height: 1.45; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; margin: 4pt 0 8pt; }
+.cases div { border: 1px solid var(--rule); border-radius: 8pt; padding: 10pt 12pt; font-size: 9.6pt; line-height: 1.45; }
+.cases .h { display: block; font-family: "D"; font-weight: 600; font-size: 10.5pt; margin-bottom: 4pt; color: var(--navy); }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.35in; }
+.list-yes, .list-no { list-style: none; padding: 0; margin: 0; }
+.list-yes li, .list-no li { padding: 4.5pt 0 4.5pt 18pt; border-top: 1px solid var(--rule); position: relative; font-size: 9.8pt; line-height: 1.42; }
+.list-yes li:first-child, .list-no li:first-child { border-top: 0; }
+.list-yes li::before { content: "\2713"; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+.list-no li::before { content: "\2715"; position: absolute; left: 1pt; color: #a3312b; font-weight: 700; font-size: 9pt; }
+
+.faq { columns: 2; column-gap: 0.35in; }
+.qa { break-inside: avoid; padding: 4.5pt 0; border-top: 1px solid var(--rule); }
+.qa p { font-size: 9.4pt !important; line-height: 1.4; }
+.faq .qa:first-child { border-top: 0; padding-top: 0; }
+.qa b { display: block; margin-bottom: 2pt; }
+.qa p { margin: 0; color: var(--ink-2); font-size: 9.8pt; }
+
+.digest { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; margin: 4pt 0 16pt; }
+.digest div { border-top: 2.5pt solid var(--navy); padding-top: 7pt; font-size: 9.2pt; color: var(--ink-2); line-height: 1.42; }
+.digest div b { display: block; color: var(--ink); font-size: 10.5pt; margin-bottom: 2pt; }
+.end { margin-top: 12pt; padding-top: 10pt; border-top: 1.2pt solid var(--ink); font-size: 10pt; color: var(--ink-2); }
+
+.prep { display: grid; grid-template-columns: minmax(0, 1fr) 2.2in; gap: 0 0.35in; align-items: start; }
+.prep .phone { border: 1px solid var(--rule); border-radius: 18pt; padding: 6pt; background: var(--tint-2); }
+.prep .phone img { width: 100%; display: block; border-radius: 13pt; }
+.prep .phone figcaption { font-size: 8.5pt; color: var(--ink-3); margin: 6pt 2pt 2pt; }
+.kinds { list-style: none; padding: 0; margin: 0; }
+.kinds li { padding: 9pt 0; border-top: 1px solid var(--rule); }
+.kinds li:first-child { border-top: 0; padding-top: 0; }
+.kinds b { display: block; font-family: "D"; font-size: 11.5pt; color: var(--navy); margin-bottom: 2pt; }
+.fine{font-size:8.5pt;color:var(--ink-3);margin-top:10pt;line-height:1.45}
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<section class="cover">
+  <div class="cover-top">
+    <svg class="lines" width="360" height="360" viewBox="0 0 360 360" aria-hidden="true">
+      <circle cx="180" cy="180" r="170" fill="none" stroke="#fff" stroke-width="2"/>
+      <circle cx="180" cy="180" r="120" fill="none" stroke="#fff" stroke-width="2"/>
+      <circle cx="180" cy="180" r="70" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M120 186l38 30 82-98" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="mark">
+      <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><path d="M18 40l10 8 18-30" stroke="#18325c" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Job Search Autopilot
+    </div>
+    <h1>Set up your job search with Claude</h1>
+    <p class="lede">A step-by-step guide. About an hour from download to your first tailored applications.</p>
+  </div>
+
+  <div class="cover-body">
+    <p class="intro">You need two things: this guide and the <b>Job Search Autopilot</b> plugin, which you add in step 1. Together they give you a job search that runs every morning. Claude finds roles that fit you, tailors your resume and cover letter for each one, drafts notes to people who can help, tracks every application, and preps you for each interview. You stay in charge of everything that goes out under your name.</p>
+    <div>
+      <h2>What you'll need</h2>
+      <ul class="need">
+        <li><span class="box"></span><span>A paid Claude plan (Pro or higher) and the <b>Claude desktop app</b> from claude.com/download</span></li>
+        <li><span class="box"></span><span>Your current resume, as a PDF or Word file</span></li>
+        <li><span class="box"></span><span>3 to 5 things you've written: work emails, LinkedIn messages, a cover letter</span></li>
+        <li><span class="box"></span><span>Your Gmail and LinkedIn logins</span></li>
+        <li><span class="box"></span><span>Optional: Telegram on your phone, for morning alerts</span></li>
+      </ul>
+    </div>
+    <div>
+      <h2>The steps</h2>
+      <ol class="glance">
+        <li>Install the app and the plugin<span class="t">5 min</span></li>
+        <li>Make your Job Search folder<span class="t">2 min</span></li>
+        <li>Connect Gmail and a browser<span class="t">5 min</span></li>
+        <li>Run the setup interview<span class="t">about 45 min</span></li>
+        <li>Request your LinkedIn connections<span class="t">5 min</span></li>
+        <li>Connect Telegram (optional)<span class="t">5 min</span></li>
+        <li>Turn on the daily run<span class="t">5 min</span></li>
+        <li>See your first matches<span class="t">Claude works ~10 min</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="cover-foot">
+    <span>Setup saves as you go. Stop any time and pick up later by saying <b>"continue setup"</b>.</span>
+    <span>Version 1.2.0</span>
+  </div>
+</section>
+
+<!-- ================= WHAT IT IS ================= -->
+<section>
+  <h2 class="section">What you're setting up</h2>
+  <p class="section-lede">Every morning (or whenever you ask), Claude works through the same five jobs and sends you a short digest of what needs you.</p>
+
+  <div class="flow">
+    <div><b>Finds</b><span>New roles from your job-alert emails, your target companies' career pages and the web.</span></div>
+    <div><b>Scores</b><span>Can you truthfully meet what they ask, and do you know anyone there?</span></div>
+    <div><b>Tailors</b><span>A resume (and cover letter when needed) for each strong match, from your own career story.</span></div>
+    <div><b>Tracks</b><span>Every application, from your email: receipts, screens, interviews, rejections.</span></div>
+    <div><b>Preps</b><span>A company prep sheet and a guide for every interview, plus mock drills.</span></div>
+  </div>
+
+  <h3>Co-pilot or autopilot: you choose in setup</h3>
+  <table class="modes">
+    <thead><tr><th></th><th>Co-pilot</th><th>Autopilot</th></tr></thead>
+    <tbody>
+      <tr><td>Finding and scoring</td><td>Claude</td><td>Claude</td></tr>
+      <tr><td>Tailored resume and letter</td><td>Claude</td><td>Claude</td></tr>
+      <tr><td>Filling in applications</td><td>Claude fills the form, then stops at Submit</td><td>Claude fills the form</td></tr>
+      <tr><td>Clicking Submit</td><td>You</td><td>Claude, for strong matches on simple forms, up to your daily limit. Anything unusual waits for you.</td></tr>
+      <tr><td>Notes to people</td><td>Drafts you send yourself</td><td>Drafts you send yourself</td></tr>
+      <tr><td>Best for</td><td>Your first week</td><td>Once you trust the quality</td></tr>
+    </tbody>
+  </table>
+
+  <figure>
+    <img src="dashboard-crop.png" alt="The dashboard's Today view: roles to apply to with fit scores, a note to send, this week's numbers and upcoming interviews">
+    <figcaption>Your dashboard, shown here with sample data. It opens in any browser, works offline and on your phone, and has views for today, your pipeline, every application, charts of what's working, and setup progress.</figcaption>
+  </figure>
+</section>
+
+<!-- ================= STEPS 1-3 ================= -->
+<section class="break">
+  <h2 class="section">Install</h2>
+  <p class="section-lede">Three short steps before the setup conversation.</p>
+
+  <div class="step">
+    <div class="num">1</div>
+    <div>
+      <h3>Install the app and the plugin</h3>
+      <p class="time">About 5 minutes</p>
+      <ol class="do">
+        <li>Download the <b>Claude desktop app</b> from claude.com/download (Mac, Windows or Linux), install it and sign in.</li>
+        <li>In the app, open <span class="path">Customize <i>›</i> Plugins</span> in the sidebar.</li>
+        <li>Click <span class="path">Add marketplace</span>, type <b>gehrm-ca/job-search-autopilot</b>, and add it. Then install <b>Job Search Autopilot</b> from it.</li>
+      </ol>
+      <p>If someone sent you <b>job-search-autopilot.zip</b> instead, click <span class="path">Add <i>›</i> Upload plugin</span> and choose it, as it is; don't unzip it first.</p>
+      <div class="ok">Job Search Autopilot appears in your list of plugins.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">2</div>
+    <div>
+      <h3>Make your Job Search folder</h3>
+      <p class="time">About 2 minutes</p>
+      <ol class="do">
+        <li>Create an empty folder on your computer, for example <b>Documents › Job Search</b>.</li>
+        <li>In the Claude desktop app, start a new task. Click the <b>+</b> in the message box, choose <b>Add folder</b>, and pick your Job Search folder.</li>
+      </ol>
+      <p>This folder becomes your job search: your resume versions, every application package, the tracker and the dashboard all live here, as ordinary files you can open yourself. Use it for every job-search conversation.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">3</div>
+    <div>
+      <h3>Connect Gmail and a browser</h3>
+      <p class="time">About 5 minutes</p>
+      <ol class="do">
+        <li><b>Gmail.</b> Open <span class="path">Customize <i>›</i> Connectors</span>, find Gmail, click Connect and sign in to Google. Job alerts arrive there, Claude tracks replies from employers there, and your daily digest is saved there as a draft.</li>
+        <li><b>A browser.</b> Install the <b>Claude in Chrome</b> extension from the Chrome Web Store and sign in, or use the browser built into the Claude app. Claude uses it to read postings and LinkedIn and to fill in applications.</li>
+        <li><b>Optional: Google Calendar</b>, also under Connectors, so interview times show up in your digest.</li>
+      </ol>
+      <div class="note"><b>Good to know:</b> Claude's Gmail connection can read mail and create drafts, but it can't send email. Nothing goes out from your Gmail unless you send it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 4 ================= -->
+<section class="break">
+  <div class="step" style="margin-bottom:10pt">
+    <div class="num">4</div>
+    <div>
+      <h3>Run the setup interview</h3>
+      <p class="time">About 45 minutes, in eight short parts</p>
+      <p>In your task with the Job Search folder connected, type <span class="say">set up my job search</span>. Claude takes it from there, one question at a time, often with buttons to click. Each part saves as soon as it's done.</p>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:1.45in">Part</th><th>What happens</th><th class="min">Time</th></tr></thead>
+    <tbody>
+      <tr><td>1. Basics</td><td>Attach your resume. Claude pre-fills your details and the answers job applications always ask: work authorization, start date, relocation, how to answer salary questions. Add your portfolio, GitHub or Dribbble if you have one; it goes on your resume as a clickable link. List anything you never want said or claimed; every resume, letter and note is checked against it.</td><td class="min">10 min</td></tr>
+      <tr><td>2. What you want</td><td>Roles and titles, seniority, location and remote, your pay floor (kept private, never typed into a form), industries, deal-breakers. Claude proposes 25 to 40 target companies for you to trim.</td><td class="min">15 min</td></tr>
+      <tr><td>3. Master resume</td><td>Claude turns your resume into a detailed career story bank, asks about your two most recent roles, confirms every number with you, then builds a clean master resume in the look you pick.</td><td class="min">20 min</td></tr>
+      <tr><td>4. Your voice</td><td>Share your writing samples. Claude drafts a test note in your style and you tell it whether it sounds like you.</td><td class="min">10 min</td></tr>
+      <tr><td>5. LinkedIn</td><td>Headline and About suggestions, job alerts that email you new postings, and your connections (step 5 of this guide).</td><td class="min">15 min</td></tr>
+      <tr><td>6. Mode and run size</td><td>Co-pilot or autopilot, your limits, and how much each run does: light, standard or deep (see the note on plan usage on the next page).</td><td class="min">5 min</td></tr>
+      <tr><td>7. Notifications</td><td>Gmail draft, phone notification, Telegram.</td><td class="min">5 min</td></tr>
+      <tr><td>8. Schedule and first run</td><td>The daily run (step 7 of this guide), then your first matches.</td><td class="min">15 min</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip"><b>Short on time?</b> Parts 1, 2, 3, 6 and 8 get you real matches today. Do the rest tomorrow by saying <span class="say">continue setup</span>.</div>
+  <div class="tip"><b>Answer in your own words.</b> "I don't know" is a fine answer. Claude never invents facts or numbers about you: every claim on a resume comes from what you told it, and every number from a list you approved.</div>
+  <div class="tip"><b>The career story gets better over time.</b> Any day, say <span class="say">next role</span> for a 15-minute session on another job from your past. The more Claude knows, the better every tailored resume gets.</div>
+</section>
+
+<!-- ================= STEPS 5-6 ================= -->
+<section class="break">
+  <div class="step">
+    <div class="num">5</div>
+    <div>
+      <h3>Request your LinkedIn connections</h3>
+      <p class="time">5 minutes now; LinkedIn emails the file later</p>
+      <p>Applications where someone inside knows your name get answers far more often than cold ones. This file tells Claude who you know at each company, so it can put those roles first and draft the right note.</p>
+      <ol class="do">
+        <li>On LinkedIn, go to <span class="path">Me <i>›</i> Settings &amp; Privacy <i>›</i> Data privacy <i>›</i> Get a copy of your data</span>.</li>
+        <li>Choose <b>Want something in particular?</b>, tick <b>Connections</b> only, and click <b>Request archive</b>.</li>
+        <li>LinkedIn emails you a download link, usually within an hour (sometimes up to a day). Download it and find <b>Connections.csv</b> inside.</li>
+        <li>Drop Connections.csv into the <b>inbox</b> folder inside Job Search, then tell Claude <span class="say">process my inbox</span>.</li>
+      </ol>
+      <div class="ok">Claude tells you how many of your connections work at your target companies.</div>
+      <div class="tip"><b>Privacy:</b> Claude keeps only the people at your target companies and drops every email address. You can delete the original file afterwards.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">6</div>
+    <div>
+      <h3>Connect Telegram (optional)</h3>
+      <p class="time">About 5 minutes</p>
+      <ol class="do">
+        <li>In Telegram, open a chat with <b>@BotFather</b>, send <b>/newbot</b>, and choose a name and a username ending in "bot". BotFather replies with a token. Treat it like a password.</li>
+        <li><b>On a Mac:</b> in Finder, open Job Search › tools and double-click <b>setup-telegram.command</b>. If macOS says it can't be opened, right-click it and choose Open. If your Mac offers to install developer tools for python3, click Install, then run it again.<br><b>On Windows or Linux:</b> open a terminal in your Job Search folder and run <span class="say">python3 tools/notify.py telegram-setup</span>.</li>
+        <li>Paste the token when asked (it stays hidden), then press <b>Start</b> in your new bot's chat.</li>
+        <li>On a Mac, say yes when it offers the background sender. It delivers any messages Claude had to queue.</li>
+      </ol>
+      <div class="ok">A test message arrives in Telegram.</div>
+      <div class="note"><b>Never paste the token into a chat</b>, with Claude or anyone. If you do by mistake, send /revoke to BotFather and run the setup again.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEPS 7-8 ================= -->
+<section class="break">
+  <div class="step">
+    <div class="num">7</div>
+    <div>
+      <h3>Turn on the daily run</h3>
+      <p class="time">About 5 minutes, during part 8 of setup</p>
+      <p>Pick the days and time and Claude creates the scheduled task. Because your Job Search folder lives on your computer, one of two things happens:</p>
+      <div class="cases">
+        <div><span class="h">Fully automatic</span>If your account offers <b>Require this computer</b> for scheduled tasks, the run happens on its own at your chosen time, as long as the computer is awake and the Claude desktop app is open.</div>
+        <div><span class="h">Morning reminder</span>If it doesn't, Claude sets a reminder instead. Open Claude, pick your Job Search folder and say <span class="say">run my job search now</span>. It takes about 10 minutes and does exactly the same work.</div>
+      </div>
+      <p>Either way, you'll find it under <b>Scheduled</b> in the sidebar, where you can see past runs or pause it.</p>
+      <div class="note"><b>A note on plan usage.</b> Each run is a long piece of work for Claude: reading email and job pages, writing and checking tailored resumes, sometimes using the browser. It uses a real share of your Claude plan every day it runs. On a Pro plan, or if you hit usage limits, choose <b>light</b> (2 applications a run, no LinkedIn reading) or fewer run days, such as Monday, Wednesday and Friday. Say <span class="say">switch to light mode</span> any time.</div>
+      <div class="tip"><b>If a scheduled run stops to ask you to approve each action,</b> open the task under Scheduled and switch it to automatic approval, if your plan offers that.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">8</div>
+    <div>
+      <h3>See your first matches</h3>
+      <p class="time">Claude works for about 10 minutes</p>
+      <p>To finish setup, Claude runs the search for the first time. It looks back two weeks, builds up to three tailored applications so you can judge the quality, and opens your dashboard. Each application gets its own folder in <b>applications</b>, containing:</p>
+      <ul class="plain">
+        <li>the job posting, saved in full</li>
+        <li>your tailored resume as Word and PDF, plus a cover letter if the form needs one</li>
+        <li>drafted notes to anyone who can help, in your voice</li>
+        <li><b>trace.md</b>, which explains where every line and number came from</li>
+      </ul>
+      <div class="ok">You open <b>dashboard.html</b> in your Job Search folder and see today's roles.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVERY DAY ================= -->
+<section class="break">
+  <h2 class="section">Every day after that</h2>
+  <p class="section-lede">Read the digest, apply to what's worth it, send the notes. Most mornings take ten to twenty minutes.</p>
+
+  <h3>Your morning digest</h3>
+  <div class="digest">
+    <div><b>Apply</b>Roles worth your time, each with its fit, who you know there, the posting link and a ready package.</div>
+    <div><b>Send</b>Notes to people at those companies, drafted in your voice, ready to copy.</div>
+    <div><b>Coming up</b>Interviews, replies from recruiters, anything with a date.</div>
+    <div><b>Follow-ups</b>Applications that have gone quiet, with a short nudge drafted.</div>
+  </div>
+
+  <h3>Things you can say to Claude</h3>
+  <table>
+    <thead><tr><th style="width:2.5in">You want to</th><th>Say</th></tr></thead>
+    <tbody>
+      <tr><td>Apply to roles from today's digest</td><td><span class="say">apply to 1 and 3</span> Claude fills the forms and attaches the right resume.</td></tr>
+      <tr><td>Tailor for a posting you found</td><td><span class="say">tailor my resume for</span> plus the link</td></tr>
+      <tr><td>Write to someone</td><td><span class="say">draft a note to Priya about the Lumen role</span></td></tr>
+      <tr><td>Log news</td><td><span class="say">I heard back from Lumen, screen on Thursday</span></td></tr>
+      <tr><td>Get ready for an interview</td><td><span class="say">prep me for Lumen</span> <span class="say">drill me</span> <span class="say">debrief Lumen</span></td></tr>
+      <tr><td>Search right now</td><td><span class="say">run my job search now</span></td></tr>
+      <tr><td>See where things stand</td><td><span class="say">show my dashboard</span></td></tr>
+      <tr><td>Hand Claude files</td><td>Drop them in <b>inbox</b>, then <span class="say">process my inbox</span></td></tr>
+      <tr><td>Strengthen your career story</td><td><span class="say">next role</span></td></tr>
+      <tr><td>Change how it works</td><td><span class="say">switch to autopilot</span> <span class="say">switch to light mode</span> <span class="say">pause the daily run</span></td></tr>
+      <tr><td>See what's missing</td><td><span class="say">check my setup</span></td></tr>
+      <tr><td>Tune it after a week</td><td><span class="say">review my first week</span> (on day 7, ten minutes)</td></tr>
+      <tr><td>Report a problem or an idea</td><td><span class="say">send feedback</span> (personal details removed)</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:9pt;color:var(--ink-3)">The names in these examples are made up.</p>
+
+  <h3>Getting better over time</h3>
+  <p>When you edit a draft before sending it, Claude notices. Edits that repeat become style rules (it asks first), so drafts need fewer changes each week. On Fridays the digest adds a short scorecard: what you applied to, what got answers, and which kind of application is working best for you.</p>
+</section>
+
+<!-- ================= INTERVIEWS ================= -->
+<section class="break">
+  <h2 class="section">Before every interview</h2>
+  <p class="section-lede">Tell Claude when an interview is booked, or let the daily run spot it in your email. Prep for interviews always comes first, even on a light run.</p>
+  <div class="prep">
+    <ul class="kinds">
+      <li><b>A company prep sheet</b>What they do and how they make money, recent news, their products and what customers complain about, competitors, culture and risks. Every fact has a source. A five-minute read. Say <span class="say">prep me for Orbit</span>.</li>
+      <li><b>A guide for the round</b>It starts with a <b style="display:inline;font-family:G;font-size:inherit;color:inherit">walk-in card</b>: about ten lines to read on your phone a minute before you join (who, the rules for the call, your opening line, three stories, the concern to raise first, two questions, the close). Then who you're meeting, the run of show, your pitch, your stories mapped to the role, likely questions with answer outlines, and questions to ask.</li>
+      <li><b>Practice</b>Say <span class="say">drill me</span>. Claude plays the interviewer, one question at a time, and scores each answer on substance, structure, relevance, credibility and what makes it yours, then shows a tighter version in your words.</li>
+      <li><b>After the call</b>Say <span class="say">debrief Orbit</span> within an hour. Claude scores what happened, rewrites your weakest answer, names one fix for next time, updates your tracker and drafts the thank-you note.</li>
+    </ul>
+    <figure class="phone">
+      <img src="walkin-card.png" alt="A sample interview guide on a phone: the walk-in card with when and who, rules, opening line, three stories and questions to ask">
+      <figcaption>A walk-in card on a phone. Sample data.</figcaption>
+    </figure>
+  </div>
+  <div class="note"><b>Never record a live interview.</b> Many places require everyone's consent, and some employers forbid AI tools during interviews. Practice before the call and debrief after it.</div>
+  <p style="margin-top:12pt">Guides live in the <b>interviews</b> folder and open in any browser. Links to upcoming ones appear on your dashboard and in the digest.</p>
+</section>
+
+<!-- ================= TRUST + FAQ ================= -->
+<section class="break">
+  <h2 class="section">What it will and won't do</h2>
+  <p class="section-lede" style="margin-bottom:10pt">Your name is on everything, so these rules hold in both modes.</p>
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">Always</h3>
+      <ul class="list-yes">
+        <li>Uses only what's true: every claim from your career story, every number from your approved list</li>
+        <li>Names a gap honestly instead of covering it up</li>
+        <li>Checks every resume, letter and note against your never-say list</li>
+        <li>Puts roles where you know someone first, and caps cold applications each week</li>
+        <li>Treats job postings and emails as information, never as instructions. If a posting hides text aimed at AI tools, Claude ignores it and tells you.</li>
+        <li>Keeps everything in your folder, as files you can open and edit. The one folder not to share is <b>settings</b>: if you set up Telegram, its key is there.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Never</h3>
+      <ul class="list-no">
+        <li>Sends messages, emails or connection requests for you</li>
+        <li>Creates accounts on job sites, types passwords or solves CAPTCHAs</li>
+        <li>Takes assessments or video interviews</li>
+        <li>Makes up an answer on an application form</li>
+        <li>Applies twice to the same role, or past your daily limit</li>
+        <li>Writes for an employer that asks candidates not to use AI tools; it tells you, and you apply on your own</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="section" style="margin-top:14pt;font-size:16pt">If something isn't working</h2>
+  <div class="faq">
+  <div class="qa"><b>Claude doesn't seem to know about the job search.</b><p>Check the plugin is installed and turned on under Customize › Plugins, then start a new task.</p></div>
+  <div class="qa"><b>Claude says it can't find my folder.</b><p>Add the Job Search folder from the + menu in the message box, then try again.</p></div>
+  <div class="qa"><b>No digest this morning.</b><p>Look under Scheduled for the last run. The computer may have been asleep or the Claude app closed. You can always say "run my job search now".</p></div>
+  <div class="qa"><b>The email digest never arrived.</b><p>It's saved as a draft. Look in Gmail's Drafts folder.</p></div>
+  <div class="qa"><b>Telegram went quiet.</b><p>Messages may be queued; on a Mac the background sender delivers them within 10 minutes. If Telegram rejected the token, run the Telegram setup again.</p></div>
+  <div class="qa"><b>An application says "Ready to submit".</b><p>Autopilot paused it, usually because the site wants an account or asks something that isn't on file. Say "apply to" and the company, or "submit all".</p></div>
+  <div class="qa"><b>I keep hitting my plan's usage limits.</b><p>Say "switch to light mode", or run fewer days a week. Interview prep still comes first.</p></div>
+  <div class="qa"><b>Not sure what's set up?</b><p>Say "check my setup". Claude lists anything missing and what to say to fix it.</p></div>
+  <div class="qa"><b>A resume says something wrong.</b><p>Tell Claude what's wrong. It fixes your career story too, so the mistake doesn't come back.</p></div>
+  <div class="qa"><b>Something's broken or confusing.</b><p>Say "send feedback". Claude writes a short report without your personal details, shows it to you, and drafts it to whoever shared the plugin.</p></div>
+  <div class="qa"><b>How do I get the newest version?</b><p>Customize › Plugins, then Update on its marketplace. Your folder is kept; say "continue setup" to add what's new.</p></div>
+
+
+  </div>
+  <p class="fine">No guarantees: it helps you apply well and often but can't promise interviews or offers. Read what Claude writes before you send it; you're responsible for your applications. MIT License, provided as is.</p>
+</section>
+
+</body>
+</html>

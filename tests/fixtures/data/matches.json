@@ -1,0 +1,20 @@
+[
+ {"company": "Lumen Pay", "role": "Senior Product Manager, Payments", "url": "https://boards.greenhouse.io/lumenpay/jobs/4123456",
+  "source": "Gmail alert", "location": "Remote (US)", "work_model": "remote", "salary": "$170-195K", "date_found": "2026-12-01",
+  "fit": 84, "access": "cold", "score": 84, "status": "Shortlisted", "notes": "meets 5 of 6; gap: card network rules."},
+ {"company": "Harbor Health", "role": "Senior Product Manager, Member Experience", "url": "https://jobs.lever.co/harborhealth/7c1e2a90-4b3d-4f6e-9a21-55d0c3e8b112",
+  "source": "Career page", "location": "Chicago, IL", "work_model": "hybrid", "salary": "$165-190K", "date_found": "2026-12-01",
+  "fit": 78, "access": "cold", "score": 78, "status": "Shortlisted", "notes": "lane B; AI-directed line in the posting, ignored."},
+ {"company": "Tidewater Logistics", "role": "Group Product Manager, Fleet Platform", "url": "https://jobs.ashbyhq.com/tidewater/2f6b9c1d-8e4a-4d0b-b7f3-1a2c3d4e5f60",
+  "source": "Web search", "location": "Remote (US)", "work_model": "remote", "salary": "$185-215K", "date_found": "2026-12-01",
+  "fit": 40, "access": "cold", "score": 40, "status": "Skipped", "notes": "Requires an active security clearance. Knockout."},
+ {"company": "Orbit Analytics", "role": "Senior Product Manager, Data Platform", "url": "https://orbitanalytics.wd5.myworkdayjobs.com/Careers/job/Chicago-IL/Senior-Product-Manager--Data-Platform_R-10442",
+  "source": "Gmail alert", "location": "Chicago, IL", "work_model": "hybrid", "salary": "$160-185K", "date_found": "2026-12-02",
+  "fit": 70, "access": "cold", "score": 70, "status": "Skipped", "notes": "Employer asks candidates not to use AI tools; apply on your own."},
+ {"company": "Fernway Payments", "role": "Senior Product Manager, Payouts", "url": "https://boards.greenhouse.io/fernway/jobs/5550101",
+  "source": "Gmail alert", "location": "Remote (US)", "work_model": "remote", "salary": "$150-165K", "date_found": "2026-12-02",
+  "fit": 72, "access": "cold", "score": 72, "status": "Skipped", "notes": "Requires an active security clearance for a federal payouts program."},
+ {"company": "Quarry Credit", "role": "Product Lead, Lending", "url": "https://jobs.lever.co/quarrycredit/0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0",
+  "source": "Career page", "location": "Remote (US)", "work_model": "remote", "salary": "", "date_found": "2026-12-03",
+  "fit": 68, "access": "cold", "score": 68, "status": "Skipped", "notes": "Requires an active security clearance; pay unposted."}
+]

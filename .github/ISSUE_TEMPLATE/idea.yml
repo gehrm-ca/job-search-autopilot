@@ -1,0 +1,11 @@
+name: Idea
+description: Something that would make the job search work better for you.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you'd like it to do, and the situation where you wanted it. No personal details, please.
+    validations:
+      required: true

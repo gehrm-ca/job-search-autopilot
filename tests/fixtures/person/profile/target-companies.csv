@@ -1,0 +1,12 @@
+company,tier,careers_url,ats,why,notes
+Lumen Pay,1,https://boards.greenhouse.io/lumenpay,greenhouse,Payments platform,
+Harbor Health,1,https://jobs.lever.co/harborhealth,lever,Member experience,
+Tidewater Logistics,2,https://jobs.ashbyhq.com/tidewater,ashby,Logistics software,
+Orbit Analytics,2,https://orbit.example.com/careers,other,Data platform,
+Cedar Bank,2,https://cedarbank.example.com/careers,other,Card platform,
+Fernway Payments,2,https://boards.greenhouse.io/fernway,greenhouse,Payments,
+Quarry Credit,2,https://jobs.lever.co/quarrycredit,lever,Lending,
+Maple Ledger,3,https://jobs.ashbyhq.com/mapleledger,ashby,Accounting software,
+Pinecrest Insurance,3,https://pinecrest.example.com/careers,other,Insurance,
+Sable Cards,3,https://boards.greenhouse.io/sablecards,greenhouse,Card issuing,
+Northline Health,3,https://jobs.lever.co/northline,lever,Health plans,

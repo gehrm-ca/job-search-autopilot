@@ -1,0 +1,48 @@
+# Phase 2: what they're looking for (about 15 minutes)
+
+Goal: `profile/criteria.md` that a stranger could score a posting against, `profile/target-companies.csv`, and search terms the daily run uses.
+
+## 1. Propose lanes from the resume
+
+A lane is one role family the search runs in parallel (most people have one or two; three is the maximum worth running). From the resume, propose up to three, each with 3 to 6 titles and a seniority floor, for example:
+
+- A: Product management. Titles: Senior Product Manager, Group Product Manager, Principal PM. Floor: Senior.
+- B: Program management. Titles: Senior Program Manager, Technical Program Manager. Floor: Senior.
+
+Ask with one multi-select card ("Which of these should the search cover?"), then let them edit titles and floors in plain text. Ask which titles are too junior or simply wrong ("never propose").
+
+## 2. One card for the shape of the job
+
+AskUserQuestion, up to four questions:
+1. **Work model** ("Work model", multi-select): "Remote" / "Hybrid" / "On-site".
+2. **Company size** ("Company size", multi-select): "Startup (under 200)" / "Growth (200 to 2,000)" / "Large company" / "Public sector or nonprofit".
+3. **Employment type** ("Job type", multi-select): "Full-time" / "Contract or interim" / "Contract-to-hire" / "Part-time".
+4. **Urgency** ("Timeline"): "Exploring, no rush" / "Within about 3 months (Recommended)" / "As soon as possible".
+
+Then in plain text, one topic at a time:
+- **Location:** home base; for hybrid or on-site, which cities and how many days a week; relocation; time zones they can work.
+- **Pay:** base floor, target, and a total-compensation floor for when the base is lower; an hourly floor if contract is in scope. Explain that the floor is private: it filters roles and is never typed into a form.
+- **Industries:** where they want to be, where they're open, where they won't go. Suggest two or three adjacent industries their background fits, and say why.
+- **Deal-breakers and must-haves:** anything that kills a role (travel above some level, on-call, a specific company, a hard requirement they can't meet such as a certification or clearance).
+- **What matters most:** a card ("Top priorities", multi-select, they pick up to three of four shown, plus free text): "Pay" / "Scope and growth" / "Mission and product" / "Manager and team". Mention flexibility, stability and brand are also options via the free-text box. Record the ranked top three; they become tie-breakers, never filters.
+
+## 3. Target companies
+
+Propose 25 to 40 companies across tiers, using what they said plus a few web searches for companies in their industries, size and location that hire their titles. For each: company, tier (1 = dream and actively hiring their title, 2 = strong fit, 3 = worth watching), careers URL, the ATS if visible (Greenhouse, Lever, Ashby, Workday and so on; a Greenhouse or Lever board URL is the best source), and one line on why. Verify careers URLs with a fetch before listing them; never compose a URL you have not opened.
+
+Show the list as a table and ask them to strike, add and re-tier. Write `profile/target-companies.csv` (columns: company, tier, careers_url, ats, why, notes). Add their current employer to `profile/match-exclude.txt` if they are employed.
+
+## 4. Search terms
+
+From the lanes, write a "Search terms" section at the end of `criteria.md`:
+- **Title keywords** per lane, as a LinkedIn-style boolean string: `("senior product manager" OR "group product manager" OR "principal product manager")`.
+- **Exclude words**: `NOT (intern OR associate OR junior)` and their never-propose titles.
+- **Locations** as job boards spell them, plus "Remote" with the country.
+
+## 5. Volume defaults from urgency
+
+Set `volume.cold_apps_per_week` in the config: exploring 5, about 3 months 10, as soon as possible 15. Explain the reason in one line: cold applications draw replies far less often than applications where someone inside knows their name, so the search caps cold ones and never caps ones with a person.
+
+## 6. Write
+
+Fill `profile/criteria.md` completely (every section; "no preference" is a valid entry). Set `setup.criteria` to true and rebuild the dashboard.
