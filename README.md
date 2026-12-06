@@ -36,7 +36,7 @@ Everything a user enters stays in the job-search folder on their own computer. T
 
 ## No guarantees
 
-Job Search Autopilot helps people apply well and often; it can't promise interviews or offers. Claude can make mistakes, so users read what it writes before they send or submit it, and they stay responsible for their applications and messages. Some employers ask candidates not to use AI tools in their hiring process; when a posting or recruiter says so, the plugin stops and tells the user. Use LinkedIn and job sites within their terms.
+Job Search Autopilot helps people apply well and often; it can't promise interviews or offers. Claude can make mistakes, so users read what it writes before they send or submit it, and they stay responsible for their applications and messages. Use LinkedIn and job sites within their terms.
 
 ## Develop
 

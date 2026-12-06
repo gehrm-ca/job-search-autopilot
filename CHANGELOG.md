@@ -2,6 +2,11 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.2.1 (2026-12-06)
+
+- **Removed the employer AI-rule stop** added in 1.2.0. Tailoring, applying, notes and interview prep no longer skip an employer whose posting or recruiter asks candidates not to use AI tools. Those rules are aimed at live, real-time help during interviews, which this plugin doesn't do; it helps candidates prepare, as any coach or friend would, and the candidate reviews and owns what they send. Employers use AI in screening too, so stopping only the candidate's side was one-sided. Unchanged: Claude never records, transcribes or assists during a live interview.
+- The sample posting with that rule now tests the hidden-character check and a fit skip instead.
+
 ## 1.2.0 (2026-12-06)
 
 - **Install from GitHub.** The repository is a plugin marketplace: Customize › Plugins › Add marketplace › `gehrm-ca/job-search-autopilot`. New versions arrive with **Update**; the zip stays available on each release.

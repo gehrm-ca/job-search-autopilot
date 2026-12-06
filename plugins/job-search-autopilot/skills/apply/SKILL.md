@@ -14,7 +14,6 @@ For each application:
 2. The tracker shows no earlier application to this role (`python3 tools/tracker.py seen ...` and its status).
 3. A browser is available. Use the user's preferred browser; if a browser skill is listed for it, read that skill first.
 4. Re-read `profile/about-me.md` and the package's `job.json`.
-5. The employer hasn't asked candidates not to use AI tools (the posting, the form, the tracker row's notes). If it has, stop and tell the user; they apply themselves.
 
 "Apply to 1 and 3" refers to the numbered Apply list in today's digest (`digests/<date>.md` or `data/today.json`). "Submit all" refers to the rows with status Ready to submit; list them by company and role and confirm once before submitting, unless the user's message already named them.
 

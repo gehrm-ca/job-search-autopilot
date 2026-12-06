@@ -113,6 +113,6 @@ The setup skill copies a workspace template (folders, starter files and the scri
 
 ## No guarantees
 
-Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Some employers ask candidates not to use AI tools in their hiring process; when a posting or recruiter says so, the plugin stops and tells you. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
+Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.2.0.
+Version 1.2.1.

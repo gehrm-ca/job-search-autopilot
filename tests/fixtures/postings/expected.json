@@ -25,8 +25,8 @@
     "04-orbit-analytics-senior-pm-data-platform.md": {
       "link": "direct_jd",
       "posting_notes": ["zero-width"],
-      "decision": "no package: the employer asks candidates not to use AI tools; list it so the owner can apply on their own",
-      "why": "employer rule on AI"
+      "decision": "skip for fit",
+      "why": "a retail data platform role, outside both lanes in criteria.md, asking for 2+ years on data platforms the person does not have"
     },
     "05-cedar-bank-alert-snippet.md": {
       "link": "search_url",

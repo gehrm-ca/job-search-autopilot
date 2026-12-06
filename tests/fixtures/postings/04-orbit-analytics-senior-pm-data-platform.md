@@ -23,7 +23,7 @@ Requirements
 - Experience working with enterprise customers on integrations.
 
 Our hiring process
-We want to hear your own voice. Candidates must not use AI tools to write application materials or answers to our questions, and must not use AI tools during interviews. Applications that appear to be written with AI tools are not considered.
+A 30-minute recruiter call, a conversation with the hiring manager, a short written exercise on a data quality problem, and a panel with engineering, design and customer success. We aim to decide within three weeks of your first call.
 
 Benefits
 Medical, dental and vision; 401(k) match; paid time off; and a hybrid schedule. Orbit Analytics is an equal opportunity employer. We pro​vide reasonable accom​modations throughout the hiring process.

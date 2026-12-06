@@ -11,9 +11,17 @@
       "name": "job-search-autopilot",
       "source": "./plugins/job-search-autopilot",
       "description": "A daily job search that runs itself: a guided setup interview, then every morning Claude finds roles that fit, tailors your resume and cover letter from your own career story, drafts notes to people who can help, tracks every application from your email, prepares you for interviews, and sends a short digest. Co-pilot or autopilot, with a dashboard.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "category": "productivity",
-      "keywords": ["job search", "resume", "cover letter", "applications", "interview prep", "career", "tracker"],
+      "keywords": [
+        "job search",
+        "resume",
+        "cover letter",
+        "applications",
+        "interview prep",
+        "career",
+        "tracker"
+      ],
       "license": "MIT",
       "homepage": "https://github.com/gehrm-ca/job-search-autopilot"
     }
