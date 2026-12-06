@@ -40,7 +40,7 @@ Job Search Autopilot helps people apply well and often; it can't promise intervi
 
 ## Develop
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `pip install python-docx pytest`, then `pytest`, `python3 scripts/scrub.py` and `python3 scripts/check_versions.py`. Releases are tags (`v1.2.0`); the release workflow runs the tests and attaches the zip and the guide.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `pip install python-docx pytest`, then `pytest`, `python3 scripts/scrub.py` and `python3 scripts/check_versions.py`. Releases are published on GitHub with a `vX.Y.Z` tag; the release workflow runs the tests and attaches the zip and the guide.
 
 ## License
 

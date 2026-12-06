@@ -35,4 +35,4 @@ The sandbox is a job-search folder for Jordan Lee, a fictional payments product 
 1. Update the version in `plugins/job-search-autopilot/.claude-plugin/plugin.json`, the plugin's entry in `.claude-plugin/marketplace.json`, the template's `settings/config.json`, the "Version x.y.z." line in the plugin README, and add a `CHANGELOG.md` section. `python3 scripts/check_versions.py` must pass.
 2. Run `RELEASE-EVAL.md` with Claude on the test set and record the result in the pull request.
 3. If the setup guide changed, rebuild `docs/Job Search Autopilot - Setup Guide.pdf` (`guide/README.md`).
-4. Merge to `main`, then tag: `git tag v1.2.0 && git push --tags`. The release workflow checks versions against the tag, runs the tests, and publishes the zip and the guide.
+4. Merge to `main`, then publish a release for tag `vX.Y.Z` on `main` (Releases › Draft a new release on GitHub, or `gh release create vX.Y.Z --target main`). The release workflow checks the versions against the tag, runs the tests, and attaches the zip and the guide with notes from the changelog.

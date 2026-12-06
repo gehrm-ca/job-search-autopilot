@@ -8,4 +8,4 @@ This repo is a Claude plugin marketplace with one plugin, Job Search Autopilot (
 - Skills are instructions for Claude: directive, plain, specific; detail goes in `references/`. Keep SKILL.md bodies under about 3,000 words.
 - Never add telemetry, background network calls, or anything that sends on the user's behalf. Notes and emails stay drafts.
 - A new config key goes in the template's `settings/config.json`; setup's upgrade step adds missing keys to existing folders without changing values.
-- A release bumps the version in plugin.json, marketplace.json, the template config, the plugin README's "Version" line and CHANGELOG.md, then runs RELEASE-EVAL.md, then tags `vX.Y.Z`.
+- A release bumps the version in plugin.json, marketplace.json, the template config, the plugin README's "Version" line and CHANGELOG.md, then runs RELEASE-EVAL.md (record it in `evals/`), then publishes a GitHub release tagged `vX.Y.Z`; the release workflow attaches the zip and the guide.
