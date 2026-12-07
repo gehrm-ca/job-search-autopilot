@@ -17,6 +17,8 @@ The run is often unattended (a scheduled task). Never stop to ask a question: ta
 4. Today's plan: `python3 tools/run_plan.py --json` gives the lookback (`lookback_since`: the last run, else the run log, else 14 days for a first run), whether today reads career pages and which tiers (`career_pages`, `career_page_tiers`: the profile's days, or the first run of the week when none of the user's run days is one of them), the rest day, the limits below and `cold_room`. Use it as given; say its `career_pages_why` in the digest only when it changed what the run did.
 5. Today's limits come from the run profile: `profiles[run_profile]` in the config (light, standard or deep) gives `packages_per_run`, `notes_per_run`, `linkedin_page_budget`, `career_pages_days`, `web_searches`, `fresh_eyes` and `interview_prep`. Add the room left under `volume.cold_apps_per_week` (`python3 tools/tracker.py stats --json`: the limit minus `cold_this_week` and `cold_ready`). A run uses a real share of the user's Claude plan, mostly in tailoring, browser work and reviews, so stay inside the profile even when more roles look good; list the extras as Found for tomorrow.
 6. Rest days: if today's weekday is in `pace.rest_days`, do Steps 0 to 1c and Step 8 only (sync, replies, interviews, offers, a short digest) and no new search.
+7. Light week: when `run_plan.py` says `light_week`, the cap is already halved and LinkedIn pages are off; interview prep, replies and offers run as usual. When it says `light_week_ended`, ask in the digest how the week went and run `python3 tools/review.py light-week end` once they've seen it.
+8. Unsettled submits: `python3 tools/tracker.py submits --open`. For each, look for the confirmation email in Step 1: found → `tracker.py submit-outcome <id> --result submitted --confirmation "<subject>"` and mark the row Applied; not found → ask the user in the digest. Never submit it again until it's settled.
 
 ## Step 1: sync what happened
 
@@ -24,7 +26,7 @@ Follow `references/app-sync.md`: read Gmail for application receipts, recruiter 
 
 ## Step 1b: interviews coming up
 
-For every tracker row in Screening, Interviewing or Final round with an interview in the next 3 days (`next_step_due`, or a time found in step 1) and no guide yet in `interviews/`, follow the **interview-prep** skill at the profile's depth (`interview_prep`): `card` builds the walk-in card and at-a-glance only, `full` the whole round guide with a company prep sheet, `full+drills` adds practice drills. Link each guide in the digest's Coming up and in `data/today.json` (`live[].guide`). Interviews are worth more than new applications: if the run is short on budget, do this before step 4.
+Deadline-bound invites come first, whatever the date: a one-way video, an assessment or an AI-interviewer link with a completion window gets its prep in this run (the interview-prep skill and its formats reference). Then, for every tracker row in Screening, Interviewing or Final round with an interview in the next 3 days (`next_step_due`, or a time found in step 1) and no guide yet in `interviews/`, follow the **interview-prep** skill at the profile's depth (`interview_prep`): `card` builds the walk-in card and at-a-glance only, `full` the whole round guide with a company prep sheet, `full+drills` adds practice drills. Link each guide in the digest's Coming up and in `data/today.json` (`live[].guide`). Interviews are worth more than new applications: if the run is short on budget, do this before step 4.
 
 ## Step 1c: offers
 
@@ -36,7 +38,7 @@ Follow `references/sources.md`. Every candidate needs the full posting text and 
 
 ## Step 3: score
 
-Follow `references/scoring.md`: the knockouts (including the per-company limits from `python3 tools/tracker.py company`), then the "Is this real?" check on every candidate that survives them. Write every candidate, shortlisted or skipped with a reason, to `data/matches/<date>.json`, then `python3 tools/tracker.py add-json data/matches/<date>.json`.
+Follow `references/scoring.md`: "Is this real?" on every candidate first, then the knockouts (including the situation check, `python3 tools/checks.py match`, and the per-company limits from `python3 tools/tracker.py company`). A title already tracked comes back from `tracker.py seen` with REPOST? when it was first seen 14 or more days ago: pass that to the "Is this real?" check. Write every candidate, shortlisted or skipped with a reason, to `data/matches/<date>.json`, then `python3 tools/tracker.py add-json data/matches/<date>.json`.
 
 ## Step 4: build packages
 
@@ -56,7 +58,7 @@ If `mode` is `autopilot`, follow the **apply** skill in unattended mode for pack
 
 ## Step 7: follow-ups, holds and thank-yous
 
-- `python3 tools/tracker.py followups --json` gives each row's next step by stage, in order. Draft the note it names where a contact is known (outreach skill): `nudge` after applying (7 days), `checkin` after an interview (5 business days), `last` (one short final note), `feedback` (optional, after a no that followed interviews). For `close`, suggest marking the row Ghosted; never change a status on the user's behalf. Every row should end with an outcome, not silence.
+- `python3 tools/tracker.py followups --json` gives each row's next step by stage, most valuable first (interview check-ins, then notes to a person on file, then feedback asks, then closes). In the digest, more than three closes collapse to one line: "<N> quiet applications: say 'close the quiet ones'" (`python3 tools/tracker.py close-quiet`, after a `--dry-run` the user has seen). Draft the note it names where a contact is known (outreach skill): `nudge` after applying (7 days), `checkin` after an interview (5 business days), `last` (one short final note), `feedback` (optional, after a no that followed interviews). For `close`, suggest marking the row Ghosted; never change a status on the user's behalf. Every row should end with an outcome, not silence.
 - `python3 tools/tracker.py holds`: RELEASE rows (referred, declined, no answer, or the hold ended) go back on the Apply list today, with the reason. A referral that came through means the application names the referrer.
 - `python3 tools/tracker.py thanks`: for each referrer whose role has an outcome, draft a short thank-you (outreach skill, "Thank the referrer"); after the user sends it, `python3 tools/tracker.py update <id> --referrer_thanked <date>`.
 
@@ -65,6 +67,8 @@ If `mode` is `autopilot`, follow the **apply** skill in unattended mode for pack
 Follow `references/digest.md`: write `digests/<date>.md` and `data/today.json`, check the length with `python3 tools/checks.py digest digests/<date>.md`, deliver it by the channels in `notifications`, rebuild the dashboard (`python3 tools/build_dashboard.py`), log the run (`python3 tools/tracker.py log-run --mode <mode> --profile <run_profile> --found N --shortlisted N --packages N --applied N --notes-drafted N --career-pages yes|no`), and set `last_run` in the config (read-modify-write).
 
 On Fridays and the first run of each month, also do `references/weekly.md` (Fridays include the pace check; the first run of the month includes "What's working").
+
+**The Coach.** If `python3 tools/coach.py due` exits 0 (the first run of a month), follow the **coach** skill's sections 1, 2 and 4: write the coach's note and put its one line in the digest; propose the month's experiment in that line and start it only on a yes. When `coach.py check` shows an experiment past its check date, ask in the digest whether to keep or undo it.
 
 Week one: if `python3 tools/review.py due` exits 0, the digest's first line after the headline is "A week in: say 'review my first week' (about 10 minutes) to tune your search." Keep it there each run until the review is done.
 

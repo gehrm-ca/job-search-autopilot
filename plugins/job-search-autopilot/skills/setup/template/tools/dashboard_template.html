@@ -298,6 +298,7 @@ svg text { font-family: var(--sans); }
         </div>
       </div>
       <div class="charts">
+        <figure class="chart wide" id="ch-coach"></figure>
         <figure class="chart wide" id="ch-weekly"></figure>
         <figure class="chart" id="ch-funnel"></figure>
         <figure class="chart" id="ch-channel"></figure>
@@ -657,9 +658,29 @@ svg text { font-family: var(--sans); }
     body.appendChild(svg);
   }
 
+  function renderCoach() {
+    // the Coach: each stage against its reference over the last 90 days (tools/coach.py), the bottleneck first
+    var C = D.coach, fig = document.getElementById("ch-coach");
+    if (!fig) return;
+    if (!C || !C.stages) { fig.hidden = true; return; }
+    var rowsT = C.stages.map(function (s) {
+      return [s.name, s.rate == null ? "-" : (s.stage === "finding" ? s.k + " found" : Math.round(100 * s.rate) + "% of " + s.n), s.reference_label || "-", s.enough ? "yes" : "not yet"];
+    });
+    var desc = C.bottleneck ? "This month's bottleneck: " + C.why : C.why;
+    var body = frame(fig, "Coach", desc, { head: ["Stage", "Last 90 days", "Compared with", "Enough to judge"], rows: rowsT });
+    var items = C.stages.filter(function (s) { return s.enough && s.ratio != null; }).map(function (s) {
+      return { label: s.name, v: Math.min(1.5, s.ratio), text: Math.round(100 * s.ratio) + "% of reference",
+               tip: [{ label: "Rate", value: s.stage === "finding" ? s.k + " found" : Math.round(100 * s.rate) + "% of " + s.n }, { label: "Reference", value: s.reference_label }] };
+    });
+    if (items.length) hbars(body, items, function (i) { return items[i].label === C.name ? css("--s2") : css("--s1"); }, { aria: "Each stage of the search against its reference", scaleMax: 1.5, labelW: 130 });
+    else body.appendChild(h("p", { class: "insight", text: "Not enough applications yet to compare the stages." }));
+    if (C.experiment) body.appendChild(h("p", { class: "insight", text: "Experiment: " + C.experiment.change + ". " + C.experiment.verdict + (C.experiment.due ? " (check date reached)" : ", check on " + C.experiment.check_on) + "." }));
+  }
+
   function renderInsights() {
     if (document.getElementById("v-insights").hidden) return;
     hideTip();
+    renderCoach();
     // 1. applications per week by channel (stacked columns)
     var weeks = [], nW = rangeDays === 30 ? 5 : rangeDays === 90 ? 13 : 0;
     var appl = rows.filter(function (r) { return r.applied_date && inRange(r.applied_date); });

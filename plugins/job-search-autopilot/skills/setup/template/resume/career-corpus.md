@@ -33,6 +33,12 @@ Everything true about your career, in more detail than any resume. Every tailore
 - **Things you've coached, trained or built that outlasted you:**
 - **Stories for interviews (failure, conflict, influence, ambiguity):**
 
+## Learning
+
+Skills you're learning now but can't claim yet. They never go on the resume; a letter or an answer can say "currently learning". One per line, with when you started and how (`checks.py` reads this section).
+
+- (e.g. dbt (since 2026-10): online course and a side project)
+
 ## Parking lot
 
 Facts mentioned in passing that need a home.

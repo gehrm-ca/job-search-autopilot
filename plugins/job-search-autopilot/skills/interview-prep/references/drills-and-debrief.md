@@ -15,6 +15,11 @@
 
 Each drill: **prompt**, **what they're testing**, **answer outline** in the user's words (3 to 8 bullets), **trap to avoid**. Go past questions already in the guide to the follow-up and the curveball. When `interview-log.md` shows a question asked at another company that fits, include it.
 
+| AI interviewer | The format first (it's a recorded or scored conversation with software, not a person): the time limit per answer, whether retakes are allowed, what is scored. Then 5 short structured answers (answer first, one example, one number), each timed at the stated limit; one "tell me about yourself"; one curveball where the honest answer is "I haven't done that; here's the closest thing". |
+| One-way video | Camera at eye level, light in front, a plain background, notes off screen. 5 prompts answered to a timer (usually 1 to 3 minutes each) with one retake each; review one recording together for pace and filler words. Remind them of the completion deadline. |
+
+**A story bank that fits the corpus.** Aim for 8 to 12 stories or as many as the corpus honestly holds, whichever is fewer. Name the gaps ("no story yet for a conflict with a peer") as prompts for the next corpus session; never fill a gap with an invented or borrowed story.
+
 ## The rubric (1 to 5 on each)
 
 | Dimension | A 5 looks like | A 2 looks like |

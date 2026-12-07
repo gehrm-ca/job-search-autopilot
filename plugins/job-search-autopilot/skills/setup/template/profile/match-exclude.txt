@@ -1,1 +1,2 @@
-# Companies to leave out of connection matches (one per line), e.g. your current employer
+# Companies never to apply to or match connections at (one per line), e.g. your current employer.
+# Scoring skips their postings (checks.py match), and connection matches leave them out.

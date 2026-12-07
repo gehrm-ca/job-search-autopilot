@@ -20,7 +20,9 @@
                                                                 + LEDGER / CLAIMED (Not claimed list) + LEGIT (scams)
                                                                 + AI TELL (machine-sounding phrases) + GRAD YEAR
                                                                 + OLD ROLE + CRED (credentials you don't hold)
-  python3 tools/checks.py note <file.txt> --channel connection|message|inmail|email|comment
+                                                                + PADDED (detail the corpus doesn't hold for that role)
+                                                                + LEARNING + ACRONYM
+  python3 tools/checks.py note <file.txt> --channel connection|message|inmail|email|comment|answer
                                                                 length, placeholders, stale day words, doubled text,
                                                                 banned phrases, unapproved numbers, promised attachments
   python3 tools/checks.py digest <digests/YYYY-MM-DD.md>        word limit outside code blocks and links
@@ -28,6 +30,14 @@
                                                                 claim", style-rules.md and voice.md "Never say")
   python3 tools/checks.py guide <interviews/.../guide.md>       an interview guide: your numbers in the card, pitch and
                                                                 stories; never-say phrases; placeholders
+  python3 tools/checks.py match <posting.md | dir> [--company C] [--json]
+                                                                the posting against your situation (settings "situation"
+                                                                and profile/match-exclude.txt): knockouts (no sponsorship,
+                                                                a higher clearance, excluded company, full-time only),
+                                                                pluses (sponsors, a clearance you hold) and notes (start
+                                                                date, AGE-CODED wording, long processes, take-homes)
+  python3 tools/checks.py ready <applications/Dir>               may autopilot submit it? CLEAN package, a fresh-eyes
+                                                                review dated today, "Looks real", no referral ask
 
 Exit code 0 = clean, 1 = at least one finding. Findings are review prompts, not verdicts:
 if a flagged number is real, add it to resume/approved-numbers.md (ask the owner first), then re-run.
@@ -38,7 +48,7 @@ import datetime as dt, json, re, sys, zipfile, html
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, TRACKER, load_config, read_csv, similar  # noqa: E402
+from common import ROOT, TRACKER, load_config, norm, read_csv, similar  # noqa: E402
 CANON = ROOT / "resume" / "approved-numbers.md"
 
 # ---------- text extraction ----------
@@ -294,10 +304,37 @@ def _stem(w):
 def _split(t): return re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", re.sub(r"([a-z])([A-Z])", r"\1 \2", t)).replace("_", " ")
 
 _HIST = None
+LEARNING_HEAD_RE = re.compile(r"^##\s+Learning\b.*$", re.M | re.I)
+
+
+def without_learning(text: str) -> str:
+    """The corpus minus its '## Learning' section: a skill being learned doesn't back a claim."""
+    parts = LEARNING_HEAD_RE.split(text, maxsplit=1)
+    if len(parts) < 2:
+        return text
+    rest = re.split(r"^##\s", parts[1], maxsplit=1, flags=re.M)
+    return parts[0] + ("\n## " + rest[1] if len(rest) > 1 else "")
+
+
+def learning_terms() -> list:
+    """Skills marked as being learned: '## Learning' in the corpus, one '- <skill> (since <month>): ...' per line."""
+    text = read_text(ROOT / "resume" / "career-corpus.md") if (ROOT / "resume" / "career-corpus.md").exists() else ""
+    parts = LEARNING_HEAD_RE.split(text, maxsplit=1)
+    if len(parts) < 2:
+        return []
+    body = re.split(r"^##\s", parts[1], maxsplit=1, flags=re.M)[0]
+    out = []
+    for line in body.splitlines():
+        m = re.match(r"\s*[-*]\s+([^(:\n]+?)\s*(?:\(|:|$)", line)
+        if m and not m.group(1).startswith("("):
+            out.append(m.group(1).strip())
+    return out
+
+
 def load_history():
     global _HIST
     if _HIST is None:
-        ws = _words(" ".join(read_text(ROOT / n) for n in HISTORY if (ROOT / n).exists()))
+        ws = _words(" ".join(without_learning(read_text(ROOT / n)) for n in HISTORY if (ROOT / n).exists()))
         parts = [x for w in ws for x in re.split(r"[-/.]", w) if x]
         _HIST = ({_stem(w) for w in ws} | {_stem(x) for x in parts}, " " + " ".join(w.lower() for w in ws) + " ")
     return _HIST
@@ -809,6 +846,27 @@ def backed_terms(d: Path) -> set:
     return {_stem(w) for x in m.group(1).split(",") for w in _words(re.sub(r"\(.*?\)", "", x))} if m else set()
 
 
+_LEX = None
+
+
+def lexicon() -> set:
+    """Tool names often written in lowercase (dbt, pandas): settings/skills-lexicon.txt, one per line."""
+    global _LEX
+    if _LEX is None:
+        p = ROOT / "settings" / "skills-lexicon.txt"
+        _LEX = {l.strip().lower() for l in (read_text(p).splitlines() if p.exists() else [])
+                if l.strip() and not l.strip().startswith("#")}
+    return _LEX
+
+
+LIST_CAP_RE = re.compile(r"(?:^|[,(/:;]|\band\b|\bor\b)\s*([A-Z][A-Za-z0-9+.#]+)")
+
+
+def listy(line: str) -> bool:
+    """A line that lists two or more capitalized names ('Storyline, Captivate or Rise'): names, not prose."""
+    return len([m for m in LIST_CAP_RE.finditer(line) if m.start(1) > 0]) >= 2
+
+
 def ledger_terms(d: Path) -> list[dict]:
     """[{'term', 'kind', 'line'}]: posting terms in the requirement sections that the corpus and masters never mention."""
     jd = d / "job-description.md"
@@ -827,6 +885,9 @@ def ledger_terms(d: Path) -> list[dict]:
     asks = {a.lower() for a in scan["asks"]}
     flagged = set(scan["instruction"])
     terms = jd_terms("\n".join(l for l in text.splitlines() if not HEADER_KEY_RE.match(l.strip())))
+    lex = lexicon()
+    req_text = " ".join(l for l, _ in requirement_lines(text)).lower()
+    terms |= {w for w in lex if re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", req_text)}
     out, seen = [], set()
     for line, kind in requirement_lines(text):
         if line[:220] in flagged or any(r.search(line) for r in INSTRUCTION_RES):
@@ -841,7 +902,7 @@ def ledger_terms(d: Path) -> list[dict]:
                 and lw not in CALENDAR and lw not in asks and s not in hist_st and s not in skip \
                 and not generic_term(lw) and not CODE_IDENT_RE.match(w) and not ("/" in w and "." in w) \
                 and len(lw) > 1 and not (w.isupper() and len(w) >= 8) \
-                and not (plain_word and not TOOL_CUE_RE.search(line)) \
+                and not (plain_word and not (TOOL_CUE_RE.search(line) or listy(line) or lw in lex)) \
                 and not all(generic_term(x) or _stem(x) in hist_st for x in re.split(r"[/-]", lw) if x) \
                 and not NOT_SKILLS_RE.match(lw)
             if ok and run and line[toks[i - 1].end():m.start()].strip() == "":
@@ -1143,7 +1204,11 @@ def check_package(d: Path, approved, estimates) -> list[str]:
     f.extend(check_never_package(d))
     f.extend(check_ledger(d))
     f.extend(check_grad_year(d))
-    f.extend(check_credentials([p for p in sorted(d.iterdir()) if p.is_file() and outgoing(p)]))
+    outs = [p for p in sorted(d.iterdir()) if p.is_file() and outgoing(p)]
+    f.extend(check_credentials(outs))
+    f.extend(check_padding(d))
+    f.extend(check_learning(outs + ([d / "resume-content.md"] if (d / "resume-content.md").exists() else [])))
+    f.extend(check_acronyms(outs))
     if jd.exists():
         lg = legit_for(d)
         if lg["verdict"] == "Possible scam":
@@ -1168,6 +1233,12 @@ def package_notes(d: Path) -> list[str]:
     entries = not_claimed_entries(d)
     if entries:
         notes.append(f"  NOTE  Not claimed ({len(entries)}): " + ", ".join(sorted(entries)) + " (show the owner before applying)")
+    rd = review_date(d)
+    notes.append(f"  NOTE  fresh-eyes review: {rd}" if rd else "  NOTE  no fresh-eyes review recorded (## Review <date> in trace.md)")
+    sm = match_situation(read_text(jd), _posting_meta(jd).get("company", "") or d.name.split("_")[0])
+    for k in ("knockouts", "notes"):
+        for x in sm[k]:
+            notes.append(f"  NOTE  {x['code']}: {x['line']}")
     return notes
 
 
@@ -1192,20 +1263,31 @@ def email_word_count(text):
     return len(words), len("\n".join(code).split())
 
 
+JARGON_RE = re.compile(r"\b(?:Fit \d+|Not claimed|[Pp]ipeline|knockouts?|lanes?|cold applications?|corpus|ATS|"
+                       r"trace\.md|tier[- ]?\d)\b|\bAccess:")
+
+
 def check_digest(path):
+    """The word limit counts what's above the '## Drafts' fold; drafts below it don't count. In plain style
+    (notifications.digest_style), the internal terms are findings too."""
     text = path.read_text(encoding="utf-8", errors="replace")
-    n, in_code = email_word_count(text)
+    above = re.split(r"^##\s+Drafts\b.*$", text, maxsplit=1, flags=re.M)[0]
+    n, in_code = email_word_count(above)
     limit = digest_limit()
-    print(f"{path.name}: {n} words outside code blocks and links (limit {limit}); {in_code} words in code blocks")
+    print(f"{path.name}: {n} words above the drafts, outside code blocks and links (limit {limit}); {in_code} words in code blocks")
+    f = []
     if n > limit:
-        return [f"  DIGEST LENGTH {n} words (limit {limit}): shorten the why-lines and move detail to the dashboard; "
-                "never cut a posting link, a drafted note or an interview"]
-    return []
+        f.append(f"  DIGEST LENGTH {n} words (limit {limit}): shorten the why-lines and move detail to the dashboard; "
+                 "never cut a posting link, a drafted note or an interview")
+    if (load_config().get("notifications") or {}).get("digest_style") == "plain":
+        for m in sorted({m.group(0) for m in JARGON_RE.finditer(above)}):
+            f.append(f"  JARGON     {m!r}: the plain digest says it in everyday words")
+    return f
 
 
 # ---------- outgoing notes and emails ----------
 LIMITS = {"connection": ("chars", 300), "message": ("chars", 600), "inmail": ("chars", 600),
-          "email": ("words", 150), "comment": ("words", 40)}
+          "email": ("words", 150), "comment": ("words", 40), "answer": ("words", 400)}
 PLACEHOLDER_RE = re.compile(r"<[A-Za-z][^<>]{0,30}>|\[(?:name|company|role|title|link|url|tbd|todo)[^\]]*\]|\{\{?[a-z_]+\}?\}|TODO|TBD|XX+", re.I)
 DAY_RE = re.compile(r"\b(today|tonight|tomorrow|yesterday|this (?:morning|afternoon|evening|week)|"
                     r"(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b", re.I)
@@ -1376,11 +1458,29 @@ def check_never_package(d: Path):
 GUIDE_NUMBER_SECTIONS = re.compile(r"^(walk-in card|the 60-second pitch|60-second pitch|pitch|stories|story|likely questions|practice drills|questions to ask)", re.I)
 
 
+REMINDER_RE = re.compile(r"\b(?:don't|do not|never|avoid|skip)\s+(?:say(?:ing)?|mention(?:ing)?|claim(?:ing)?|bring(?:ing)? up|us(?:e|ing)|nam(?:e|ing))\b", re.I)
+
+
+def guide_posting(path: Path):
+    """The posting behind a guide: a job-description.md beside it, or the package whose company matches the guide's folder."""
+    for cand in (path.parent / "job-description.md", path.parent.parent / "job-description.md"):
+        if cand.exists():
+            return cand
+    key = norm(path.parent.name.split("_")[0])
+    apps = ROOT / "applications"
+    if key and apps.exists():
+        for d in sorted(apps.iterdir()):
+            if d.is_dir() and norm(d.name.split("_")[0]) == key and (d / "job-description.md").exists():
+                return d / "job-description.md"
+    return None
+
+
 def check_guide(path: Path, approved, estimates):
     """Interview guide: your own numbers only in the sections you will say out loud; company figures belong in the
     company sections, with sources. Plus never-say phrases and leftover placeholders anywhere."""
     text = path.read_text(encoding="utf-8", errors="ignore")
     f = []
+    jd_cores = frozenset(c for _, c, _ in tokens(read_text(guide_posting(path)))) if guide_posting(path) else frozenset()
     sections = re.split(r"^##\s+", text, flags=re.M)
     for sec in sections[1:]:
         title = sec.splitlines()[0].strip()
@@ -1389,11 +1489,13 @@ def check_guide(path: Path, approved, estimates):
         tmp = path.with_suffix(".section.tmp")
         tmp.write_text(sec, encoding="utf-8")
         try:
-            for line in check_numbers(tmp, approved, estimates):
+            for line in check_numbers(tmp, approved, estimates, jd_cores):
                 f.append(f"  [{title[:28]}]{line}")
         finally:
             tmp.unlink()
-    for ph, src, ctx in never_hits(text, never_items()):
+    # a reminder the guide is meant to carry ("don't mention Brightwater") is not a slip
+    reminders = "\n".join("" if REMINDER_RE.search(l) else l for l in text.splitlines())
+    for ph, src, ctx in never_hits(reminders, never_items()):
         f.append(f"  NEVER      {ph!r} is on your never-say list ({src}): ...{ctx}...")
     for m in re.finditer(r"<(?:name|company|role|date|time|link|tbd)[^<>]{0,20}>|\bTODO\b|\bTBD\b", text, re.I):
         f.append(f"  PLACEHOLDER {m.group(0)!r} left in the guide")
@@ -1411,7 +1513,7 @@ def check_note(path, channel, approved, estimates):
         f.append(f"  PLACEHOLDER {m.group(0)!r} left in the text")
     # a reply in a live thread goes out right away and often has to name days ("Tuesday 10:00 to 12:00")
     is_reply = bool(re.match(r"subject:\s*re:", text, re.I)) or "reply" in Path(path).name.lower()
-    for m in ([] if is_reply else DAY_RE.finditer(text)):
+    for m in ([] if is_reply or channel == "answer" else DAY_RE.finditer(text)):
         f.append(f"  STALE DAY  {m.group(0)!r}: the note may sit in a queue; say 'I applied' instead")
     low = text.lower()
     for b in BANNED + owner_banned():
@@ -1432,7 +1534,7 @@ def check_note(path, channel, approved, estimates):
         dup = next((g for g in grams if grams.count(g) > 1), None)
         if dup:
             f.append(f"  DOUBLED    {dup!r} appears twice"); break
-    if text.count("?") > 2:
+    if text.count("?") > 2 and channel != "answer":
         f.append(f"  ASKS       {text.count('?')} questions; keep one clear ask")
     pkg = Path(path).parent.parent if Path(path).parent.name == "notes" else Path(path).parent
     f.extend(check_numbers(path, approved, estimates, skip_time=True, extra=allowed_numbers(pkg)))
@@ -1446,6 +1548,319 @@ def note_advisories(path) -> list:
     return ["  NOTE       the text promises a file: attach it before sending"] if PROMISE_RE.search(text) else []
 
 
+# ---------- 1.5: the posting against your situation (checks.py match) ----------
+NO_SPONSOR_RE = re.compile(
+    r"\b(?:not|unable to|cannot|can't|won't|will not|do not|does not|don't|doesn't|no)\s+(?:\w+\s+){0,3}?"
+    r"(?:visa\s+|employment\s+)?sponsor\w*"
+    r"|\bsponsorship\s+(?:is\s+)?(?:not|un)\s*(?:available|offered|provided)"
+    r"|\bwithout\s+(?:the\s+)?(?:need\s+for\s+|requiring\s+)?(?:current\s+or\s+future\s+|future\s+)?(?:visa\s+|employer\s+)?sponsorship", re.I)
+FUTURE_RE = re.compile(r"\b(now or in the future|current or future|future (?:visa )?sponsorship|at any (?:point|time))\b", re.I)
+SPONSORS_RE = re.compile(r"\b(?:will|can|able to|happy to|we)\s+(?:\w+\s+){0,2}sponsor(?:s|ship)?\b(?! is not)"
+                         r"|\b(?:visa\s+)?sponsorship\s+(?:is\s+)?(?:available|provided|offered|supported)\b"
+                         r"|\bH-?1B\s+(?:transfers?|sponsorship)\s+(?:are\s+|is\s+)?(?:welcome|available|supported)", re.I)
+CITIZEN_RE = re.compile(r"\bU\.?S\.?\s+citizen(?:ship)?\s+(?:is\s+)?(?:required|only)\b|\bmust\s+be\s+(?:a\s+)?U\.?S\.?\s+citizen", re.I)
+CLEAR_LEVELS = {"public trust": 1, "confidential": 2, "secret": 3, "top secret": 4, "ts/sci": 5}
+CLEAR_RE = re.compile(r"\b(TS\s*/\s*SCI|top[- ]secret|secret|confidential|public trust)\b", re.I)
+OBTAIN_RE = re.compile(r"\b(ability to obtain|able to obtain|eligible (?:to|for)|eligibility|obtain and maintain|must be able to)\b", re.I)
+AGE_CODED_RE = re.compile(
+    r"\b(digital natives?|recent (?:college )?grad(?:uate)?s?(?: energy)?|young(?:er)?,? (?:and )?(?:energetic|dynamic|vibrant|fresh)\b"
+    r"|young team|youthful|fresh (?:out of|from) (?:college|school)|class of 20\d\d|(?:no|not) more than \d+ years of experience"
+    r"|maximum of \d+ years(?: of experience)?|overqualified)", re.I)
+ROUNDS_RE = re.compile(r"\b(\d{1,2}|four|five|six|seven|eight|nine|ten)[- ](?:step|stage|round|part)s?\b"
+                       r"|\b(\d{1,2}|four|five|six|seven|eight|nine|ten) (?:interview )?rounds\b", re.I)
+TAKEHOME_RE = re.compile(r"\b(take[- ]home|home assignment|work sample|design exercise|case (?:study )?assignment|technical assessment)\b", re.I)
+HOURS_RE = re.compile(r"\b(\d{1,2})(?:\s*(?:-|–|to)\s*(\d{1,2}))?\s*(?:hours?|hrs?)\b", re.I)
+PAID_RE = re.compile(r"\b(paid|compensated|we pay|stipend|honorarium)\b", re.I)
+FULLTIME_RE = re.compile(r"\bfull[- ]time\b", re.I)
+PARTTIME_RE = re.compile(r"\bpart[- ]time\b|\bflexible (?:hours|schedule)\b|\b\d{1,2} hours (?:a|per) week\b", re.I)
+IMMEDIATE_RE = re.compile(r"\b(immediate start|start immediately|start asap|asap start|available immediately|immediately available)\b", re.I)
+SKILLBRIDGE_RE = re.compile(r"\bskill ?bridge\b", re.I)
+WORDNUM = {"four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+
+
+def situation(cfg=None) -> dict:
+    return ((load_config() if cfg is None else cfg).get("situation") or {})
+
+
+def excluded_companies(cfg=None) -> list:
+    p = ROOT / "profile" / "match-exclude.txt"
+    out = [l.strip() for l in (read_text(p).splitlines() if p.exists() else []) if l.strip() and not l.strip().startswith("#")]
+    q = situation(cfg).get("quiet_search") or {}
+    if (q.get("current_employer") or "").strip():
+        out.append(q["current_employer"].strip())
+    return out
+
+
+def _sentence(text, pos, span=200):
+    a = max(text.rfind(".", 0, pos), text.rfind("\n", 0, pos)) + 1
+    b = min([x for x in (text.find(".", pos), text.find("\n", pos)) if x != -1] or [len(text)])
+    return text[a:b][:span]
+
+
+def clearance_required(text):
+    """(level name, rank, obtainable) of the highest clearance the posting asks for, or None."""
+    best = None
+    for m in CLEAR_RE.finditer(text):
+        name = re.sub(r"\s+", "", m.group(1).lower()).replace("top-secret", "top secret").replace("topsecret", "top secret")
+        name = "ts/sci" if "sci" in name else name
+        sent = _sentence(text, m.start())
+        if name not in ("ts/sci", "top secret") and not re.search(r"\bclearance|\bclearable|\bpoly", sent, re.I):
+            continue        # "confidential information" is not a clearance
+        rank = CLEAR_LEVELS.get(name, 0)
+        if not best or rank > best[1]:
+            best = (name, rank, bool(OBTAIN_RE.search(sent)))
+    return best
+
+
+def match_situation(text: str, company: str = "", cfg=None) -> dict:
+    """Knockouts, pluses and notes for one posting, from the owner's situation settings."""
+    cfg = load_config() if cfg is None else cfg
+    sit = situation(cfg)
+    out = {"knockouts": [], "pluses": [], "notes": []}
+    add = lambda k, code, line: out[k].append({"code": code, "line": line})
+    # an excluded company (current employer, never-again employers)
+    cn = norm(company)
+    for ex in excluded_companies(cfg):
+        en = norm(ex)
+        if cn and en and (cn == en or (len(en) >= 4 and (en in cn or cn in en))):
+            add("knockouts", "EXCLUDED", f"{company} is on your exclude list")
+            break
+    # work authorization
+    wa = sit.get("work_authorization") or {}
+    need = (wa.get("needs_sponsorship") or "").lower()
+    body = scam_text_flat(text)
+    no_sp = NO_SPONSOR_RE.search(body)
+    if need in ("now", "later") and no_sp:
+        future = bool(FUTURE_RE.search(_sentence(body, no_sp.start(), 300)))
+        if need == "now" or future:
+            add("knockouts", "NO SPONSORSHIP", "the posting won't sponsor a visa"
+                + (" now or in the future" if future else "") + f": {_sentence(body, no_sp.start(), 140).strip()!r}")
+        else:
+            add("notes", "SPONSORSHIP", "the posting won't sponsor now; ask whether a later change of status is supported")
+    elif need in ("now", "later") and SPONSORS_RE.search(body):
+        add("pluses", "SPONSORS", "the posting says it sponsors visas")
+    if CITIZEN_RE.search(body) and "citizen" not in (wa.get("status") or "").lower():
+        add("knockouts" if wa.get("status") else "notes", "CITIZENSHIP", "U.S. citizenship required")
+    # clearance
+    req = clearance_required(body)
+    cl = sit.get("clearance") or {}
+    held_name = (cl.get("level") or "").lower().replace("top-secret", "top secret")
+    held_name = "ts/sci" if "sci" in held_name else held_name
+    held = CLEAR_LEVELS.get(held_name, 0) if (cl.get("status") or "").lower() in ("active", "current") else 0
+    bonus = int((cfg.get("scoring") or {}).get("clearance_bonus", 5))
+    if req:
+        name, rank, obtainable = req
+        if held >= rank:
+            add("pluses", "CLEARANCE", f"{name.title()} required; you hold {cl.get('level')} ({cl.get('status')}): +{bonus}")
+        elif obtainable:
+            add("notes", "CLEARANCE", f"{name.title()} must be obtained after hire" + (f"; you hold {cl.get('level')}" if held else ""))
+        else:
+            add("knockouts", "CLEARANCE", f"an active {name.title()} clearance is required"
+                + (f"; you hold {cl.get('level')} ({cl.get('status')})" if cl.get("level") else ""))
+    # hours
+    hours = sit.get("hours") or {}
+    if (hours.get("type") or "").lower() == "part-time" and FULLTIME_RE.search(body) and not PARTTIME_RE.search(body):
+        add("knockouts", "FULL-TIME ONLY", "a full-time role; you're looking for part-time")
+    # start date and transition programs
+    av = sit.get("availability") or {}
+    start = _date_or_none(av.get("start_date"))
+    if start and IMMEDIATE_RE.search(body) and (start - dt.date.today()).days > 30:
+        add("notes", "START", f"they want someone now; you can start {start.isoformat()}")
+    if av.get("program") and SKILLBRIDGE_RE.search(body):
+        add("pluses", "SKILLBRIDGE", f"the posting takes SkillBridge participants (your window: {av.get('window_start') or '?'} to {av.get('window_end') or '?'})")
+    # age-coded wording
+    for m in AGE_CODED_RE.finditer(body):
+        add("notes", "AGE-CODED", f"{m.group(0)!r}: wording like this can signal a preference for younger candidates "
+            "(US law protects workers 40 and over), or it may just be careless. It's your call whether to apply")
+        break
+    # process burden
+    rounds = [int(WORDNUM.get((m.group(1) or m.group(2)).lower(), m.group(1) or m.group(2))) for m in ROUNDS_RE.finditer(body)
+              if (m.group(1) or m.group(2))]
+    if rounds and max(rounds) >= 5 and max(rounds) <= 12:
+        add("notes", "PROCESS", f"a {max(rounds)}-round process")
+    th = TAKEHOME_RE.search(body)
+    if th:
+        sent = _sentence(body, th.start(), 300)
+        hm = HOURS_RE.search(sent)
+        hrs = int(hm.group(2) or hm.group(1)) if hm else None
+        limit = int((cfg.get("scoring") or {}).get("takehome_hours", 4))
+        paid = bool(PAID_RE.search(sent))
+        if not paid and (hrs is None or hrs > limit):
+            add("notes", "TAKE-HOME", f"an unpaid take-home" + (f" of about {hrs} hours" if hrs else " (length not stated)"))
+    return out
+
+
+def scam_text_flat(text: str) -> str:
+    """The posting with employer scam warnings and EEO boilerplate dropped, as one string."""
+    return " ".join(scam_text(text))
+
+
+def _date_or_none(s):
+    try:
+        return dt.date.fromisoformat((s or "")[:10])
+    except ValueError:
+        return None
+
+
+# ---------- 1.5: acronyms, padding, learning, the review ----------
+def acronym_lists():
+    """profile/acronyms.md: '## Use as is' (one per line) and '## Explain or replace' ('- NCOIC: led a team of ...')."""
+    p = ROOT / "profile" / "acronyms.md"
+    approved, explain = set(), {}
+    if not p.exists():
+        return approved, explain
+    section = ""
+    for line in read_text(p).splitlines():
+        h = re.match(r"^##\s+(.+)$", line)
+        if h:
+            section = h.group(1).lower(); continue
+        m = re.match(r"\s*[-*]\s+([A-Za-z0-9/&+-]{2,12})\s*(?::\s*(.*))?$", line)
+        if not m or m.group(1).startswith("("):
+            continue
+        if section.startswith("use as is"):
+            approved.add(m.group(1).upper())
+        elif section.startswith("explain"):
+            explain[m.group(1)] = (m.group(2) or "").strip()
+    return approved, explain
+
+
+def check_acronyms(paths) -> list:
+    approved, explain = acronym_lists()
+    f = []
+    for p in paths:
+        text = read_text(p)
+        for term, plain in explain.items():
+            if term.upper() in approved:
+                continue
+            if re.search(r"(?<![A-Za-z])" + re.escape(term) + r"(?![A-Za-z])", text):
+                f.append(f"  [{p.name}]  ACRONYM    {term!r} won't mean much to a civilian reader"
+                         + (f": try {plain!r}" if plain else ": explain it or use plain words") + " (or approve it in profile/acronyms.md)")
+    return f
+
+
+PAD_SKIP = {"i", "us", "u.s", "q1", "q2", "q3", "q4", "ceo", "cto", "cfo", "vp", "the", "a", "an"}
+
+
+def corpus_roles() -> dict:
+    """{normalized company: that role's corpus text}, with 'Shown on resumes as "X"' names as aliases."""
+    p = ROOT / "resume" / "career-corpus.md"
+    if not p.exists():
+        return {}
+    text = without_learning(read_text(p))
+    out = {}
+    for block in re.split(r"^(?=###\s)", text, flags=re.M):
+        m = re.match(r"###\s+([^|\n]+)", block)
+        if not m:
+            continue
+        out[norm(m.group(1))] = block
+        for alias in re.findall(r"[Ss]hown on resumes as [\"“]([^\"”]+)[\"”]", block):
+            out[norm(alias)] = block
+    return out
+
+
+def resume_bullets(text: str):
+    """[(company, bullet)] from a resume-content.md: role headings '### Company | Title ...' and '- ' bullets under them."""
+    out, company = [], ""
+    for line in text.splitlines():
+        h = re.match(r"^###\s+([^|\n]+)", line)
+        if h:
+            company = h.group(1).strip(); continue
+        if line.startswith("## "):
+            company = ""; continue
+        b = re.match(r"^\s*[-*•]\s+(.+)$", line)
+        if b and company:
+            out.append((company, b.group(1).strip()))
+    return out
+
+
+def check_padding(d: Path) -> list:
+    """PADDED: a bullet naming specific things (names, tools, systems) that its role's corpus text never mentions."""
+    rc = d / "resume-content.md"
+    roles = corpus_roles()
+    if not rc.exists() or not roles:
+        return []
+    limit = int((load_config().get("checks") or {}).get("padding_words", 2))
+    lex = lexicon()
+    f = []
+    for company, bullet in resume_bullets(read_text(rc)):
+        block = roles.get(norm(company))
+        if block is None:
+            continue
+        low = block.lower()
+        stems = {_stem(w) for w in _words(block)} | {_stem(x) for w in _words(block) for x in re.split(r"[-/.]", w) if x}
+        specific = []
+        for m in WORD_RE.finditer(bullet):
+            w = m.group(0)
+            before = bullet[max(0, m.start() - 2):m.start()]
+            if m.start() == 0 or re.search(r"[.:;!?]\s$", before):
+                continue                                        # a sentence's first word is capitalized anyway
+            lw = w.lower()
+            if not (w[0].isupper() or re.search(r"[A-Z].*[A-Z]|\d", w) or lw in lex):
+                continue
+            if lw in PAD_SKIP or lw in GEO or lw in CALENDAR or generic_term(lw) or re.fullmatch(r"[\d.,%$+]+[MKBk]?", w):
+                continue
+            parts = [x for x in re.split(r"[-/.]", lw) if x]
+            if _stem(w) in stems or lw in low or all(_stem(x) in stems or x in low for x in parts):
+                continue
+            specific.append(w)
+        specific = list(dict.fromkeys(specific))
+        if len(specific) > limit:
+            f.append(f"  PADDED     {company}: {', '.join(specific)} in \"{bullet[:70]}...\" aren't in that role's corpus "
+                     "entry. Cut them, or add the true detail to the corpus first (ask the owner)")
+    return f
+
+
+def check_learning(paths) -> list:
+    """LEARNING: a skill the corpus marks as being learned, on a resume, or claimed in a letter or note."""
+    terms = learning_terms()
+    f = []
+    for p in paths:
+        text = read_text(p)
+        resume = not re.search(r"cover|letter|note|answer", p.name, re.I)
+        for term in terms:
+            for m in re.finditer(r"(?<![\w-])" + re.escape(term) + r"(?![\w-])", text, re.I):
+                if not resume and re.search(r"\blearn\w*\b", text[max(0, m.start() - 60):m.start()], re.I):
+                    continue
+                f.append(f"  [{p.name}]  LEARNING   {term!r} is marked as being learned in your corpus: "
+                         + ("keep it off the resume" if resume else "say 'currently learning'"))
+                break
+    return f
+
+
+def review_date(d: Path) -> str:
+    t = d / "trace.md"
+    m = re.findall(r"^##\s+Review\s+(\d{4}-\d{2}-\d{2})", read_text(t), re.M) if t.exists() else []
+    return max(m) if m else ""
+
+
+def tracker_row_for(d: Path) -> dict:
+    try:
+        rows = read_csv(ROOT / "data" / "tracker.csv")[1]
+    except Exception:
+        return {}
+    key = str(d.relative_to(ROOT)) if str(d).startswith(str(ROOT)) else d.name
+    return next((r for r in rows if (r.get("package") or "").rstrip("/") in (key, key.rstrip("/"), "applications/" + d.name)), {})
+
+
+def ready(d: Path, approved, estimates) -> list:
+    """Reasons autopilot may NOT submit this package (empty = ready)."""
+    why = []
+    fs = check_package(d, approved, estimates)
+    if fs:
+        why.append(f"the package check has {len(fs)} finding(s)")
+    rd = review_date(d)
+    if rd != dt.date.today().isoformat():
+        why.append("no fresh-eyes review dated today in trace.md" + (f" (last: {rd})" if rd else ""))
+    if (d / "job-description.md").exists():
+        lg = legit_for(d)
+        if lg["verdict"] != "Looks real":
+            why.append(f"Is this real? reads {lg['verdict']}")
+    row = tracker_row_for(d)
+    if row.get("referral_status"):
+        why.append(f"a referral ask ({row.get('referral_status')}): the owner applies")
+    return why
+
+
 def take_flag(targets, name, default=""):
     if name in targets:
         i = targets.index(name)
@@ -1455,7 +1870,8 @@ def take_flag(targets, name, default=""):
 
 
 def main(argv):
-    modes = ("numbers", "link", "package", "posting", "legit", "ledger", "digest", "note", "never", "guide", "resume")
+    modes = ("numbers", "link", "package", "posting", "legit", "ledger", "digest", "note", "never", "guide", "resume",
+             "match", "ready")
     if len(argv) < 3 or argv[1] not in modes:
         print(__doc__); return 2
     mode, targets = argv[1], argv[2:]
@@ -1494,6 +1910,37 @@ def main(argv):
                     print(line)
         if as_json:
             print(json.dumps(results if len(results) != 1 else results[0], indent=1))
+        return rc
+    if mode == "match":
+        as_json = "--json" in targets
+        targets = [x for x in targets if x != "--json"]
+        company, targets = take_flag(targets, "--company")
+        for x in targets:
+            p = resolve(x)
+            if p.is_dir():
+                p = p / "job-description.md"
+            if not p.exists() and x != "-":
+                print(f"{x}: not found"); rc = 1; continue
+            text = sys.stdin.read() if x == "-" else read_text(p)
+            co = company or (_posting_meta(p).get("company", "") if x != "-" else "")
+            r = match_situation(text, co)
+            rc |= bool(r["knockouts"])
+            if as_json:
+                print(json.dumps(r, indent=1)); continue
+            print(f"{x}: " + ("KNOCKOUT" if r["knockouts"] else "OK"))
+            for k, label in (("knockouts", "KNOCKOUT"), ("pluses", "PLUS"), ("notes", "NOTE")):
+                for y in r[k]:
+                    print(f"  {label:<9}{y['code']}: {y['line']}")
+        return rc
+    if mode == "ready":
+        approved, estimates = load_canonical()
+        for x in targets:
+            d = resolve(x)
+            why = ready(d, approved, estimates)
+            print(f"{x}: " + ("READY" if not why else "NOT READY"))
+            for w in why:
+                print(f"  - {w}")
+            rc |= bool(why)
         return rc
     if mode == "ledger":
         write = "--write" in targets
@@ -1561,7 +2008,7 @@ def main(argv):
             findings = check_guide(p, approved, estimates)
         elif mode == "resume":
             findings = check_numbers(p, approved, estimates) + check_resume_dates(read_text(p)) + check_credentials([p]) \
-                + check_never_files([p], never_items())
+                + check_never_files([p], never_items()) + check_learning([p]) + check_acronyms([p])
         else:
             findings = check_numbers(p, approved, estimates)
         print(f"{t}: {'CLEAN' if not findings else str(len(findings)) + ' finding(s)'}")

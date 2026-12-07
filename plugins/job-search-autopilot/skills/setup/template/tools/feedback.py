@@ -42,6 +42,8 @@ def sensitive_words(cfg, rows):
     words = {owner.get(k, "") for k in ("name", "first_name", "last_name")}
     words |= {r.get("company", "") for r in rows}
     words |= {r.get("contact", "") for r in rows}
+    sit = cfg.get("situation") or {}       # the situation block never leaves the folder either
+    words |= {(sit.get("quiet_search") or {}).get("current_employer", ""), (sit.get("career_break") or {}).get("one_line", "")}
     return sorted({w.strip() for w in words if w and len(w.strip()) >= 3}, key=len, reverse=True)
 
 

@@ -37,6 +37,13 @@ Three or four sentences, 60 to 90 words, no "I":
 
 8 to 11 noun phrases in Title Case separated by ` • `, in the posting's vocabulary, only for skills the corpus supports. More than 11: group them with bold labels (`Delivery | Roadmapping • OKRs • Release Planning`). A tool or method the user has never used never appears here.
 
+## Length that fits the career
+
+The rules scale with the corpus, never the other way round:
+- **Bullet length** follows what the corpus block holds: 12 to 35 words. A short block makes a short bullet; never pad to reach a length.
+- **Pages** follow depth, not years: one page under five years of history; two pages when three or more roles each hold three or more corpus blocks (an 18-year military career is several roles, not one).
+- **The profile** has three shapes: early career (what they studied and built, and the work they want), career changer (the work they're moving to, then the transferable proof), returner (the experience, then one plain line on the break if they want it). Never invent seniority for any of them.
+
 ## Experience bullets
 
 - Rewritten for this posting from the corpus; never pasted from the master.

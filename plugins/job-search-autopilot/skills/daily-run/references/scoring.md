@@ -10,6 +10,7 @@ Skip the role, with the reason, if any of these holds:
 - Pay posted and its top is below the base floor (and total-comp floor). No pay posted: estimate from the company's other postings or public salary data and mark "pay unposted". If `scoring.require_pay` is true, no posted pay is itself a knockout ("no pay range posted"); many states now require one, so a missing range is common only where they don't.
 - A hard requirement the corpus can't support (a license, a clearance, a degree, a certification, a minimum of hands-on skill they don't have), or an application question they could not answer truthfully at the level asked.
 - Posted longer ago than `scoring.max_posting_age_days`, or already closed.
+- Your situation: `python3 tools/checks.py match data/postings/<date>/<file>.md --company "<Company>"`. A KNOCKOUT line (excluded company, no visa sponsorship when it's needed, a higher clearance than they hold, full-time only for a part-time search, U.S. citizenship when they aren't a citizen) is a knockout with that line. PLUS lines (sponsors, a clearance they hold, SkillBridge) add `scoring.clearance_bonus` for a clearance match and go on the match line. NOTE lines (start date, AGE-CODED wording, a long process, an unpaid take-home) go on the match line as they are; they never skip a role on their own.
 - Per-company limits: `python3 tools/tracker.py company "<Company>" --role "<Role>" --url <url>`. SAME REQ (they already applied to this role), LIMIT (already `volume.max_open_per_company` open applications there in the last `volume.company_window_days` days) or COOLDOWN (rejected for a similar role within `volume.reapply_after_rejection_days` days) is a knockout with the line it prints. Many applications to one company lower the odds of each, and recruiters see them all.
 
 **Exception:** when access is `referral` or `inbound`, propose anyway and name the knockout in the role's line, so the user decides.
@@ -32,6 +33,10 @@ Record the verdict as `legit` in the matches file.
 List the posting's stated requirements (the "required", "minimum" or "must have" items; if there is no such list, the first 6 to 8 substantive qualifications). For each, check `resume/career-corpus.md`: supported, partly supported, or not. Fit = (supported + half of partly) ÷ total × 100, rounded.
 
 Write the fit line: `meets 6 of 8; gaps: SQL at scale, healthcare domain`. Preferred qualifications don't lower fit; matching several of them can add up to 5 points.
+
+Weigh the work, not just the list: when the posting's responsibilities or domain are far from anything in the corpus (a quota-carrying sales role for a teacher whose skills transfer), cap fit at 70 however many listed requirements match, and say why in the fit line. Transferable skills count as "partly", not "supported", unless the corpus shows the same work.
+
+**Outside every lane:** a posting that matches the corpus well (fit 75 or more) but sits outside every lane gets one line in the digest: "Try this title? <title> (<why it fits>)". Never shortlist it on its own; if the user says yes, add the title to a lane.
 
 ## 3. Access (best one wins)
 

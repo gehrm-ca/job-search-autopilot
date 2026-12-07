@@ -9,9 +9,15 @@
   python3 tools/review.py pace [--json]             this week against your targets (applications, people you
                                                     reached, interviews), recent no's and skipped runs, and a
                                                     plain suggestion: keep going, ease off, or take a light week
+  python3 tools/review.py light-week start|end|status
+                                                    a light week: half the cold-application cap and no new
+                                                    LinkedIn pages for seven days; interview prep, replies and
+                                                    offers stay the same; it ends by itself
+  python3 tools/review.py set-pace <N>              "N jobs a week": sets the cold-application cap, the weekly
+                                                    target, the run size and the run days together
 
 Reads settings/config.json, data/tracker.csv, data/run-log.csv and feedback/edits.md. Changes nothing
-except `review.week_one_done` (with `done`). The hints are prompts for a conversation, not decisions.
+except `review.week_one_done` (with `done`), `pace.light_week_until` (light-week) and the pace settings (set-pace). The hints are prompts for a conversation, not decisions.
 """
 import datetime as dt
 import json
@@ -96,6 +102,7 @@ def summarize(since, cfg, rows, runs, edits):
         "packages_waiting": len(waiting),
         "oldest_waiting_days": max([(dt.date.today() - (_date(r.get("status_date")) or dt.date.today())).days for r in waiting] or [0]),
         "applied": len(applied),
+        "applied_from_packages": sum(1 for r in applied if (r.get("package") or "").strip()),
         "applied_by_channel": dict(Counter((r.get("channel") or "unknown") for r in applied)),
         "responses": len(responded),
         "response_rate": round(100 * len(responded) / len(applied)) if applied else 0,
@@ -126,7 +133,7 @@ def hints(s, cfg):
         tag, n = next(iter(s["edit_tags"].items()))
         h.append(f"Most of your edits to drafts were \"{tag}\" ({n}): worth a style rule so drafts start closer to what you send.")
     if cfg.get("mode") == "copilot":
-        if s["applied"] >= 3 and s["edits"] <= 1:
+        if s.get("applied_from_packages", 0) >= 3 and s["edits"] <= 1:   # only packages the plugin built count
             h.append("You've sent several co-pilot packages with almost no edits: autopilot is an option if you want it (\"switch to autopilot\").")
         else:
             h.append("Stay in co-pilot until a few packages go out with little or no editing.")
@@ -161,9 +168,15 @@ def pace(cfg, rows, runs, contacts, today=None):
     out = {"week_of": monday.isoformat(), "applications": len(applied), "target_applications": t_apps,
            "people": len(people) + len(asks), "target_people": t_people, "interviews": len(interviews),
            "nos_14d": len(nos), "skipped_runs_7d": skipped, "suggestion": ""}
+    lw = _date(p.get("light_week_until"))
+    if lw and lw >= today:
+        out["light_week_until"] = lw.isoformat()
+        out["suggestion"] = f"Light week until {lw.isoformat()}: half the applications, the same care for interviews and replies."
+        return out
     if len(nos) >= streak:
         out["suggestion"] = (f"{len(nos)} no's or silences in two weeks. That's common in this market: many searches run for months. "
-                             "A light week can help: fewer applications, more time on people and interviews (say 'switch to light mode').")
+                             "A light week can help: half the applications for seven days, with interview prep and replies as "
+                             "they are (say 'take a light week').")
     elif len(applied) > 1.5 * t_apps:
         out["suggestion"] = (f"{len(applied)} applications this week, well past your target of {t_apps}. Past a point, more "
                              "applications bring fewer interviews each; spend the extra time on notes to people instead.")
@@ -177,6 +190,48 @@ def pace(cfg, rows, runs, contacts, today=None):
     else:
         out["suggestion"] = "On your way. The daily digest has the next steps."
     return out
+
+
+def light_week(cfg, action, today=None):
+    """start: until today + 7 days. end: clear it. status: the date or ''. Returns (cfg, message)."""
+    today = today or dt.date.today()
+    p = cfg.setdefault("pace", {})
+    if action == "start":
+        p["light_week_until"] = (today + dt.timedelta(days=7)).isoformat()
+        return cfg, (f"Light week until {p['light_week_until']}: half the cold-application cap, no new LinkedIn pages; "
+                     "interview prep, replies and offers as usual. It ends by itself.")
+    if action == "end":
+        p["light_week_until"] = ""
+        return cfg, "Light week ended: back to your usual pace."
+    lw = _date(p.get("light_week_until"))
+    if lw and lw < today:
+        return cfg, f"The light week ended on {lw.isoformat()}: ask how it went, then 'review.py light-week end'."
+    return cfg, (f"Light week until {lw.isoformat()}" if lw else "No light week.")
+
+
+RUN_DAYS = {2: ["Mon", "Thu"], 3: ["Mon", "Wed", "Fri"], 5: ["Mon", "Tue", "Wed", "Thu", "Fri"]}
+
+
+def set_pace(cfg, n: int):
+    """'N jobs a week': one phrase sets the cap, the weekly target, the run size and the run days. Returns (cfg, changes)."""
+    if n < 1 or n > 40:
+        raise SystemExit("a weekly pace between 1 and 40 applications")
+    prof = "light" if n <= 5 else "standard" if n <= 12 else "deep"
+    days = RUN_DAYS[2] if n <= 2 else RUN_DAYS[3] if n <= 8 else RUN_DAYS[5]
+    changes = []
+
+    def put(path, value):
+        cur = cfg
+        for k in path[:-1]:
+            cur = cur.setdefault(k, {})
+        if cur.get(path[-1]) != value:
+            changes.append(f"{'.'.join(path)}: {cur.get(path[-1])!r} -> {value!r}")
+            cur[path[-1]] = value
+    put(["volume", "cold_apps_per_week"], n)
+    put(["pace", "weekly_target_applications"], n)
+    put(["run_profile"], prof)
+    put(["schedule", "days"], days)
+    return cfg, changes
 
 
 def load_all():
@@ -205,7 +260,7 @@ def print_week(s):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("due", "week", "done", "pace"):
+    if len(argv) < 2 or argv[1] not in ("due", "week", "done", "pace", "light-week", "set-pace"):
         print(__doc__)
         return 2
     cfg, rows, runs, edits = load_all()
@@ -223,6 +278,28 @@ def main(argv):
                   f"{s['people']} of {s['target_people']} · interviews {s['interviews']} · no's in 2 weeks {s['nos_14d']}"
                   + (f" · skipped runs {s['skipped_runs_7d']}" if s["skipped_runs_7d"] else ""))
             print(s["suggestion"])
+        return 0
+    if argv[1] == "light-week":
+        action = argv[2] if len(argv) > 2 else "status"
+        if action not in ("start", "end", "status"):
+            print("light-week start | end | status"); return 2
+        cfg, msg = light_week(cfg, action)
+        if action != "status":
+            save_config(cfg)
+        print(msg)
+        return 0
+    if argv[1] == "set-pace":
+        try:
+            n = int(argv[2])
+        except (IndexError, ValueError):
+            print("set-pace <N>: applications a week"); return 2
+        cfg, changes = set_pace(cfg, n)
+        save_config(cfg)
+        print(f"{n} applications a week:" if changes else f"already set for {n} a week")
+        for c in changes:
+            print("  " + c)
+        if changes and cfg.get("schedule", {}).get("scheduled_task"):
+            print("  the scheduled task's days need the same change: update it to run on " + ", ".join(cfg["schedule"]["days"]))
         return 0
     if argv[1] == "done":
         cfg.setdefault("review", {})

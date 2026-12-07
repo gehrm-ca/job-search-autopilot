@@ -45,7 +45,7 @@ def main(argv):
 
     # settings
     setup = cfg.get("setup", {})
-    todo = [k for k, done in setup.items() if not done]
+    todo = [k for k, done in setup.items() if not done and k not in ("interview_ready",)]   # a checklist, not a phase
     add("ok" if not todo else "warn", "Setup", "all setup steps done" if not todo else f"setup steps not done yet: {', '.join(todo)}",
         "" if not todo else 'say "continue setup"')
     prof = cfg.get("run_profile", "standard")
@@ -179,6 +179,46 @@ def main(argv):
     except Exception:
         pass
 
+    # 1.5: the situation, the Coach, autopilot's submit log, the interview-ready checklist
+    sit = cfg.get("situation") or {}
+    cl = sit.get("clearance") or {}
+    if cl.get("level"):
+        try:
+            as_of = dt.date.fromisoformat((cl.get("as_of") or "")[:10])
+            if (dt.date.today() - as_of).days > 365:
+                add("warn", "Situation", f"clearance ({cl.get('level')}, {cl.get('status') or 'status not set'}) last confirmed {as_of}: "
+                    "more than a year ago", 'say "update my situation" with its current status')
+        except ValueError:
+            add("info", "Situation", f"clearance {cl.get('level')} has no as-of date", 'say "update my situation"')
+        av = sit.get("availability") or {}
+        end = (av.get("window_end") or "")[:10]
+        if end and end < dt.date.today().isoformat() and (cl.get("status") or "").lower() == "active":
+            add("warn", "Situation", "your transition window has ended: a clearance can go inactive after separation",
+                'say "update my situation"')
+    q = sit.get("quiet_search") or {}
+    if q.get("enabled") and not (q.get("current_employer") or "").strip():
+        add("warn", "Situation", "quiet search is on but no current employer is set", 'say "update my situation"')
+    try:
+        from coach import is_due as coach_due
+        due, why = coach_due(cfg)
+        if due:
+            add("info", "Coach", why, 'say "coach me"')
+    except Exception:
+        pass
+    try:
+        from tracker import open_intents
+        oi = open_intents()
+        if oi:
+            add("warn", "Autopilot", f"{len(oi)} submit(s) started but not confirmed: {', '.join(e['id'] for e in oi)}",
+                "the next run settles them from the confirmation email; never submit them again blind")
+    except Exception:
+        pass
+    try:
+        _, trows2 = read_csv(ROOT / "data" / "tracker.csv")
+        if not (cfg.get("setup") or {}).get("interview_ready") and any(r.get("status") in ("Screening", "Interviewing", "Final round") for r in trows2):
+            add("info", "Interviews", "the interview-ready checklist hasn't been done yet", 'say "interview-ready checklist"')
+    except Exception:
+        pass
     try:
         from checks import never_unchecked
         loose = never_unchecked()

@@ -110,7 +110,20 @@ def payload():
         "today": today,
         "digests": [{"name": p.stem, "path": f"digests/{p.name}"} for p in digests],
         "followups": next_steps(rows),
+        "coach": coach_summary(rows),
     }
+
+
+def coach_summary(rows):
+    """The Coach block: each stage against its reference, the bottleneck, the running experiment (tools/coach.py)."""
+    try:
+        from coach import bottleneck, check
+        b = bottleneck(rows)
+        exp = check(rows)
+        return {"stages": b["stages"], "bottleneck": b["bottleneck"], "name": b["name"], "why": b["why"],
+                "experiment": exp[0] if exp else None}
+    except Exception:
+        return None
 
 
 def next_steps(rows):

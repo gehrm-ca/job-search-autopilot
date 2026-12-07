@@ -12,7 +12,9 @@ A job search that runs itself every morning, built on Claude. After a one-hour s
 - **prepares you for interviews**: a company prep sheet and a guide for each round, with a phone-sized walk-in card, mock drills and a debrief after the call, and preparation for the format (AI interviewers, one-way video, in person, take-homes),
 - **helps with offers**: what to get in writing, a side-by-side comparison against your pay floor, notes asking other companies to speed up, one counter, and the wrap-up notes after you accept,
 - **sends you a short digest** by email draft, Telegram or phone notification, and keeps a **dashboard** up to date,
-- **keeps the pace sustainable** with weekly targets you set (a ceiling, not a quota) and a light-week suggestion after a run of no's, and **learns each month what's working** in your own results (where you applied, who got you in, fit, speed) and suggests changes for you to approve.
+- **keeps the pace sustainable** with weekly targets you set (a ceiling, not a quota) and a real light week after a run of no's (half the applications, the same care for interviews), and **learns each month what's working** in your own results (where you applied, who got you in, fit, speed) and suggests changes for you to approve,
+- **coaches the search**: once a month it finds the one stage where your search stalls most (finding roles, applying, hearing back, first calls, interviews, offers), compares it with your own history and a published reference, names what moves that stage, and runs one small experiment at a time with your yes,
+- **fits your situation**: a short setup card (visa sponsorship, start date, clearance, a career break, a quiet search while employed, a career change, part-time) shapes every match, form answer and check.
 
 You choose **co-pilot** (Claude prepares everything; you approve and click Submit) or **autopilot** (Claude also submits the strongest matches on simple forms, within a daily limit you set).
 
@@ -104,22 +106,25 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 | review | The week-one review, the monthly "what's working" look, and tune-ups of criteria, thresholds, pace, run size and mode |
 | feedback | A private bug report or suggestion, redacted, for whoever maintains your copy |
 | offer | The offer stage: records, comparison, speed-up notes, a counter, a decision memo, the wrap-up |
+| coach | The monthly coach's note: where the search stalls, what moves it, one experiment at a time |
 
 The setup skill copies a workspace template (folders, starter files and the scripts below) into your search folder:
 
 | Script | Does |
 |---|---|
 | `tools/build_docs.py` | Renders resumes and cover letters to Word (and PDF when LibreOffice is installed) in five designs, with clickable email, LinkedIn and portfolio links |
-| `tools/checks.py` | Catches unapproved numbers, invented skills, credentials you don't hold, copied posting text, clichés, machine-sounding phrases, graduation years and old roles you leave off, names and phrases on your never-say and confidential lists, AI-aimed text in postings, and note problems; reads whether a posting looks real (`legit`), lists the skills you don't claim (`ledger`), and says whether a link is the employer's own (`link`) |
+| `tools/checks.py` | Catches unapproved numbers, invented skills, padded bullets, credentials you don't hold, skills you're still learning, unexplained acronyms, copied posting text, clichés, machine-sounding phrases, graduation years and old roles you leave off, names and phrases on your never-say and confidential lists, AI-aimed text in postings, and note problems; reads whether a posting looks real (`legit`), checks it against your situation (`match`), lists the skills you don't claim (`ledger`), says whether a link is the employer's own (`link`), and whether autopilot may submit (`ready`) |
 | `tools/build_guide.py` | Turns a prep sheet or interview guide into a page that reads well on a phone and prints cleanly |
 | `tools/doctor.py` | Health check: what's set up, what's missing, what to say to fix it |
 | `tools/tracker.py` | The application tracker: add, update (forward-only), sync from email, stats, follow-ups by stage, replies waiting, per-company limits, referral holds and thank-yous, Excel export |
 | `tools/offer_compare.py` | Compares offers in `data/offers.csv`: annualized, first-year and four-year value, base against your target base, what's still missing in writing, days to each deadline |
-| `tools/run_plan.py` | Today's run in one place: limits, rest day, lookback and whether to read career pages |
+| `tools/run_plan.py` | Today's run in one place: limits, rest day, light week, lookback and whether to read career pages |
+| `tools/coach.py` | The Coach's numbers: the stage funnel, the bottleneck against a sourced reference, levers, and experiments that undo themselves |
+| `tools/render_digest.py` | The digest as email-ready HTML |
 | `tools/build_dashboard.py` | Builds `dashboard.html` (`--demo` builds a preview with made-up data) |
 | `tools/match_connections.py` | Matches your LinkedIn connections export to target companies, privately |
 | `tools/notify.py` | Telegram setup, sending and a background sender for queued messages |
-| `tools/review.py` | Week-one numbers (found, shortlisted, skipped and why, sent, replies, edits) with plain hints, and the weekly pace check |
+| `tools/review.py` | Week-one numbers (found, shortlisted, skipped and why, sent, replies, edits) with plain hints, the weekly pace check, a light week, and "N jobs a week" |
 | `tools/insights.py` | The monthly look at what's working: answer rates by where you applied, who got you in, fit, speed, cover letter and source, with suggestions you approve |
 | `tools/feedback.py` | Builds a feedback report with emails, phones, links, names and companies removed |
 
@@ -127,4 +132,4 @@ The setup skill copies a workspace template (folders, starter files and the scri
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.4.1.
+Version 1.5.0.

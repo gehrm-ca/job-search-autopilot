@@ -101,9 +101,16 @@ def queue(text: str) -> Path:
     return p
 
 
+def quiet_text():
+    """During a quiet search a phone preview names no company: only a generic line goes out."""
+    q = (load_config().get("situation") or {}).get("quiet_search") or {}
+    return (q.get("notification_text") or "Your daily job search update is ready") if q.get("enabled") else ""
+
+
 def cmd_send(src: str):
     raw = sys.stdin.read() if src == "-" else Path(src).read_text(encoding="utf-8")
     text = render(raw) if (src.endswith(".md") or raw.lstrip().startswith("#")) else raw.strip()
+    text = quiet_text() or text
     res = send_text(text)
     if res == "ok":
         print("sent to Telegram")

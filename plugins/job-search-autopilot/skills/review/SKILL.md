@@ -1,6 +1,6 @@
 ---
 name: review
-description: The week-one review for Job Search Autopilot, the monthly "what's working" look, and a tune-up any time after. Reads what the search did (roles found, shortlisted and skipped, packages built and sent, replies, which kinds of application got answers, edits to drafts, pace, plan usage) and adjusts criteria, thresholds, run size, sources, weekly targets and co-pilot or autopilot with the user, about 10 minutes. Use when the user says "review my first week", "week-one review", "review my job search", "tune my search", "how is my search going", "what's working in my search?", "why am I not getting interviews", "why am I not getting matches", "I'm burned out", or when the digest or a scheduled reminder says a review is due.
+description: The week-one review for Job Search Autopilot, the monthly "what's working" look, and a tune-up any time after. Reads what the search did (roles found, shortlisted and skipped, packages built and sent, replies, which kinds of application got answers, edits to drafts, pace, plan usage) and adjusts criteria, thresholds, run size, sources, weekly targets and co-pilot or autopilot with the user, about 10 minutes. Use when the user says "review my first week", "week-one review", "review my job search", "tune my search", "how is my search going", "what's working in my search?", "why am I not getting matches", "I'm burned out", "take a light week", "N jobs a week", or when the digest or a scheduled reminder says a review is due.
 ---
 
 # Review and tune the search
@@ -29,6 +29,12 @@ Use the hints from `review.py` (and, in the monthly look, the suggestions from `
 6. **Co-pilot or autopilot?** Autopilot makes sense only if they sent several packages with little or no editing and want fewer clicks. Never push it; if they want it, run setup phase 6. If they're happy in co-pilot, keep it.
 
 Also ask once whether the digest is reaching them where they read it, and offer "change my notifications" if not.
+
+## Light week and pace
+
+- "I'm burned out" or "take a light week": `python3 tools/review.py light-week start`. Half the applications for seven days and no new LinkedIn pages; interview prep, replies and offers as usual. It ends by itself; the run asks how it went.
+- "N jobs a week": `python3 tools/review.py set-pace <N>` sets the cap, the weekly target, the run size and the run days together; read the changes back.
+- "Why am I not getting interviews?" belongs to the **coach** skill: it looks at every stage, not just one.
 
 ## 4. Save and close
 

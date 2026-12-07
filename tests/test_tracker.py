@@ -172,7 +172,7 @@ def test_followups_by_stage(ws):
     assert items["Tidewater Logistics"]["kind"] == "close"
     assert items["Orbit Analytics"]["kind"] == "feedback"
     assert items["Fernway Payments"]["kind"] == "last"
-    assert list(items)[0] == "Tidewater Logistics", "closing quiet rows comes first"
+    assert list(items)[0] == "Harbor Health" and list(items)[-1] == "Tidewater Logistics", "interview check-ins first, closes last (FUP-1)"
     ws.set_config(followups={"feedback_ask": False})
     assert "Orbit Analytics" not in ws.run("tracker", "followups", check=0).stdout
 

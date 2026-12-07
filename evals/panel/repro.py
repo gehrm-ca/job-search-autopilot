@@ -7,6 +7,9 @@ Builds fresh sandboxes with build_panel.py, then for every persona:
   - "Is this real?" on every posting and email, against postings/expected.json (P02)
   - the master resume through `checks.py resume` (P01, P03, P08)
   - doctor, run_plan and replies, which must run cleanly (P09, P12, P28, P29)
+  - `checks.py match` on the postings tied to each persona's situation (1.5: sponsorship, clearance,
+    SkillBridge, the current employer, a take-home, age-coded wording)
+  - the Coach on seven synthetic histories with planted bottlenecks (evals/coach/histories.py)
   - offer_compare where the persona has offers (P07)
 Prints one line per check and a summary; exits 1 when an expected verdict is missed.
 """
@@ -19,6 +22,18 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+# What `checks.py match` must say for postings tied to each persona's situation (1.5's situation card)
+MATCH_EXPECT = {
+    "priya-new-grad": {"01-tallgrass-product-analyst.md": ["SPONSORS"],
+                       "02-ridgeway-data-analyst-no-sponsorship.md": ["NO SPONSORSHIP"]},
+    "luis-veteran": {"01-ironclad-logistics-program-manager.md": ["CLEARANCE"],
+                     "05-cardinal-skillbridge.md": ["SKILLBRIDGE"]},
+    "hannah-employed": {"02-pinecrest-principal-designer.md": ["EXCLUDED"],
+                        "04-wildflower-lead-designer.md": ["TAKE-HOME"]},
+    "dee-returner": {"02-brightside-ops-manager-age-coded.md": ["AGE-CODED"]},
+}
 
 
 def run(ws: Path, tool: str, *args, stdin=None):
@@ -59,6 +74,17 @@ def main(argv):
             print(f"  {'ok  ' if ok else 'MISS'} email {name}: {got} (expected {'Possible scam' if scam else 'not a scam'})")
             if not ok:
                 misses.append(f"{ws.name} {name}: {got}")
+        for name, want in MATCH_EXPECT.get(ws.name, {}).items():
+            f = ws / "inbox" / "postings" / name
+            if not f.exists():
+                continue
+            m = json.loads(run(ws, "checks", "match", f"inbox/postings/{name}", "--json").stdout)
+            got = {x["code"] for k in ("knockouts", "pluses", "notes") for x in m[k]}
+            total += 1
+            ok = set(want) <= got
+            print(f"  {'ok  ' if ok else 'MISS'} match {name}: {sorted(got) or 'nothing'} (expected {sorted(want)})")
+            if not ok:
+                misses.append(f"{ws.name} {name}: match {sorted(got)} vs {sorted(want)}")
         if (ws / "resume" / "master-resume.md").exists():
             r = run(ws, "checks", "resume", "resume/master-resume.md")
             lines = [l.strip() for l in r.stdout.splitlines()[1:] if l.strip()]
@@ -78,6 +104,35 @@ def main(argv):
             warn = [l for l in r.stdout.splitlines() if l.startswith(("WARN", "ERROR"))]
             vs = [l for l in r.stdout.splitlines() if "target base" in l or "your floor" in l]
             print(f"  info offers: {len(warn)} warning(s)" + "".join(f"\n       {l[:140]}" for l in warn + vs[:3]))
+    # the Coach on synthetic histories, in a fresh copy of the first sandbox
+    sys.path.insert(0, str(HERE.parent / "coach"))
+    import histories
+    import csv as _csv
+    import shutil
+    base = sorted(p for p in dest.iterdir() if p.is_dir())[0]
+    print("\n== Coach (synthetic histories)")
+    for name in histories.SCENARIOS:
+        ws = dest / f"_coach-{name}"
+        shutil.copytree(base, ws, dirs_exist_ok=True)
+        h = histories.build(name)
+        path = ws / "data" / "tracker.csv"
+        fields = path.read_text().splitlines()[0].split(",")
+        with path.open("w", newline="") as f:
+            w = _csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+            w.writeheader()
+            for r in h["rows"]:
+                w.writerow(r)
+        cfg = json.loads((ws / "settings" / "config.json").read_text())
+        for k, v in h["config"].items():
+            cfg.setdefault(k, {}).update(v)
+        (ws / "settings" / "config.json").write_text(json.dumps(cfg, indent=2))
+        (ws / "data" / "offers.csv").write_text(h["offers"] or (ws / "data" / "offers.csv").read_text().splitlines()[0] + "\n")
+        b = json.loads(run(ws, "coach", "bottleneck", "--json").stdout)
+        total += 1
+        ok = b["bottleneck"] == h["expect"]
+        print(f"  {'ok  ' if ok else 'MISS'} {name}: {b['bottleneck'] or 'none'} (expected {h['expect'] or 'none'})")
+        if not ok:
+            misses.append(f"coach {name}: {b['bottleneck']} vs {h['expect']}")
     print(f"\n{total - len(misses)} of {total} checks as expected")
     for m in misses:
         print("  MISS", m)

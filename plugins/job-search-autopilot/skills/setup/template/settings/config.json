@@ -1,5 +1,5 @@
 {
-  "version": "1.4.1",
+  "version": "1.5.0",
   "owner": {
     "name": "",
     "first_name": "",
@@ -8,6 +8,45 @@
     "timezone": ""
   },
   "mode": "copilot",
+  "situation": {
+    "work_authorization": {
+      "countries": [],
+      "needs_sponsorship": "",
+      "status": "",
+      "status_ends": ""
+    },
+    "availability": {
+      "start_date": "",
+      "notice_weeks": 0,
+      "program": "",
+      "window_start": "",
+      "window_end": ""
+    },
+    "clearance": {
+      "level": "",
+      "status": "",
+      "as_of": ""
+    },
+    "career_break": {
+      "from": "",
+      "to": "",
+      "one_line": ""
+    },
+    "quiet_search": {
+      "enabled": false,
+      "current_employer": "",
+      "notification_text": "Your daily job search update is ready"
+    },
+    "career_change": {
+      "from": "",
+      "to": "",
+      "adjacent_titles": []
+    },
+    "hours": {
+      "type": "full-time",
+      "max_per_week": 0
+    }
+  },
   "autopilot": {
     "max_submits_per_day": 3,
     "min_fit": 75,
@@ -72,7 +111,9 @@
     "propose_fit_cold": 75,
     "max_posting_age_days": 7,
     "former_employer_bonus": 5,
-    "require_pay": false
+    "require_pay": false,
+    "clearance_bonus": 5,
+    "takehome_hours": 4
   },
   "referral_first": {
     "enabled": true,
@@ -93,12 +134,28 @@
     "weekly_target_applications": 8,
     "weekly_target_people": 5,
     "rejection_streak_light": 5,
-    "rest_days": []
+    "rest_days": [],
+    "light_week_until": ""
   },
   "insights": {
     "min_sample": 8,
     "mature_after_days": 14,
     "last_run": ""
+  },
+  "coach": {
+    "enabled": true,
+    "mature_days": {
+      "hearing_back": 14,
+      "screens": 21,
+      "interviews": 45
+    },
+    "min_sample": 8,
+    "targets": {
+      "apply_within_7_days": 0.7,
+      "screen_to_interview": 0.5
+    },
+    "experiment_weeks": 3,
+    "last_note": ""
   },
   "sources": {
     "gmail_alerts": true,
@@ -127,7 +184,8 @@
     "email_send_mode": "draft",
     "telegram": false,
     "push": true,
-    "digest_max_words": 400
+    "digest_max_words": 400,
+    "digest_style": "standard"
   },
   "resume": {
     "theme": "navy",
@@ -141,6 +199,9 @@
   "cover_letter": {
     "when": "required-only",
     "max_words": 250
+  },
+  "checks": {
+    "padding_words": 2
   },
   "offers": {
     "base_floor": 0,
@@ -170,7 +231,8 @@
     "mode": false,
     "notifications": false,
     "schedule": false,
-    "first_run": false
+    "first_run": false,
+    "interview_ready": false
   },
   "review": {
     "setup_completed_on": "",

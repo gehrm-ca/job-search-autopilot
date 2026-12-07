@@ -45,6 +45,7 @@ For each named interviewer: current title and team, time there, prior companies 
 
 ## 5. Drill, debrief, thank-you
 
+- **Deadline-bound invites** (a one-way video, an assessment, an AI-interviewer link with a window) are prepped the day they arrive, not three days before: the window is the deadline.
 - **"drill me"** (or "mock interview"): run the drills live, one prompt at a time, score with the rubric, log the session. See `references/drills-and-debrief.md`.
 - **"debrief <company>"**, ideally within an hour of the call: the user tells it from memory; score, rewrite the weakest answer, name one fix, log it, update the tracker (`python3 tools/tracker.py update <id> --status <stage> --next_step "..." --next_step_due <date>`).
 - **Thank-you:** same day, by email, following the outreach skill's thank-you shape, with one specific thing from the conversation. A draft the user sends.

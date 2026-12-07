@@ -100,11 +100,15 @@ def plan(cfg=None, runs=None, today=None, stats=None):
         nxt = next((d for d in DAYS[today.weekday() + 1:] if d in matching), None)
         why_cp = f"next career-page run: {nxt}" if nxt else ("already read this week" if done_this_week else "next week")
 
+    lw_until = (cfg.get("pace") or {}).get("light_week_until") or ""
+    light = bool(lw_until) and lw_until >= today.isoformat()
+    lw_ended = bool(lw_until) and lw_until < today.isoformat()
     out = {"date": today.isoformat(), "weekday": wd, "profile": name, "first_run": first, "rest_day": rest,
+           "light_week": light, "light_week_until": lw_until if light else "", "light_week_ended": lw_ended,
            "search": not rest, "lookback_since": since.isoformat(), "lookback_why": why_since,
            "packages": 0 if rest else (min(3, int(prof.get("packages_per_run", 4))) if first else int(prof.get("packages_per_run", 4))),
            "notes": 0 if rest else int(prof.get("notes_per_run", 4)),
-           "linkedin_page_budget": 0 if rest else int(prof.get("linkedin_page_budget", 0)),
+           "linkedin_page_budget": 0 if (rest or light) else int(prof.get("linkedin_page_budget", 0)),
            "web_searches": 0 if rest else int(prof.get("web_searches", 1)),
            "fresh_eyes": prof.get("fresh_eyes", "top"), "interview_prep": prof.get("interview_prep", "full"),
            "career_pages": cp, "career_page_tiers": tiers, "career_pages_why": why_cp,
@@ -115,6 +119,8 @@ def plan(cfg=None, runs=None, today=None, stats=None):
             from tracker import load, stats as tstats
             stats = tstats(load())
         cap = int((cfg.get("volume") or {}).get("cold_apps_per_week") or 0)
+        if light:
+            cap = cap // 2                                    # a light week halves the cap, not the interview prep
         if cap:
             out["cold_room"] = max(0, cap - int(stats.get("cold_this_week", 0)) - int(stats.get("cold_ready", 0)))
     except Exception:
@@ -135,6 +141,10 @@ def main(argv):
               + (f"; room for {p['cold_room']} more cold application(s) this week" if "cold_room" in p else ""))
         print(f"Career pages: {'yes, tier ' + ' and '.join(map(str, p['career_page_tiers'])) if p['career_pages'] else 'no'} "
               f"({p['career_pages_why']})")
+    if p["light_week"]:
+        print(f"Light week until {p['light_week_until']}: half the cap, no new LinkedIn pages; interview prep as usual")
+    if p["light_week_ended"]:
+        print("The light week has ended: ask how it went, then 'python3 tools/review.py light-week end'")
     print(f"Lookback: {p['lookback_since']} ({p['lookback_why']})")
     return 0
 

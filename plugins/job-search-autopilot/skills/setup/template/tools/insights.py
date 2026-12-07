@@ -71,7 +71,18 @@ DIMENSIONS = [
     ("How fast you applied", speed),
     ("Cover letter", cover_letter),
     ("Where it was found", lambda r: (r.get("source") or "unknown").split(" (")[0]),
+    ("First or repeat at the company", lambda r: r.get("_order") or "unknown"),
 ]
+
+
+def mark_repeats(apps):
+    """Tag each application 'first' or 'repeat' at its company (by application date), so a run of applications at
+    one employer doesn't skew the other groups. Huntr's 2026 reports link repeat applications with lower answer rates."""
+    seen = set()
+    for r in sorted(apps, key=lambda r: r.get("applied_date") or ""):
+        key = (r.get("company") or "").strip().lower()
+        r["_order"] = "repeat" if key in seen else "first"
+        seen.add(key)
 
 
 def analyse(rows, since=None, today=None):
@@ -81,19 +92,22 @@ def analyse(rows, since=None, today=None):
     apps = [r for r in rows if is_application(r) and _date(r.get("applied_date"))
             and (today - _date(r["applied_date"])).days >= mature
             and (not since or _date(r["applied_date"]) >= since)]
+    apps = [dict(r) for r in apps]
+    mark_repeats(apps)
     total, resp = len(apps), sum(responded(r) for r in apps)
     out = {"applications": total, "responses": resp, "rate": round(100 * resp / total, 1) if total else 0.0,
            "min_sample": min_n, "mature_after_days": mature, "dimensions": [], "suggestions": []}
     for name, key in DIMENSIONS:
         groups = {}
         for r in apps:
-            g = groups.setdefault(key(r), [0, 0])
+            g = groups.setdefault(key(r), [0, 0, []])
             g[0] += 1
             g[1] += responded(r)
+            g[2].append(r.get("id", ""))
         rows_out = []
-        for label, (n, k) in sorted(groups.items(), key=lambda x: -x[1][0]):
+        for label, (n, k, ids) in sorted(groups.items(), key=lambda x: -x[1][0]):
             rows_out.append({"group": label, "n": n, "responses": k, "rate": round(100 * k / n, 1) if n else 0.0,
-                             "enough": n >= min_n})
+                             "enough": n >= min_n, "ids": ids})
         out["dimensions"].append({"name": name, "groups": rows_out})
     out["suggestions"] = suggest(out)
     return out
@@ -114,16 +128,21 @@ def suggest(res):
         head = "No applications are" if n == 0 else f"Only {n} application{'s are' if n > 1 else ' is'}"
         return [f"{head} old enough to judge yet. Check back once there are {res['min_sample']} or more; "
                 "until then, keep the current settings."]
-    for name in ("Where you applied", "Who got you in", "How fast you applied", "Cover letter", "Where it was found"):
+    used = []   # the row sets behind each pattern already reported
+    for name in ("Where you applied", "Who got you in", "How fast you applied", "Cover letter", "Where it was found",
+                 "First or repeat at the company"):
         g = _comparable(_dim(res, name))
         if len(g) >= 2:
             best, worst = max(g, key=lambda x: x["rate"]), min(g, key=lambda x: x["rate"])
             if best["responses"] < 2:
                 continue   # one reply is an anecdote, not a pattern
-            if name == "Where it was found" and any("Where you applied" in x for x in s):
-                continue   # usually the same split seen twice (a LinkedIn find is a LinkedIn application)
+            ids = set(best.get("ids") or [])
+            if any(ids and len(ids & u) / len(ids | u) >= 0.8 for u in used):
+                continue   # the same applications split the same way under another name (LinkedIn found = LinkedIn applied)
             if best["rate"] >= 2 * max(worst["rate"], 1) and best["rate"] - worst["rate"] >= 5:
-                s.append(f"{name}: '{best['group']}' got answers {best['rate']}% of the time vs {worst['rate']}% for "
+                used.append(ids)
+                strength = "a pattern" if best["n"] + worst["n"] >= 20 else "a hint"
+                s.append(f"{name} ({strength}): '{best['group']}' got answers {best['rate']}% of the time vs {worst['rate']}% for "
                          f"'{worst['group']}' ({best['n']} and {worst['n']} applications). Lean toward the first.")
     fits = {g["group"]: g for g in _comparable(_dim(res, "Fit"))}
     hi, mid = fits.get("fit 85+"), fits.get("fit 75-84")

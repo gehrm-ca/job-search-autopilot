@@ -1,0 +1,551 @@
+#!/usr/bin/env python3
+"""The Coach: where the search leaks most, what moves that stage, and one experiment at a time.
+
+  python3 tools/coach.py funnel [--json]          each stage for the last 30 and 90 days and all time
+  python3 tools/coach.py bottleneck [--json]      the one stage furthest below its reference (or why there isn't one yet)
+  python3 tools/coach.py note-data [--json]       everything the monthly coach's note needs, numbers included
+  python3 tools/coach.py propose --stage S --lever L [--setting key=value]   record a proposed experiment
+  python3 tools/coach.py start <id>               start it (applies its setting change, logged)
+  python3 tools/coach.py check [--json]           running experiments: the result so far, with its sample size
+  python3 tools/coach.py end <id> --decision keep|undo   end it; undo puts the setting back
+  python3 tools/coach.py due | done               is this month's note due? / mark it written
+
+Every number in a coach's note comes from here, never from the model. Rates use only rows old enough to have
+moved (coach.mature_days), one definition of an application and a response (common.py), and inbound rows apart.
+
+References: each stage is compared with a reference. Published ranges live in coach_benchmarks.json, each with
+its source and date; a stage with no published range is compared with a target the user can change in the
+config (coach.targets), and the output says which kind it is. The Coach never compares one user with another.
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import (ROOT, TRACKER, is_application, load_config, read_csv, responded,  # noqa: E402
+                    save_config, write_csv)
+
+EXPERIMENTS = ROOT / "data" / "experiments.csv"
+EXP_FIELDS = ["id", "stage", "lever", "change", "setting", "old_value", "new_value", "status", "proposed", "start",
+              "check_on", "metric", "baseline", "baseline_n", "result", "result_n", "decision", "ended"]
+BENCH = Path(__file__).resolve().parent / "coach_benchmarks.json"
+LOG = ROOT / "interviews" / "interview-log.md"
+
+STAGES = ["finding", "applying", "hearing_back", "screens", "interviews", "offer"]
+NAMES = {"finding": "Finding", "applying": "Applying", "hearing_back": "Hearing back", "screens": "Screens",
+         "interviews": "Interviews", "offer": "Offer"}
+MEASURES = {"finding": "good fits found per week, against your weekly target",
+            "applying": "shortlisted roles sent (or set aside on purpose) within 7 days",
+            "hearing_back": "applications that got a reply from a person",
+            "screens": "first conversations that moved on to an interview",
+            "interviews": "interview processes that reached an offer",
+            "offer": "offers at or above your target"}
+DEFAULT_TARGETS = {"apply_within_7_days": 0.7, "screen_to_interview": 0.5}
+DEFAULT_MATURE = {"hearing_back": 14, "screens": 21, "interviews": 45}
+
+# What moves each stage. "setting" = what the system can change (with the user's yes); "prepare" = what it can
+# draft or drill; "you" = what only the person can do. coach/references/levers.md in the coach skill says more.
+LEVERS = {
+    "finding": [
+        {"id": "adjacent-titles", "label": "Search three adjacent titles", "setting": "", "prepare": "title ideas from the corpus", "you": "say which to add as a lane"},
+        {"id": "more-sources", "label": "Turn on another source", "setting": "sources.hiring_cafe=true", "prepare": "", "you": ""},
+        {"id": "career-pages", "label": "Read target companies' career pages more often", "setting": "run_profile=standard", "prepare": "", "you": "add 5 companies to the target list"},
+        {"id": "loosen-knockout", "label": "Loosen one knockout", "setting": "", "prepare": "the knockout that skipped the most good fits", "you": "decide whether it still holds"},
+    ],
+    "applying": [
+        {"id": "smaller-queue", "label": "Fewer packages a run, sent the same week", "setting": "profiles.standard.packages_per_run=3", "prepare": "", "you": "apply within 3 days of a package"},
+        {"id": "autopilot", "label": "Let autopilot submit simple employer forms", "setting": "mode=autopilot", "prepare": "", "you": "say yes to the autopilot rules"},
+        {"id": "apply-session", "label": "A 20-minute apply slot on run days", "setting": "", "prepare": "the Apply list first in the digest", "you": "block the time"},
+    ],
+    "hearing_back": [
+        {"id": "referral-first", "label": "Referral first for tier 1 and 2", "setting": "referral_first.tiers=[1,2]", "prepare": "referral asks", "you": "send the asks"},
+        {"id": "hiring-manager-note", "label": "A short note to the hiring manager with each application", "setting": "", "prepare": "the notes", "you": "send them"},
+        {"id": "employer-site", "label": "Apply on the employer's own site, not a board", "setting": "", "prepare": "employer links", "you": ""},
+        {"id": "top-need-first", "label": "Lead the resume with the posting's top need", "setting": "", "prepare": "a sharper top third", "you": ""},
+        {"id": "apply-fast", "label": "Apply within three days of a posting going up", "setting": "scoring.max_posting_age_days=5", "prepare": "", "you": ""},
+        {"id": "build-network", "label": "Build a network where you have none", "setting": "", "prepare": "alumni, former-professor and event notes", "you": "send two a week"},
+    ],
+    "screens": [
+        {"id": "pitch", "label": "A 60-second pitch that names the role's top need", "setting": "", "prepare": "a recruiter-screen drill", "you": "practice it out loud"},
+        {"id": "pay-first", "label": "Ask for the pay range first", "setting": "", "prepare": "the words to use", "you": ""},
+        {"id": "reply-fast", "label": "Reply to every recruiter within a day", "setting": "", "prepare": "drafted replies", "you": "send them"},
+    ],
+    "interviews": [
+        {"id": "weakest-dimension", "label": "Drills on your weakest rubric score", "setting": "", "prepare": "drills aimed at it", "you": "two drill sessions a week"},
+        {"id": "story-bank", "label": "Stories mapped to each role", "setting": "", "prepare": "a story map in each guide", "you": ""},
+        {"id": "debrief", "label": "A debrief within an hour of every call", "setting": "", "prepare": "", "you": "say 'debrief <company>'"},
+    ],
+    "offer": [
+        {"id": "nine-items", "label": "Get all nine items in writing before deciding", "setting": "", "prepare": "the ask", "you": "send it"},
+        {"id": "one-counter", "label": "One counter, with evidence", "setting": "", "prepare": "the counter and its evidence", "you": "make the call"},
+        {"id": "timing", "label": "Ask for time; speed up the other processes", "setting": "", "prepare": "speed-up notes", "you": "send them"},
+    ],
+}
+
+
+def _date(s):
+    try:
+        return dt.date.fromisoformat((s or "").strip()[:10])
+    except ValueError:
+        return None
+
+
+def settings(cfg=None) -> dict:
+    cfg = load_config() if cfg is None else cfg
+    c = cfg.get("coach") or {}
+    mature = dict(DEFAULT_MATURE)
+    mature.update({k: int(v) for k, v in (c.get("mature_days") or {}).items()})
+    targets = dict(DEFAULT_TARGETS)
+    targets.update({k: float(v) for k, v in (c.get("targets") or {}).items()})
+    return {"enabled": c.get("enabled", True), "mature": mature, "targets": targets,
+            "min_sample": int(c.get("min_sample", 8)), "experiment_weeks": int(c.get("experiment_weeks", 3)),
+            "weekly_target": int((cfg.get("pace") or {}).get("weekly_target_applications") or 8)}
+
+
+def benchmarks() -> dict:
+    try:
+        return json.loads(BENCH.read_text(encoding="utf-8")).get("stages", {})
+    except (OSError, ValueError):
+        return {}
+
+
+# ---------------------------------------------------------------- how far a row got
+WORDS = {"screens": ("screen", "recruiter call", "phone call", "intro call"),
+         "interviews": ("interview", "hiring manager", "panel", "onsite", "on-site", "loop", "case", "round"),
+         "final": ("final",)}
+
+
+def _history(r) -> str:
+    return " ".join([(r.get("interviews") or ""), (r.get("notes") or "")]).lower()
+
+
+def reached(r, stage: str) -> bool:
+    s = r.get("status") or ""
+    h = _history(r)
+    if stage == "screens":
+        return responded(r)
+    if stage == "interviews":
+        return s in ("Interviewing", "Final round", "Offer", "Accepted") or (
+            s in ("Rejected", "Withdrawn", "Declined", "Ghosted", "Closed") and any(w in h for w in WORDS["interviews"]))
+    if stage == "offer":
+        return s in ("Offer", "Accepted") or (s == "Declined" and "offer" in h)
+    return False
+
+
+def _rate(k, n):
+    return round(k / n, 3) if n else None
+
+
+# ---------------------------------------------------------------- the funnel
+def funnel(rows, cfg=None, today=None, days=None) -> dict:
+    """Counts and rates per stage for rows found (or applied) in the last `days` days (None = all time)."""
+    st = settings(cfg)
+    today = today or dt.date.today()
+    since = today - dt.timedelta(days=days) if days else dt.date.min
+
+    def in_window(r, field="date_found"):
+        d = _date(r.get(field)) or _date(r.get("date_found"))
+        return d is not None and d >= since
+
+    found = [r for r in rows if in_window(r)]
+    shortlisted = [r for r in found if (r.get("status") or "Found") not in ("Found", "Skipped")]
+    weeks = max(1.0, (days or max(7, (today - min([_date(r.get("date_found")) for r in found if _date(r.get("date_found"))] or [today])).days)) / 7)
+    out = {"days": days, "since": None if not days else since.isoformat(), "stages": {}}
+
+    # finding: good fits per week vs the weekly target
+    per_week = round(len(shortlisted) / weeks, 1)
+    out["stages"]["finding"] = {"n": len(found), "k": len(shortlisted), "per_week": per_week,
+                                "rate": round(per_week / st["weekly_target"], 3) if st["weekly_target"] else None,
+                                "what": "shortlisted per week / weekly target"}
+    # applying: shortlisted at least 7 days ago that were applied (or skipped on purpose)
+    older = [r for r in shortlisted if (_date(r.get("date_found")) or today) <= today - dt.timedelta(days=7)]
+    moved = [r for r in older if r.get("applied_date") or r.get("status") in ("Skipped", "Withdrawn", "Closed")]
+    out["stages"]["applying"] = {"n": len(older), "k": len(moved), "rate": _rate(len(moved), len(older)),
+                                 "waiting": sum(1 for r in shortlisted if r.get("status") in ("Package ready", "Ready to submit"))}
+    # the rest count from the application date, inbound apart
+    apps = [r for r in rows if is_application(r) and in_window(r, "applied_date")]
+    inbound = [r for r in rows if r.get("applied_date") and (r.get("channel") or "").lower() == "inbound" and in_window(r, "applied_date")]
+
+    def mature(r, key):
+        d = _date(r.get("applied_date"))
+        return d is not None and (today - d).days >= st["mature"][key]
+
+    hb_n = [r for r in apps if mature(r, "hearing_back")]
+    hb_k = [r for r in hb_n if responded(r)]
+    out["stages"]["hearing_back"] = {"n": len(hb_n), "k": len(hb_k), "rate": _rate(len(hb_k), len(hb_n))}
+    sc_n = [r for r in apps + inbound if reached(r, "screens") and mature(r, "screens")]
+    sc_k = [r for r in sc_n if reached(r, "interviews")]
+    out["stages"]["screens"] = {"n": len(sc_n), "k": len(sc_k), "rate": _rate(len(sc_k), len(sc_n))}
+    iv_n = [r for r in apps + inbound if reached(r, "interviews") and mature(r, "interviews")]
+    iv_k = [r for r in iv_n if reached(r, "offer")]
+    out["stages"]["interviews"] = {"n": len(iv_n), "k": len(iv_k), "rate": _rate(len(iv_k), len(iv_n))}
+    offers = offer_rows()
+    at = [o for o in offers if o.get("tier") == "at or above your target"]
+    out["stages"]["offer"] = {"n": len(offers), "k": len(at), "rate": _rate(len(at), len(offers))}
+    out["inbound"] = {"n": len(inbound), "heard_back": sum(1 for r in inbound if responded(r))}
+    return out
+
+
+def offer_rows():
+    try:
+        from offer_compare import CSV, load as load_offers, settings as offer_settings, summary
+        st = offer_settings()
+        rows, _ = load_offers(CSV, st["discount"])
+        return [o for o in summary(rows, st, dt.date.today()) if o["status"] not in ("estimate", "scenario")]
+    except Exception:
+        return []
+
+
+# ---------------------------------------------------------------- references and the bottleneck
+def reference(stage, st, bench):
+    """(value, kind, label): what a stage's rate is compared with."""
+    b = bench.get(stage)
+    if b and b.get("typical") is not None:
+        return float(b["typical"]), "published", f"{b['typical']:.0%} ({b.get('source', '?')}, {b.get('date', '?')})"
+    if stage == "finding":
+        return 1.0, "target", f"your weekly target of {st['weekly_target']} good fits"
+    if stage == "applying":
+        v = st["targets"]["apply_within_7_days"]
+        return v, "target", f"{v:.0%} within a week (coach.targets.apply_within_7_days)"
+    if stage == "screens":
+        v = st["targets"]["screen_to_interview"]
+        return v, "target", f"{v:.0%} (coach.targets.screen_to_interview; no published figure)"
+    if stage == "offer":
+        return 1.0, "target", "every offer at or above your target"
+    return None, "", ""
+
+
+def bottleneck(rows, cfg=None, today=None) -> dict:
+    st = settings(cfg)
+    bench = benchmarks()
+    f = funnel(rows, cfg, today, days=90)
+    table, short = [], []
+    for s in STAGES:
+        d = f["stages"][s]
+        ref, kind, label = reference(s, st, bench)
+        need = st["min_sample"] if s != "offer" else 1
+        enough = d["n"] >= need and d["rate"] is not None
+        ratio = round(d["rate"] / ref, 2) if enough and ref else None
+        table.append({"stage": s, "name": NAMES[s], "measure": MEASURES[s], "n": d["n"], "k": d["k"], "rate": d["rate"],
+                      "reference_value_raw": st["weekly_target"] if s == "finding" else ref,
+                      "reference": ref, "reference_kind": kind, "reference_label": label, "ratio": ratio,
+                      "enough": enough, "needed": max(0, need - d["n"])})
+    candidates = [t for t in table if t["enough"] and t["ratio"] is not None and t["ratio"] < 0.8]
+    if candidates:
+        low = min(t["ratio"] for t in candidates)
+        pick = next(t for t in table if t in candidates and t["ratio"] == low)   # ties go to the earlier stage
+        return {"bottleneck": pick["stage"], "name": pick["name"], "why": _why(pick), "stages": table,
+                "levers": LEVERS[pick["stage"]], "window_days": 90}
+    thin = [t for t in table if not t["enough"] and t["stage"] in ("finding", "applying", "hearing_back")]
+    if thin:
+        t = thin[0]
+        what = {"finding": "roles found", "applying": "shortlisted roles a week old",
+                "hearing_back": "applications old enough to judge (14 days)"}[t["stage"]]
+        why = f"not enough yet to name a bottleneck (it needs {t['needed']} more {what})"
+        return {"bottleneck": "", "name": "", "why": why, "stages": table, "levers": [], "window_days": 90}
+    return {"bottleneck": "", "name": "", "why": "no stage is clearly below its reference: keep going as you are",
+            "stages": table, "levers": [], "window_days": 90}
+
+
+def _why(t) -> str:
+    if t["stage"] == "finding":
+        head = (f"Finding: {t['k']} good fits in the last 90 days (about {t['rate'] * t['reference_value_raw']:.1f} a week), "
+                f"against {t['reference_label']}")
+    else:
+        head = f"{t['name']}: {t['rate']:.0%} of {t['n']} ({t['measure']}), against {t['reference_label']}"
+    return head + ". This is a link in your own numbers, not proof of a cause."
+
+
+# ---------------------------------------------------------------- interview evidence
+DIMS = ["Sub", "Str", "Rel", "Cred", "Diff"]
+DIM_NAMES = {"Sub": "Substance", "Str": "Structure", "Rel": "Relevance", "Cred": "Credibility", "Diff": "Differentiation"}
+
+
+def interview_evidence(path: Path = LOG, last: int = 3) -> dict:
+    """The lowest rubric dimension across the last `last` interview debriefs (drills when there are none)."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    entries = re.split(r"^### ", text, flags=re.M)[1:]
+    scored = []
+    for e in entries:
+        head = e.splitlines()[0]
+        kind = "interview" if re.search(r"\binterview\s*$", head.strip(), re.I) else ("drill" if "drill" in head.lower() else "")
+        lines = [l for l in e.splitlines() if l.startswith("|")]
+        if len(lines) < 3:
+            continue
+        cols = [c.strip() for c in lines[0].strip("|").split("|")]
+        idx = {d: cols.index(d) for d in DIMS if d in cols}
+        if len(idx) < 5:
+            continue
+        vals = {d: [] for d in DIMS}
+        for l in lines[2:]:
+            cells = [c.strip() for c in l.strip("|").split("|")]
+            for d, i in idx.items():
+                if i < len(cells) and re.fullmatch(r"[1-5](?:\.\d)?", cells[i]):
+                    vals[d].append(float(cells[i]))
+        if any(vals.values()):
+            scored.append((kind, head.strip(), {d: (sum(v) / len(v)) for d, v in vals.items() if v}))
+    use = [s for s in scored if s[0] == "interview"][:last] or [s for s in scored if s[0] == "drill"][:last]
+    if not use:
+        return {}
+    avg = {d: round(sum(s[2][d] for s in use if d in s[2]) / max(1, sum(1 for s in use if d in s[2])), 1) for d in DIMS}
+    low = min(avg, key=lambda d: avg[d])
+    return {"from": [s[1] for s in use], "kind": use[0][0], "averages": {DIM_NAMES[d]: v for d, v in avg.items()},
+            "lowest": DIM_NAMES[low], "lowest_score": avg[low]}
+
+
+# ---------------------------------------------------------------- experiments
+def load_experiments():
+    _, rows = read_csv(EXPERIMENTS)
+    return rows
+
+
+def save_experiments(rows):
+    write_csv(EXPERIMENTS, EXP_FIELDS, rows)
+
+
+def _get(cfg, key):
+    cur = cfg
+    for part in key.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return None
+        cur = cur[part]
+    return cur
+
+
+def _set(cfg, key, value):
+    cur = cfg
+    parts = key.split(".")
+    for part in parts[:-1]:
+        cur = cur.setdefault(part, {})
+    cur[parts[-1]] = value
+
+
+def _parse(v: str):
+    try:
+        return json.loads(v)
+    except ValueError:
+        return v
+
+
+def stage_metric(rows, stage, since: dt.date, cfg=None, today=None):
+    """(rate, n) for one stage, counting only rows from `since` on (for an experiment's result)."""
+    today = today or dt.date.today()
+    f = funnel(rows, cfg, today, days=max(1, (today - since).days))
+    d = f["stages"][stage]
+    return d["rate"], d["n"]
+
+
+def cmd_propose(args):
+    a = _opts(args, {"--stage": "", "--lever": "", "--setting": ""})
+    if a["--stage"] not in STAGES:
+        raise SystemExit(f"--stage must be one of: {', '.join(STAGES)}")
+    lever = next((l for l in LEVERS[a["--stage"]] if l["id"] == a["--lever"]), None)
+    if not lever:
+        raise SystemExit(f"--lever must be one of: {', '.join(l['id'] for l in LEVERS[a['--stage']])}")
+    exps = load_experiments()
+    if any(e["status"] in ("proposed", "running") for e in exps):
+        raise SystemExit("one experiment at a time: end or drop the open one first (coach.py check)")
+    setting = a["--setting"] or lever["setting"]
+    cfg = load_config()
+    _, _, rows = None, None, read_csv(TRACKER)[1]
+    base, n = stage_metric(rows, a["--stage"], dt.date.today() - dt.timedelta(days=90), cfg)
+    key, _, val = setting.partition("=")
+    eid = f"E{len(exps) + 1:02d}"
+    exps.append({"id": eid, "stage": a["--stage"], "lever": lever["id"], "change": lever["label"],
+                 "setting": key, "old_value": json.dumps(_get(cfg, key)) if key else "", "new_value": val,
+                 "status": "proposed", "proposed": dt.date.today().isoformat(), "start": "", "check_on": "",
+                 "metric": a["--stage"], "baseline": "" if base is None else str(base), "baseline_n": str(n),
+                 "result": "", "result_n": "", "decision": "", "ended": ""})
+    save_experiments(exps)
+    print(f"{eid} proposed: {lever['label']} (stage {NAMES[a['--stage']]}; baseline "
+          f"{'unknown' if base is None else f'{base:.0%}'} of {n}). Start it only on the owner's yes: coach.py start {eid}")
+    return 0
+
+
+def cmd_start(args):
+    eid = args[0] if args else ""
+    exps = load_experiments()
+    e = next((x for x in exps if x["id"] == eid), None)
+    if not e or e["status"] != "proposed":
+        raise SystemExit(f"no proposed experiment {eid}")
+    cfg = load_config()
+    weeks = settings(cfg)["experiment_weeks"]
+    if e["setting"]:
+        e["old_value"] = json.dumps(_get(cfg, e["setting"]))
+        _set(cfg, e["setting"], _parse(e["new_value"]))
+        save_config(cfg)
+    e["status"], e["start"] = "running", dt.date.today().isoformat()
+    e["check_on"] = (dt.date.today() + dt.timedelta(weeks=weeks)).isoformat()
+    save_experiments(exps)
+    change = f"; {e['setting']} {e['old_value']} -> {e['new_value']}" if e["setting"] else ""
+    print(f"{eid} running until {e['check_on']}: {e['change']}{change}")
+    return 0
+
+
+def check(rows=None, cfg=None, today=None):
+    today = today or dt.date.today()
+    rows = read_csv(TRACKER)[1] if rows is None else rows
+    st = settings(cfg)
+    out = []
+    for e in load_experiments():
+        if e["status"] != "running":
+            continue
+        since = _date(e["start"]) or today
+        rate, n = stage_metric(rows, e["stage"], since, cfg, today)
+        due = bool(_date(e["check_on"]) and _date(e["check_on"]) <= today)
+        if n < st["min_sample"]:
+            verdict = f"too early to say: {n} of {st['min_sample']} needed"
+        elif e["baseline"] and rate is not None:
+            b = float(e["baseline"])
+            verdict = ("better" if rate > b * 1.2 else "worse" if rate < b * 0.8 else "about the same") + \
+                f" ({rate:.0%} of {n} since {e['start']}, against {b:.0%} of {e['baseline_n']} before)"
+        else:
+            verdict = f"{'unknown' if rate is None else f'{rate:.0%}'} of {n} since {e['start']}"
+        out.append({"id": e["id"], "change": e["change"], "stage": e["stage"], "check_on": e["check_on"], "due": due,
+                    "rate": rate, "n": n, "verdict": verdict})
+    return out
+
+
+def cmd_end(args):
+    a = _opts(args[1:], {"--decision": ""})
+    eid = args[0] if args else ""
+    if a["--decision"] not in ("keep", "undo"):
+        raise SystemExit("--decision must be keep or undo")
+    exps = load_experiments()
+    e = next((x for x in exps if x["id"] == eid and x["status"] in ("running", "proposed")), None)
+    if not e:
+        raise SystemExit(f"no open experiment {eid}")
+    rows = read_csv(TRACKER)[1]
+    if e["status"] == "running":
+        rate, n = stage_metric(rows, e["stage"], _date(e["start"]) or dt.date.today())
+        e["result"], e["result_n"] = "" if rate is None else str(rate), str(n)
+        if e["setting"] and a["--decision"] == "undo":
+            cfg = load_config()
+            _set(cfg, e["setting"], json.loads(e["old_value"]) if e["old_value"] else None)
+            save_config(cfg)
+    e["status"] = "done" if e["status"] == "running" else "dropped"
+    e["decision"], e["ended"] = a["--decision"], dt.date.today().isoformat()
+    save_experiments(exps)
+    back = f"; {e['setting']} set back to {e['old_value']}" if e["setting"] and a["--decision"] == "undo" else ""
+    print(f"{eid} {e['status']} ({a['--decision']}){back}")
+    return 0
+
+
+# ---------------------------------------------------------------- the note
+def note_data(cfg=None, rows=None, today=None) -> dict:
+    cfg = load_config() if cfg is None else cfg
+    rows = read_csv(TRACKER)[1] if rows is None else rows
+    today = today or dt.date.today()
+    b = bottleneck(rows, cfg, today)
+    out = {"month": today.strftime("%Y-%m"), "funnel_30": funnel(rows, cfg, today, 30), "funnel_90": funnel(rows, cfg, today, 90),
+           "funnel_all": funnel(rows, cfg, today), "bottleneck": b, "experiments": check(rows, cfg, today),
+           "interview_evidence": interview_evidence(), "max_words": 250}
+    try:
+        from review import pace
+        _, runs = read_csv(ROOT / "data" / "run-log.csv")
+        _, contacts = read_csv(ROOT / "data" / "contacts.csv")
+        out["pace"] = pace(cfg, rows, runs, contacts)
+    except Exception:
+        out["pace"] = {}
+    try:
+        from insights import analyse
+        out["insights"] = analyse(rows).get("suggestions", [])
+    except Exception:
+        out["insights"] = []
+    return out
+
+
+def is_due(cfg=None, today=None):
+    cfg = load_config() if cfg is None else cfg
+    today = today or dt.date.today()
+    c = cfg.get("coach") or {}
+    if c.get("enabled") is False:
+        return False, "the Coach is off"
+    last = c.get("last_note") or ""
+    if last[:7] == today.strftime("%Y-%m"):
+        return False, f"this month's note was written {last}"
+    return True, "the coach's note for this month is due"
+
+
+# ---------------------------------------------------------------- CLI
+def _opts(args, defaults):
+    out = dict(defaults)
+    i = 0
+    while i < len(args):
+        if args[i] in out and i + 1 < len(args):
+            out[args[i]] = args[i + 1]
+            i += 2
+        else:
+            i += 1
+    return out
+
+
+def _pct(v):
+    return "-" if v is None else f"{v:.0%}"
+
+
+def main(argv):
+    cmd = argv[0] if argv else "bottleneck"
+    js = "--json" in argv
+    args = [a for a in argv[1:] if a != "--json"]
+    rows = read_csv(TRACKER)[1]
+    if cmd == "funnel":
+        data = {"last_30": funnel(rows, days=30), "last_90": funnel(rows, days=90), "all": funnel(rows)}
+        if js:
+            print(json.dumps(data, indent=1)); return 0
+        for label, f in (("Last 30 days", data["last_30"]), ("Last 90 days", data["last_90"]), ("All time", data["all"])):
+            print(label)
+            for s in STAGES:
+                d = f["stages"][s]
+                extra = f" ({d['per_week']} a week)" if s == "finding" else ""
+                print(f"  {NAMES[s]:<13} {d['k']:>4} of {d['n']:<4} {_pct(d['rate']) if s != 'finding' else '':>5}{extra}")
+        return 0
+    if cmd == "bottleneck":
+        b = bottleneck(rows)
+        if js:
+            print(json.dumps(b, indent=1)); return 0
+        print(("Bottleneck: " + b["why"]) if b["bottleneck"] else b["why"])
+        for l in b["levers"]:
+            print(f"  lever {l['id']}: {l['label']}" + (f" (setting {l['setting']})" if l["setting"] else ""))
+        return 0
+    if cmd == "note-data":
+        print(json.dumps(note_data(), indent=1)); return 0
+    if cmd == "propose":
+        return cmd_propose(args)
+    if cmd == "start":
+        return cmd_start(args)
+    if cmd == "check":
+        res = check()
+        if js:
+            print(json.dumps(res, indent=1)); return 0
+        for r in res:
+            print(f"{r['id']} {r['change']}: {r['verdict']}" + (" (check date reached)" if r["due"] else f" (check on {r['check_on']})"))
+        if not res:
+            print("no experiment running")
+        return 0
+    if cmd == "end":
+        return cmd_end(args)
+    if cmd == "due":
+        due, why = is_due()
+        print(why)
+        return 0 if due else 1
+    if cmd == "done":
+        cfg = load_config()
+        cfg.setdefault("coach", {})["last_note"] = dt.date.today().isoformat()
+        save_config(cfg)
+        print("coach's note recorded for", dt.date.today().strftime("%Y-%m"))
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

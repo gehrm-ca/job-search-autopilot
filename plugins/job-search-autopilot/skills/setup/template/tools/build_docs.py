@@ -102,10 +102,23 @@ def _part(s):
     return "_".join(s.split())
 
 
-def doc_filename(company, role, kind="resume", limit=70):
+def resume_name() -> str:
+    """The name at the top of the master resume ('# Jordan Lee'): file names use it, not a preferred name."""
+    for cand in (ROOT / "resume" / "master-resume.md",):
+        if cand.exists():
+            for line in cand.read_text(encoding="utf-8").splitlines():
+                if line.startswith("# "):
+                    return line[2:].strip()
+    return ""
+
+
+def doc_filename(company, role, kind="resume", limit=70, name=""):
     cfg = load_config()
     owner = cfg.get("owner", {})
     first, last = _part(owner.get("first_name", "")), _part(owner.get("last_name", ""))
+    on_resume = [w for w in re.split(r"\s+", (name or resume_name()).strip()) if w]
+    if len(on_resume) >= 2:
+        first, last = _part(on_resume[0].title()), _part(on_resume[-1].title())
     pattern = cfg.get("resume", {}).get("filename_pattern") or "{First}_{Last}_{Company}_{Role}"
     words = _part(role).split("_")
     suffix = "_Cover_Letter" if kind == "letter" else ""
@@ -453,7 +466,9 @@ def main(argv):
             company, role = parts[0], (parts[1].replace("_", " ") if len(parts) > 1 else "Resume")
         if pkg == (ROOT / "resume").resolve():
             company, role = "", "Resume"
-        out = pkg / doc_filename(company, role, kind)
+        text0 = content.read_text(encoding="utf-8")
+        nm = next((l[2:].strip() for l in text0.splitlines() if l.startswith("# ")), "") if kind == "resume" else ""
+        out = pkg / doc_filename(company, role, kind, name=nm)
     text = content.read_text(encoding="utf-8")
     if kind == "resume":
         doc = parse_resume(text)

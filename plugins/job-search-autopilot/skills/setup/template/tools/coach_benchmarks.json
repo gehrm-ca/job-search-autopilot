@@ -1,0 +1,21 @@
+{
+  "about": "Published reference rates for the Coach. Each has its source, its date and who it covers. A stage with no entry here is compared with a target the user sets (coach.targets). Update by hand when a newer report comes out; never add a figure without a source.",
+  "stages": {
+    "hearing_back": {
+      "typical": 0.057,
+      "low": 0.031,
+      "source": "Huntr, Q2 2026 Job Search Trends Report",
+      "url": "https://huntr.co/research/job-search-trends-q2-2026",
+      "date": "2026-Q2",
+      "covers": "Huntr users' tracked applications that reached an interview or callback: 5.71% with a tailored resume, 3.09% without"
+    },
+    "interviews": {
+      "typical": 0.104,
+      "low": 0.073,
+      "source": "Ashby Talent Trends, as summarized by Pin (2026)",
+      "url": "https://www.pin.com/blog/interview-to-hire-ratio-benchmarks/",
+      "date": "2026",
+      "covers": "employer-side offers per candidate interviewed: 10.4% for business roles, 7.3% for technical roles"
+    }
+  }
+}

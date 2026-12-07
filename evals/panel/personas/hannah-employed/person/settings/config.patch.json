@@ -1,11 +1,58 @@
 {
-  "owner": {"name": "Hannah Kowalski", "first_name": "Hannah", "last_name": "Kowalski", "email": "hannah.k@example.com", "timezone": "America/Denver"},
+  "owner": {
+    "name": "Hannah Kowalski",
+    "first_name": "Hannah",
+    "last_name": "Kowalski",
+    "email": "hannah.k@example.com",
+    "timezone": "America/Denver"
+  },
   "mode": "copilot",
   "run_profile": "light",
   "claude_plan": "",
-  "schedule": {"enabled": true, "mode": "automatic", "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "time": "06:45", "scheduled_task": "Job search daily run"},
-  "notifications": {"email_digest": true, "email_to": "hannah.k@example.com", "push": true},
-  "connectors": {"gmail": true, "browser": "built-in"},
-  "review": {"setup_completed_on": 45, "week_one_done": true},
-  "setup": {"basics": true, "criteria": true, "resume": true, "voice": true, "linkedin": true, "mode": true, "notifications": true, "schedule": true, "first_run": true}
+  "schedule": {
+    "enabled": true,
+    "mode": "automatic",
+    "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "time": "06:45",
+    "scheduled_task": "Job search daily run"
+  },
+  "notifications": {
+    "email_digest": true,
+    "email_to": "hannah.k@example.com",
+    "push": true
+  },
+  "connectors": {
+    "gmail": true,
+    "browser": "built-in"
+  },
+  "review": {
+    "setup_completed_on": 45,
+    "week_one_done": true
+  },
+  "setup": {
+    "basics": true,
+    "criteria": true,
+    "resume": true,
+    "voice": true,
+    "linkedin": true,
+    "mode": true,
+    "notifications": true,
+    "schedule": true,
+    "first_run": true
+  },
+  "situation": {
+    "quiet_search": {
+      "enabled": true,
+      "current_employer": "Pinecrest Software",
+      "notification_text": "Your daily job search update is ready"
+    }
+  }
 }

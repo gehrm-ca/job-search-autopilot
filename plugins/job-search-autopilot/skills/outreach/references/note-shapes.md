@@ -69,3 +69,15 @@ Subject: `<role title>: timing`
 
 **Withdrawal** (email to a live process after accepting elsewhere, up to 60 words)
 "Hi <name>, thank you for your time and for the conversations about the <title> role. I've accepted another position, so I'm withdrawing from the process. I enjoyed meeting the team and hope our paths cross again. <sign-off>"
+
+**Alumni** (LinkedIn message or email; up to 80 words)
+"Hi <name>, I'm a <school> alum (<year optional>) looking at <role family> roles, and I saw you're at <company>. Would you be open to a 15-minute call about how you got into <field>? No ask beyond that." One shared fact, one small ask, no resume attached.
+
+**Former professor or instructor** (email; up to 100 words)
+Remind them which class and when, one line on what they're doing now, then the ask: an introduction to one named person, or a pointer to where people from the program landed. Thank them either way.
+
+**Someone met at an event** (within 2 days; up to 60 words)
+Name the event and one thing they said, then one light next step ("Could I send you the two roles I'm looking at?").
+
+For someone with no network yet, the Coach's `build-network` lever suggests two of these a week; they're drafts like every other note.
+

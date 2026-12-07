@@ -17,7 +17,7 @@ import csv, os, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, read_csv, norm  # noqa: E402
+from common import ROOT, load_config, read_csv, norm  # noqa: E402
 
 SRC = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else ROOT / "inbox" / "Connections.csv"
 OUT = ROOT / "data" / "linkedin-matches.csv"
@@ -67,6 +67,9 @@ def main():
     excl = set()
     if EXCLUDE.exists():
         excl = {key(l) for l in EXCLUDE.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+    emp = ((load_config().get("situation") or {}).get("quiet_search") or {}).get("current_employer", "")
+    if emp.strip():
+        excl.add(key(emp))       # a quiet search never matches connections at the current employer
     rows = read_connections(SRC)
     out = []
     for r in rows:

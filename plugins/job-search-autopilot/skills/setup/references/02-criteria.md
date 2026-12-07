@@ -26,6 +26,23 @@ Then in plain text, one topic at a time:
 - **Deal-breakers and must-haves:** anything that kills a role (travel above some level, on-call, a specific company, a hard requirement they can't meet such as a certification or clearance).
 - **What matters most:** a card ("Top priorities", multi-select, they pick up to three of four shown, plus free text): "Pay" / "Scope and growth" / "Mission and product" / "Manager and team". Mention flexibility, stability and brand are also options via the free-text box. Record the ranked top three; they become tie-breakers, never filters.
 
+## 2b. Your situation (one card)
+
+Say it in one line first: "A few questions about your situation, so every match and form answer fits it. Skip any that don't apply." Then AskUserQuestion, up to four questions, plain words only:
+1. **Work authorization** ("Work permit"): "I can work here without sponsorship" / "I'll need sponsorship now" / "I'll need it later (for example after OPT)".
+2. **Start** ("Start date"): "Within 2 weeks" / "In about a month" / "Later: I'll give a date" (also asks about a transition program such as SkillBridge, with its window).
+3. **Clearance** ("Clearance"): "None" / "Public Trust" / "Secret" / "Top Secret or higher" (then ask whether it's active and when it was last confirmed).
+4. **Anything else that shapes the search** ("Also true", multi-select): "I'm employed and searching quietly" / "I'm changing careers" / "I'm coming back after a break" / "I want part-time".
+
+Write the answers to the config's `situation` block (read-modify-write): `work_authorization`, `availability`, `clearance`, `quiet_search`, `career_change`, `career_break`, `hours`. Never guess a field; leave it empty. Then, only for what they picked:
+- **Quiet search:** set `quiet_search.enabled` and `current_employer`: its postings are skipped and its people are left out of connection matches automatically (the resume still names it, as it should). Put their work email and anything else that must never appear in the about-me's `## Confidential (always checked)` section. Phone and Telegram previews become a generic line. Remind them once, in three short lines: don't run the search on a work device or work network; set LinkedIn's Open to Work to recruiters only, or off; give references only after an offer.
+- **Career change:** propose three adjacent titles their corpus supports, with the evidence for each ("You've designed and run training for 120 teachers a year: Instructional Designer"). Add the ones they pick as their own lane. Associate and Junior titles stay in for them (no default exclude words).
+- **Career break:** ask for the dates and the one line they're comfortable showing ("Family caregiving, 2019 to 2024"). Nothing more: the reason is theirs. The corpus interview skips the break unless they open it.
+- **Veteran or transitioning service member:** copy the starter list from the tailor skill's `references/veterans.md` into `profile/acronyms.md` ("Explain or replace"), and let them move any their field knows to "Use as is".
+- **Part-time:** set `hours.type` and the weekly maximum.
+
+"Update my situation" at any time reruns this card.
+
 ## 3. Target companies
 
 Propose 25 to 40 companies across tiers, using what they said plus a few web searches for companies in their industries, size and location that hire their titles. For each: company, tier (1 = dream and actively hiring their title, 2 = strong fit, 3 = worth watching), careers URL, the ATS if visible (Greenhouse, Lever, Ashby, Workday and so on; a Greenhouse or Lever board URL is the best source), and one line on why. Verify careers URLs with a fetch before listing them; never compose a URL you have not opened.
@@ -38,7 +55,7 @@ Former employers: ask which past employers they'd go back to (applications to fo
 
 From the lanes, write a "Search terms" section at the end of `criteria.md`:
 - **Title keywords** per lane, as a LinkedIn-style boolean string: `("senior product manager" OR "group product manager" OR "principal product manager")`.
-- **Exclude words**: `NOT (intern OR associate OR junior)` and their never-propose titles.
+- **Exclude words**: their never-propose titles. Add `NOT (intern OR associate OR junior)` only for experienced searchers: early-career users, career changers and service members in a transition window keep them (SkillBridge roles are often titled Intern or Associate).
 - **Locations** as job boards spell them, plus "Remote" with the country.
 
 ## 5. Volume defaults from urgency
@@ -50,6 +67,8 @@ Per-company limits, in one line: "The search won't apply to more than 2 roles at
 Pay transparency: ask whether roles with no posted pay range should be skipped ("Posted pay"): "Keep them, estimate the pay (Recommended)" / "Skip roles without a posted range". Set `scoring.require_pay`.
 
 Weekly pace: a target to stop at, not a quota. Ask ("Weekly pace"): "8 applications and 5 people a week (Recommended)" / "5 and 3 (lighter)" / "12 and 8 (full-time search)". Set `pace.weekly_target_applications` and `pace.weekly_target_people`. Mention in one line that they can name rest days with no new search ("no search on weekends").
+
+Digest style: ask ("Digest"): "Plain words (Recommended for a first search)" / "Standard (I know the terms)". Set `notifications.digest_style` to `plain` or `standard`.
 
 Referral first: say in one line that for tier 1 companies, when they know someone there, the run drafts a referral ask and holds the application for two days so the referral can land first, then applies either way. Ask ("Referral first"): "Tier 1 only (Recommended)" / "Tier 1 and 2" / "Off". Set `referral_first` (`enabled`, `tiers`) in the config.
 

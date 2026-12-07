@@ -21,6 +21,13 @@ Use `python3 tools/tracker.py stats --json`, `tracker.py list [--status S | --gr
 
 | They say | Do |
 |---|---|
+| "close the quiet ones" | `tracker.py close-quiet --dry-run`, show the list, then `tracker.py close-quiet` on a yes |
+| "mark <company> ghosted" (several rows there) | ask which one by role or id; never guess |
+| "why did you skip <company>?" | the row's skip reason from `tracker.py list` and the `checks.py match` lines for its posting |
+| "take a light week" | `review.py light-week start` and say what changes |
+| "N jobs a week" | `review.py set-pace <N>` and read back what changed |
+| "coach me" | the **coach** skill |
+| "update my situation" | the setup skill, phase 2's situation card |
 | "I sent the ask to <name>" | `tracker.py referral <id> --status asked` (the referral hold starts now) |
 | "apply anyway to <role I skipped>" | `tracker.py update <id> --status Shortlisted` (the override is recorded in the row's notes), then the tailor skill |
 | "<name> referred me" / "<name> can't refer me" | `tracker.py referral <id> --status referred` (or `declined`); a held package goes back on the Apply list |

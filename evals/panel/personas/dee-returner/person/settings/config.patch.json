@@ -1,12 +1,57 @@
 {
-  "owner": {"name": "Dolores Alvarez", "first_name": "Dee", "last_name": "Alvarez", "email": "dee.alvarez@example.com", "timezone": "America/Phoenix"},
+  "owner": {
+    "name": "Dolores Alvarez",
+    "first_name": "Dee",
+    "last_name": "Alvarez",
+    "email": "dee.alvarez@example.com",
+    "timezone": "America/Phoenix"
+  },
   "mode": "copilot",
   "run_profile": "light",
   "claude_plan": "",
-  "schedule": {"enabled": true, "mode": "automatic", "days": ["Mon", "Wed", "Fri"], "time": "09:00", "scheduled_task": "Job search daily run"},
-  "notifications": {"email_digest": true, "email_to": "dee.alvarez@example.com", "push": false},
-  "connectors": {"gmail": true, "browser": "built-in"},
-  "resume": {"graduation_year": "auto", "years_of_history": 15},
-  "review": {"setup_completed_on": 9},
-  "setup": {"basics": true, "criteria": true, "resume": true, "voice": true, "linkedin": false, "mode": true, "notifications": true, "schedule": true, "first_run": true}
+  "schedule": {
+    "enabled": true,
+    "mode": "automatic",
+    "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+    ],
+    "time": "09:00",
+    "scheduled_task": "Job search daily run"
+  },
+  "notifications": {
+    "email_digest": true,
+    "email_to": "dee.alvarez@example.com",
+    "push": false
+  },
+  "connectors": {
+    "gmail": true,
+    "browser": "built-in"
+  },
+  "resume": {
+    "graduation_year": "auto",
+    "years_of_history": 15
+  },
+  "review": {
+    "setup_completed_on": 9
+  },
+  "setup": {
+    "basics": true,
+    "criteria": true,
+    "resume": true,
+    "voice": true,
+    "linkedin": false,
+    "mode": true,
+    "notifications": true,
+    "schedule": true,
+    "first_run": true
+  },
+  "situation": {
+    "career_break": {
+      "from": "2023-04",
+      "to": "2025-08",
+      "one_line": "Family caregiver, 2023 - 2025"
+    }
+  }
 }

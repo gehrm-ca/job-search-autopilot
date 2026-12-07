@@ -1,6 +1,10 @@
 # The digest
 
-One message a day, readable on a phone in under two minutes. At most `notifications.digest_max_words` (default 400) words outside code blocks and links. Notes go in code blocks so they copy cleanly and don't count toward the limit.
+One message a day, readable on a phone in under two minutes. At most `notifications.digest_max_words` (default 400) words above the drafts, outside code blocks and links. Drafted notes and replies go under a `## Drafts` heading at the end, in code blocks so they copy cleanly; nothing below that heading counts toward the limit.
+
+**One order, always:** Offer, Reply today, Interviews coming up, Apply, Submitted (autopilot), Send, Follow up, Skipped, Coming up, Drafts. Leave out any section with nothing in it.
+
+**Plain style** (`notifications.digest_style` is `plain`): no internal terms. Say "a strong match (84)" not "Fit 84", "you know someone there" or "nobody there yet" not "Access", "skills you don't claim" not "Not claimed", "your applications" not "pipeline". Under Send, add one line on how to send each note ("Copy it, open LinkedIn, click Message on her profile, paste"). `python3 tools/checks.py digest` flags internal terms in plain style.
 
 ## Format (`digests/<YYYY-MM-DD>.md`)
 
@@ -12,6 +16,10 @@ One message a day, readable on a phone in under two minutes. At most `notificati
 <Only if something was skipped or assumed:> What I couldn't do: <one line each>
 
 <Only when `python3 tools/review.py due` exits 0:> A week in: say "review my first week" (about 10 minutes) to tune your search.
+
+<Only on the day a coach's note is written:> Your coach's note for <Month> is in coach/<YYYY-MM>.md: <the focus in a few words>.
+
+<Only during a light week:> Light week until <date>: half the applications, the same care for interviews and replies.
 
 ## Offer
 <Only while an offer is open (`python3 tools/offer_compare.py --json`, rows with "open": true). Always the first section.>
@@ -33,12 +41,21 @@ One message a day, readable on a phone in under two minutes. At most `notificati
    <Autopilot only: "Submitted 8:14" or "Ready to submit: <reason it waited>">
 2. ...
 
+## Submitted
+<Autopilot only: each application submitted this run, with its record.>
+- **<Company>, <Role>**, <time>: record in applications/<dir>/submitted.md. <Anything held: "Held: <reason>".>
+
 ## Send
 **<Name>**, <title> at <Company>. <Relationship line, e.g. "Former colleague (2019-2021)" or "Connected 2022, likely a former classmate: confirm">. <Channel: LinkedIn message / connection request / email draft link>
 <For a referral ask on a held package:> Referral first: the <Company> package waits until <date> for this; it goes to Apply then either way.
 ```
 <note text>
 ```
+
+## Skipped
+<Every day, even when it's zero: `python3 tools/tracker.py skipped --since <lookback date>` gives the counts by reason and the skips worth a second look.>
+Skipped 11: 6 outside your lanes, 3 below your pay floor, 2 older than 30 days. <Possible scams are counted here too.>
+<Only when it lists any:> Worth a second look: <Company, Role> (<tier 1 / you know someone there / a strong match>), skipped for <reason>. Say "why did you skip <company>?" for the details.
 
 ## Coming up
 - <Thu Dec 4, 10:00> Orbit Analytics, product sense interview. Prep guide: interviews/Orbit_Analytics/<date>-product-sense.html
@@ -79,7 +96,14 @@ Write `data/today.json` with the same content as structured data:
 
 A row on a referral hold goes in `holds`, not `apply`, until `python3 tools/tracker.py holds` says RELEASE.
 
+## The closing line
+
+The digest's last line (above the drafts) names what can be done today, built from the sections that have items: "Say 'apply to 1 and 2', 'send the Orbit note', or 'reply to Dana'." Never a fixed sentence, and never an action that isn't on the page.
+
 ## Delivery
+
+- **Email:** `python3 tools/render_digest.py digests/<date>.md` writes the HTML version; use it as the body of the Gmail draft when the Gmail tool accepts HTML, otherwise the Markdown. The email stays a draft unless the user chose otherwise in setup.
+- **Quiet search** (`situation.quiet_search.enabled`): `tools/notify.py` sends only the generic line, and the run's final message (which a phone shows) is that generic line too. The full digest stays in the folder and the dashboard.
 
 Check first: `python3 tools/checks.py digest digests/<date>.md`. Over the limit: shorten the fit and access lines to one line each and move detail to the dashboard; never cut a posting link, a drafted note, or an interview.
 

@@ -19,6 +19,11 @@
   python3 tools/tracker.py referral <id> --status asked|referred|declined|no-reply   asked = sent (starts the hold); the rest end it
   python3 tools/tracker.py holds [--json]                               held packages: still holding, or apply now
   python3 tools/tracker.py thanks [--json]                              referrers to thank now that the role has an outcome
+  python3 tools/tracker.py skipped [--since YYYY-MM-DD] [--json]     what was skipped and why, and the skips worth a second look
+  python3 tools/tracker.py close-quiet [--days N] [--dry-run]         mark quiet applications Ghosted (keeps their notes)
+  python3 tools/tracker.py submit-intent <id> --dir applications/<dir>   autopilot: about to press Submit
+  python3 tools/tracker.py submit-outcome <id> --result submitted|failed|unknown [--confirmation "..."]
+  python3 tools/tracker.py submits [--open] [--json]                  the submit log; --open = intents with no outcome
   python3 tools/tracker.py log-run --mode copilot|autopilot --profile light|standard|deep --found N --shortlisted N
                                   --packages N --applied N --notes-drafted N [--career-pages yes|no] [--notes "..."]
   python3 tools/tracker.py export-xlsx [out.xlsx]                       needs openpyxl (optional)
@@ -26,7 +31,7 @@
 Statuses move forward only (a closed outcome always wins); pass --force to move one back by hand.
 Every write backs up the tracker once a day to data/backups/. Idempotent: re-running changes nothing.
 """
-import argparse, datetime as dt, json, sys
+import argparse, datetime as dt, json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -162,6 +167,9 @@ def cmd_add_json(a):
                     hit[k] = str(it[k]); changed = True
             if it.get("status") and advance(hit, it["status"]):
                 changed = True
+            why = it.get("notes") or it.get("why") or ""
+            if why and why not in (hit.get("notes") or ""):
+                add_note(hit, why); changed = True
             if changed:
                 hit["updated"] = now_iso(); updated += 1
             continue
@@ -212,7 +220,10 @@ def cmd_update(a, extra):
 def cmd_seen(a):
     hit = find(load(), a.company, a.role, a.url)
     if hit:
-        print(f"{hit['id']} {hit['status']}")
+        age = days_since(hit.get("date_found") or "")
+        extra = f"  REPOST? first seen {hit.get('date_found')} ({age} days ago): pass this to the 'Is this real?' check" \
+            if age is not None and age >= 14 else ""
+        print(f"{hit['id']} {hit['status']}" + (f" legit={hit['legit']}" if hit.get("legit") else "") + extra)
         return 0
     return 1
 
@@ -347,8 +358,11 @@ def followup_items(rows, applied_days=None):
             if f.get("feedback_ask", True) and d is not None and d <= 3 and interviewed and "feedback asked" not in notes:
                 out.append({"kind": "feedback", "days": d, "unit": "d", "row": r,
                             "hint": "optional: a two-line reply thanking them and asking for one piece of feedback (outreach skill, 'After a rejection')"})
-    order = {"close": 0, "last": 1, "checkin": 2, "nudge": 3, "feedback": 4}
-    return sorted(out, key=lambda x: (order[x["kind"]], -x["days"]))
+    # by value: interview check-ins first, then notes to a person on file, then feedback asks, then closes
+    order = {"checkin": 0, "last": 1, "nudge": 2, "feedback": 3, "close": 4}
+    has_contact = lambda x: 0 if (x["row"].get("contact") or x["row"].get("referrer")) else 1
+    interview = lambda x: 0 if x["row"].get("status") in ("Screening", "Interviewing", "Final round") else 1
+    return sorted(out, key=lambda x: (order[x["kind"]], interview(x), has_contact(x), -x["days"]))
 
 
 def cmd_followups(a):
@@ -358,15 +372,141 @@ def cmd_followups(a):
                            "status": i["row"]["status"], "kind": i["kind"], "days": i["days"], "unit": i["unit"],
                            "contact": i["row"].get("contact", ""), "hint": i["hint"]} for i in items], indent=1))
         return 0
+    closes = [i for i in items if i["kind"] == "close"]
     for i in items:
+        if i["kind"] == "close" and len(closes) > 3:
+            continue
         r = i["row"]
         print(f"{r['id']}  {i['days']:>3}{i['unit']:<2} {r['status']:<13} {r['company']} | {r['role']}  -> {i['hint']}")
+    if len(closes) > 3:
+        print(f"{len(closes)} quiet applications ready to close: say 'close the quiet ones' (tracker.py close-quiet)")
     if not items:
         print("no follow-ups due")
     return 0
 
 
+def cmd_close_quiet(a):
+    """Mark every row the follow-ups call 'close' as Ghosted, keeping its notes. --dry-run lists them."""
+    rows = load()
+    items = [i for i in followup_items(rows) if i["kind"] == "close"
+             and (a.days is None or i["days"] >= a.days)]
+    for i in items:
+        r = i["row"]
+        print(f"{'would close' if a.dry_run else 'closed'} {r['id']} {r['company']} | {r['role']} ({i['days']}{i['unit']} quiet)")
+        if not a.dry_run:
+            advance(r, "Ghosted")
+            add_note(r, f"closed as Ghosted after {i['days']}{i['unit']} with no reply (close-quiet)")
+            r["updated"] = now_iso()
+    if items and not a.dry_run:
+        save(rows)
+    if not items:
+        print("nothing quiet enough to close")
+    return 0
+
+
+def skipped_summary(rows, since=""):
+    """Skipped rows since a date: counts by reason, and the skips worth a second look (a tier-1 company, a person
+    behind it, or a fit of 80 or more lost to one knockout)."""
+    since = since or today()
+    tiers = {}
+    tc = ROOT / "profile" / "target-companies.csv"
+    if tc.exists():
+        for r in read_csv(tc)[1]:
+            tiers[(r.get("company") or "").strip().lower()] = (r.get("tier") or "").strip()
+    sk = [r for r in rows if r.get("status") == "Skipped" and (r.get("status_date") or r.get("date_found") or "") >= since]
+    reasons = {}
+    notable = []
+    for r in sk:
+        note = re.sub(r"^\s*\[\d{4}-\d{2}-\d{2}\]\s*", "", (r.get("notes") or "").split(" | ")[0])
+        key = " ".join(re.split(r"[.;:(]", note, maxsplit=1)[0].strip().lower().split()[:5]) or "no reason given"
+        reasons[key] = reasons.get(key, 0) + 1
+        why = []
+        if tiers.get((r.get("company") or "").strip().lower()) == "1":
+            why.append("tier 1")
+        if (r.get("access") or "none") not in ("", "none", "cold"):
+            why.append(f"access {r.get('access')}")
+        try:
+            if float(r.get("fit") or 0) >= 80:
+                why.append(f"fit {r.get('fit')}")
+        except ValueError:
+            pass
+        if why:
+            notable.append({"id": r["id"], "company": r["company"], "role": r["role"], "why": ", ".join(why), "reason": key})
+    return {"since": since, "total": len(sk), "reasons": sorted(reasons.items(), key=lambda x: -x[1]), "notable": notable}
+
+
+def cmd_skipped(a):
+    s = skipped_summary(load(), a.since or "")
+    if a.json:
+        print(json.dumps(s, indent=1)); return 0
+    if not s["total"]:
+        print(f"nothing skipped since {s['since']}"); return 0
+    print(f"Skipped {s['total']}: " + ", ".join(f"{n} {k}" for k, n in s["reasons"]))
+    for n in s["notable"]:
+        print(f"  worth a look: {n['id']} {n['company']} | {n['role']} ({n['why']}): {n['reason']}")
+    return 0
+
+
+SUBMITS = ROOT / "data" / "submits.csv"
+SUBMIT_FIELDS = ["time", "id", "kind", "dir", "result", "confirmation"]
+
+
+def cmd_submit_intent(a):
+    _, log = read_csv(SUBMITS)
+    log.append({"time": now_iso(), "id": a.id, "kind": "intent", "dir": a.dir or "", "result": "", "confirmation": ""})
+    write_csv(SUBMITS, SUBMIT_FIELDS, log)
+    print(f"{a.id}: intent recorded; record the outcome right after Submit")
+    return 0
+
+
+def cmd_submit_outcome(a):
+    if a.result not in ("submitted", "failed", "unknown"):
+        raise SystemExit("--result must be submitted, failed or unknown")
+    _, log = read_csv(SUBMITS)
+    log.append({"time": now_iso(), "id": a.id, "kind": "outcome", "dir": "", "result": a.result, "confirmation": a.confirmation or ""})
+    write_csv(SUBMITS, SUBMIT_FIELDS, log)
+    print(f"{a.id}: {a.result}")
+    return 0
+
+
+def open_intents(log=None):
+    """Intents with no outcome after them: a run that stopped between pressing Submit and recording it."""
+    if log is None:
+        _, log = read_csv(SUBMITS)
+    last = {}
+    for e in log:
+        last[e["id"]] = e
+    return [e for e in last.values() if e["kind"] == "intent"]
+
+
+def cmd_submits(a):
+    _, log = read_csv(SUBMITS)
+    items = open_intents(log) if a.open else log
+    if a.json:
+        print(json.dumps(items, indent=1)); return 0
+    for e in items:
+        print(f"{e['time'][:16]}  {e['id']}  {e['kind']:<8} {e.get('result', '')} {e.get('dir', '')} {e.get('confirmation', '')}".rstrip())
+    if a.open and items:
+        print("settle each one from the confirmation email (or ask the owner) before any new submit to that role; never submit it again blind")
+    if not items:
+        print("no open submits" if a.open else "no submits logged")
+    return 0
+
+
 ACTIVE_STATUSES = ("Applied", "Screening", "Interviewing", "Final round")
+GENERIC_TITLE_WORDS = {"senior", "sr", "staff", "principal", "lead", "head", "junior", "jr", "associate", "manager", "director",
+                       "product", "program", "project", "engineer", "engineering", "designer", "analyst", "specialist",
+                       "coordinator", "i", "ii", "iii", "iv", "of", "and", "the", "for", "a", "vp", "chief", "officer", "team"}
+
+
+def similar_function(a: str, b: str) -> bool:
+    """Same team or function: they share a word beyond the generic title words (payments, platform, data), or the
+    titles are nearly the same. 'Senior Product Manager, Payments' vs 'Senior Product Manager, Growth' is not."""
+    wa = {w for w in re.findall(r"[a-z0-9]+", a.lower()) if w not in GENERIC_TITLE_WORDS}
+    wb = {w for w in re.findall(r"[a-z0-9]+", b.lower()) if w not in GENERIC_TITLE_WORDS}
+    if wa and wb:
+        return bool(wa & wb)
+    return similar(a, b) >= 0.85
 
 
 def company_check(rows, company, role="", url="", exclude_id=""):
@@ -383,7 +523,7 @@ def company_check(rows, company, role="", url="", exclude_id=""):
     open_now = [r for r in same if (r.get("status") in ACTIVE_STATUSES and (r.get("applied_date") or "") >= since_window)
                 or (r.get("status") in ("Package ready", "Ready to submit") and (r.get("date_found") or "") >= since_window)]
     cooldown = [r for r in same if r.get("status") == "Rejected" and (r.get("status_date") or "") >= since_cool
-                and role and similar(r.get("role", ""), role) >= 0.5]
+                and role and similar_function(r.get("role", ""), role)]
     if same_req:
         verdict, why = "SAME REQ", f"already applied to this role ({same_req[0]['id']}, {same_req[0].get('applied_date')}, {same_req[0]['status']})"
     elif len(open_now) >= max_open:
@@ -664,6 +804,11 @@ def main():
     s = sp.add_parser("list"); s.add_argument("--status"); s.add_argument("--group"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("stats"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("followups"); s.add_argument("--days", type=int); s.add_argument("--json", action="store_true")
+    s = sp.add_parser("close-quiet"); s.add_argument("--days", type=int); s.add_argument("--dry-run", dest="dry_run", action="store_true")
+    s = sp.add_parser("skipped"); s.add_argument("--since"); s.add_argument("--json", action="store_true")
+    s = sp.add_parser("submit-intent"); s.add_argument("id"); s.add_argument("--dir")
+    s = sp.add_parser("submit-outcome"); s.add_argument("id"); s.add_argument("--result", required=True); s.add_argument("--confirmation")
+    s = sp.add_parser("submits"); s.add_argument("--open", action="store_true"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("company"); s.add_argument("company"); s.add_argument("--role"); s.add_argument("--url"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("replies"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("apply-events"); s.add_argument("file"); s.add_argument("--dry-run", action="store_true")
@@ -682,6 +827,8 @@ def main():
         p.error(f"unrecognized arguments: {' '.join(extra)}")
     fn = {"add": cmd_add, "add-json": cmd_add_json, "seen": cmd_seen, "list": cmd_list, "stats": cmd_stats,
           "followups": cmd_followups, "apply-events": cmd_apply_events, "log-run": cmd_log_run,
+          "close-quiet": cmd_close_quiet, "skipped": cmd_skipped, "submit-intent": cmd_submit_intent,
+          "submit-outcome": cmd_submit_outcome, "submits": cmd_submits,
           "export-xlsx": cmd_export_xlsx, "hold": cmd_hold, "referral": cmd_referral, "holds": cmd_holds,
           "thanks": cmd_thanks, "company": cmd_company, "replies": cmd_replies}
     if a.cmd == "update":
