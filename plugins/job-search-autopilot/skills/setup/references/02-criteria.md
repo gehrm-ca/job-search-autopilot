@@ -32,6 +32,8 @@ Propose 25 to 40 companies across tiers, using what they said plus a few web sea
 
 Show the list as a table and ask them to strike, add and re-tier. Write `profile/target-companies.csv` (columns: company, tier, careers_url, ats, why, notes). Add their current employer to `profile/match-exclude.txt` if they are employed.
 
+Former employers: ask which past employers they'd go back to (applications to former employers draw interviews about twice as often, and former managers and teammates are a fast way in). Add each as tier 1 with "former employer" in `notes`; access for their roles is `former-employer`, which adds `scoring.former_employer_bonus` to the score. Any they'd never go back to go in `profile/match-exclude.txt`.
+
 ## 4. Search terms
 
 From the lanes, write a "Search terms" section at the end of `criteria.md`:
@@ -42,6 +44,12 @@ From the lanes, write a "Search terms" section at the end of `criteria.md`:
 ## 5. Volume defaults from urgency
 
 Set `volume.cold_apps_per_week` in the config: exploring 5, about 3 months 10, as soon as possible 15. Explain the reason in one line: cold applications draw replies far less often than applications where someone inside knows their name, so the search caps cold ones and never caps ones with a person.
+
+Per-company limits, in one line: "The search won't apply to more than 2 roles at one company in 60 days, never to the same role twice, and waits 90 days after a no for a similar role, unless someone there invites you." Change `volume.max_open_per_company`, `volume.company_window_days` or `volume.reapply_after_rejection_days` only if they ask.
+
+Pay transparency: ask whether roles with no posted pay range should be skipped ("Posted pay"): "Keep them, estimate the pay (Recommended)" / "Skip roles without a posted range". Set `scoring.require_pay`.
+
+Weekly pace: a target to stop at, not a quota. Ask ("Weekly pace"): "8 applications and 5 people a week (Recommended)" / "5 and 3 (lighter)" / "12 and 8 (full-time search)". Set `pace.weekly_target_applications` and `pace.weekly_target_people`. Mention in one line that they can name rest days with no new search ("no search on weekends").
 
 Referral first: say in one line that for tier 1 companies, when they know someone there, the run drafts a referral ask and holds the application for two days so the referral can land first, then applies either way. Ask ("Referral first"): "Tier 1 only (Recommended)" / "Tier 1 and 2" / "Off". Set `referral_first` (`enabled`, `tiers`) in the config.
 

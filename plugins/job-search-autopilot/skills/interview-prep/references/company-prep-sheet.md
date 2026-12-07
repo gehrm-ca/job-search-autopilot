@@ -34,6 +34,7 @@ Five bullets the user could say out loud: what they do, for whom, how they make 
 
 ## Risks and open questions
 - Things to understand before accepting: runway, layoffs, leadership churn, regulatory exposure, product bets
+- Layoffs: search `"<Company>" layoffs` for the last 12 months, plus layoffs.fyi and the state's WARN notices (filed ahead of large layoffs in the US) for the company's main locations. Say what was found with dates, or "none found"; a layoff in the hiring team's org is worth a tactful question.
 - Questions worth asking because of them (tactfully)
 
 ## Use it in this round

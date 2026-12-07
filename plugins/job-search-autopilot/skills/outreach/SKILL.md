@@ -1,6 +1,6 @@
 ---
 name: outreach
-description: Drafts networking notes, referral asks, recruiter and hiring-manager messages, follow-ups, thank-yous, speed-up notes when an offer arrives, and withdrawal notes in the user's own voice for Job Search Autopilot, starting from how the user actually knows each person. Notes are always drafts the user sends; nothing is sent automatically. Use when the user says "draft a note to <name>", "who do I know at <company>?", "ask <name> for a referral", "follow up with <recruiter>", "write a thank-you to <interviewer>", "reply to <name>", or when the daily run drafts notes for packaged roles.
+description: Drafts networking notes, referral asks, recruiter and hiring-manager messages, follow-ups, thank-yous, speed-up notes when an offer arrives, and withdrawal notes in the user's own voice for Job Search Autopilot, starting from how the user actually knows each person. Notes are always drafts the user sends; nothing is sent automatically. Use when the user says "draft a note to <name>", "who do I know at <company>?", "ask <name> for a referral", "follow up with <recruiter>", "write a thank-you to <interviewer>", "reply to <name>", "reply to the recruiter", "ask for feedback", or when the daily run drafts notes for packaged roles, replies and follow-ups.
 ---
 
 # Outreach
@@ -43,4 +43,4 @@ If Gmail is connected and the channel is email, a Gmail draft may be created for
 
 ## 5. After they send
 
-When the run (or the user) shows a note was sent: mark it in `contacts.csv` (`last_contact`, `status`). A referral ask that went out for a package the user hasn't applied to yet holds that package: `python3 tools/tracker.py hold <id> --referrer "<name>"` (the daily run releases it when the person answers or the hold ends). If the sent text differs from the draft, log both in `feedback/edits.md` with a pattern tag. One nudge at most, after 5 business days with no reply; then move on.
+When the run (or the user) shows a note was sent: mark it in `contacts.csv` (`last_contact`, `status`). A referral ask that went out for a package the user hasn't applied to yet holds that package: `python3 tools/tracker.py hold <id> --referrer "<name>"` (the daily run releases it when the person answers or the hold ends). If the sent text differs from the draft, log both in `feedback/edits.md` with a pattern tag. One nudge at most, after 5 business days with no reply; then move on. After an interview the daily run's `followups` names the next note (check-in, last note, or an optional feedback ask after a no).

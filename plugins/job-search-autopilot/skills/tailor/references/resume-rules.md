@@ -52,10 +52,11 @@ Three or four sentences, 60 to 90 words, no "I":
 - A requirement the corpus doesn't support is never claimed. Put the strongest adjacent evidence forward instead; the cover letter (if any) may name the gap.
 - Posting language is welcome in the tagline, profile verbs and capabilities. Bullets stay in the user's own words: six or more words copied from the posting is flagged.
 - Only numbers from `resume/approved-numbers.md`, phrased as approved; estimates carry "about" or "~".
+- Write like a person: short, concrete, the user's own words. Words that read as machine-written (see AI TELL in the checks) make a reader doubt everything else on the page.
 
 ## Leave out
 
-Photos, date of birth, marital status, full street address, salary history, "references available on request", objective statements, graduation years older than 15 years (unless the user prefers them), and anything listed under "Never say or claim" in `profile/about-me.md` (short phrases there are checked automatically in every resume, letter and note; longer lines are rules to follow).
+Photos, date of birth, marital status, full street address, salary history, "references available on request", objective statements, graduation years older than 15 years (`resume.graduation_year`: "auto" leaves them off, "hide" always, "show" never; checked automatically), detail on roles older than `resume.years_of_history` years (default 15: those go in one "Earlier experience" line with employers and titles, no bullets), and anything listed under "Never say or claim" in `profile/about-me.md` (short phrases there are checked automatically in every resume, letter and note; longer lines are rules to follow).
 
 ## Government and academic resumes
 

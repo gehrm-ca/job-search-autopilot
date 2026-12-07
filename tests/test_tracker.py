@@ -127,3 +127,80 @@ def test_old_tracker_files_gain_the_new_columns(ws):
     header = ws.path("data/tracker.csv").read_text().splitlines()[0].split(",")
     assert {"legit", "employer_url", "applied_via", "referrer", "hold_until"} <= set(header)
     assert rows(ws)[0]["company"] == "Lumen Pay"
+
+
+# ---------- 1.4: close the loop, per-company limits, reply fast ----------
+
+import datetime as dt  # noqa: E402
+
+
+def ago(n):
+    return (dt.date.today() - dt.timedelta(days=n)).isoformat()
+
+
+def bago(n):
+    """n business days ago."""
+    d, left = dt.date.today(), n
+    while left:
+        d -= dt.timedelta(days=1)
+        left -= d.weekday() < 5
+    return d.isoformat()
+
+
+def test_followups_by_stage(ws):
+    ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
+    ids = {r["company"]: r["id"] for r in rows(ws)}
+    ws.run("tracker", "update", ids["Lumen Pay"], "--status", "Applied", "--applied_date", ago(9), "--last_activity", ago(9), check=0)
+    ws.run("tracker", "update", ids["Harbor Health"], "--status", "Interviewing", "--force", "--last_activity", bago(6), check=0)
+    ws.run("tracker", "update", ids["Tidewater Logistics"], "--status", "Applied", "--force",
+           "--applied_date", ago(40), "--last_activity", ago(40), check=0)
+    ws.run("tracker", "update", ids["Orbit Analytics"], "--status", "Rejected", "--force", "--status_date", ago(1),
+           "--interviews", "panel 2026-12-01", check=0)
+    ws.run("tracker", "update", ids["Fernway Payments"], "--status", "Final round", "--force", "--last_activity", bago(13), check=0)
+    items = {i["company"]: i for i in json.loads(ws.run("tracker", "followups", "--json", check=0).stdout)}
+    assert items["Lumen Pay"]["kind"] == "nudge"
+    assert items["Harbor Health"]["kind"] == "checkin" and items["Harbor Health"]["unit"] == "bd"
+    assert items["Tidewater Logistics"]["kind"] == "close"
+    assert items["Orbit Analytics"]["kind"] == "feedback"
+    assert items["Fernway Payments"]["kind"] == "last"
+    assert list(items)[0] == "Tidewater Logistics", "closing quiet rows comes first"
+    ws.set_config(followups={"feedback_ask": False})
+    assert "Orbit Analytics" not in ws.run("tracker", "followups", check=0).stdout
+
+
+def test_company_limits(ws):
+    ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
+    ids = {r["company"]: r["id"] for r in rows(ws)}
+    ws.run("tracker", "update", ids["Lumen Pay"], "--status", "Applied", "--applied_date", ago(5), check=0)
+    same = ws.run("tracker", "company", "Lumen Pay", "--role", "Senior Product Manager, Payments")
+    assert same.returncode == 1 and same.stdout.startswith("SAME REQ")
+    assert ws.run("tracker", "company", "Lumen Pay", "--role", "Product Lead, Risk").stdout.startswith("OK")
+
+    ws.run("tracker", "add", "--company", "Lumen Pay", "--role", "Product Manager, Risk", check=0)
+    rid = {r["role"]: r["id"] for r in rows(ws)}["Product Manager, Risk"]
+    ws.run("tracker", "update", rid, "--status", "Applied", "--force", "--applied_date", ago(3), check=0)
+    lim = json.loads(ws.run("tracker", "company", "Lumen Pay", "--role", "Product Lead, Growth", "--json").stdout)
+    assert lim["verdict"] == "LIMIT" and len(lim["open"]) == 2
+
+    ws.run("tracker", "update", ids["Harbor Health"], "--status", "Rejected", "--force", "--status_date", ago(20), check=0)
+    cool = ws.run("tracker", "company", "Harbor Health", "--role", "Senior Product Manager, Member Growth")
+    assert cool.stdout.startswith("COOLDOWN"), cool.stdout
+    ws.set_config(volume={"reapply_after_rejection_days": 10})
+    assert ws.run("tracker", "company", "Harbor Health", "--role", "Senior Product Manager, Member Growth").returncode == 0
+
+
+def test_replies_from_events(ws, tmp_path):
+    ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
+    ev = tmp_path / "ev.json"
+    ev.write_text(json.dumps([{"company": "Lumen Pay", "role": "Senior Product Manager, Payments", "stage": "Recruiter screen",
+                               "event_date": dt.date.today().isoformat(), "needs_reply": True,
+                               "note": "recruiter asked for times for a screen"}]))
+    ws.run("tracker", "apply-events", ev, check=0)
+    out = json.loads(ws.run("tracker", "replies", "--json", check=0).stdout)
+    assert [o["company"] for o in out] == ["Lumen Pay"]
+    assert "waiting for your reply" in ws.run("doctor").stdout
+    assert json.loads(ws.run("tracker", "stats", "--json").stdout)["replies_due"] == 1
+    ev.write_text(json.dumps([{"company": "Lumen Pay", "role": "Senior Product Manager, Payments", "replied": True,
+                               "event_date": dt.date.today().isoformat()}]))
+    ws.run("tracker", "apply-events", ev, check=0)
+    assert "no replies waiting" in ws.run("tracker", "replies", check=0).stdout

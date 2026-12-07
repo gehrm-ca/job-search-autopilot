@@ -11,6 +11,9 @@ Add a short "This week" section to Friday's digest, counted from the tracker and
 - Referral asks: sent, referred, still holding (`referrals`)
 - Postings the "Is this real?" check has set aside so far (`legit`): likely ghosts and possible scams, so the user sees the filter working
 - Drafts the user edited before sending vs. sent unchanged (from `feedback/edits.md`): the edited share should fall over time
+- Pace: `python3 tools/review.py pace` (applications and people reached against `pace` targets, no's in the last two weeks, skipped runs) and its suggestion, word for word
+
+A long search is tiring, and candidates say the silence is the worst part. Count what the user did (applications sent, people reached, interviews), not outcomes they can't control, and say plainly when the week's targets are met. After `pace.rejection_streak_light` no's or silences in two weeks, suggest a light week; never switch it unasked.
 
 Then one or two sentences on what the numbers suggest, for example: "Cold applications: 1 reply in 18. With a person: 4 in 6. Next week, spend more time on the 'Send' section." Recommend, don't change: settings change only when the user says so.
 
@@ -21,6 +24,7 @@ Then one or two sentences on what the numbers suggest, for example: "Cold applic
 
 ## Monthly (first run on or after the 1st)
 
+- **What's working:** if `python3 tools/insights.py due` exits 0, put its top suggestion in the digest with "say 'what's working in my search?' to go through it" (the review skill runs the full look). Never change a setting from it unasked.
 - **Profile pass:** compare the LinkedIn headline, the first two lines of About and the pinned skills with the three newest shortlisted postings; propose paste-ready edits in the digest if the keywords have drifted.
 - **Target companies:** suggest up to five companies to add (from where good roles came from) and to drop (nothing relevant in 60 days).
 - **Corpus:** if `resume/career-corpus.md` still has roles with open gaps, suggest one 15-minute "next role" session.

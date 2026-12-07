@@ -13,6 +13,13 @@ One message a day, readable on a phone in under two minutes. At most `notificati
 
 <Only when `python3 tools/review.py due` exits 0:> A week in: say "review my first week" (about 10 minutes) to tune your search.
 
+## Reply today
+<Only when `python3 tools/tracker.py replies` lists something. First, before Offer: a fast reply is worth more than anything else in the digest.>
+- **<Company>**: <contact> asked <for times for a screen / a pay expectation / a portfolio link> <2 days ago>. Reply drafted below.
+```
+<the drafted reply>
+```
+
 ## Offer
 <Only while an offer is open (`python3 tools/offer_compare.py --json`, rows with "open": true). Always first.>
 - **<Company>** (<status>): <annualized value> a year, <tier>. Deadline <Wed 12/9, 2 days> <or "none in writing yet: ask for one">.
@@ -38,12 +45,17 @@ One message a day, readable on a phone in under two minutes. At most `notificati
 - Reply from <name> at <company>: <one-line summary>. Suggested reply below.
 
 ## Follow-ups
-- <Company>, <role>: 9 days quiet. Nudge drafted for <contact> (in the package's notes folder).
+<From `python3 tools/tracker.py followups --json`, in its order. Every row ends with an outcome: a reply, a closed row, or a decision to let it go.>
+- <Company>, <role>: 9 days since applying. Nudge drafted for <contact> (in the package's notes folder).
+- <Company>, <role>: 6 business days since the interview. Check-in drafted for <recruiter>.
+- <Company>, <role>: 30 business days without word. Say "mark <Company> ghosted" to close it.
+- <Company>: said no after the panel. Optional: a two-line reply asking for one piece of feedback (drafted).
 - Thank <referrer>: the <Company> role ended (<outcome>). Note drafted.
 
 Looks like a scam: <sender or company>, "<role>": <the signal, e.g. "interview over WhatsApp and a check to buy equipment">. Don't reply with personal details.
 
 Pipeline: <n> active, <n> applied this week (<n> cold of <cap>), response rate <n>%. Dashboard: dashboard.html
+<Only when `python3 tools/review.py pace --json` has a suggestion other than "On your way":> <the suggestion, one line>
 ```
 
 Omit any empty section or line. In co-pilot mode, end with: `Reply "apply to 1 and 3" in Claude and I'll fill them in for you to submit.`
@@ -54,6 +66,7 @@ Write `data/today.json` with the same content as structured data:
 
 ```json
 {"date": "2026-12-01",
+ "replies": [{"id": "J0040", "company": "", "contact": "", "asked": "times for a screen", "since": "2026-11-30", "draft": "applications/<dir>/notes/<file>"}],
  "apply": [{"id": "J0042", "company": "", "role": "", "fit": 82, "access": "1st-degree", "url": "",
             "package": "applications/<dir>", "location": "", "salary": "", "status": "Package ready",
             "why": "meets 7 of 8; gaps: card issuing. Priya Shah works there."}],

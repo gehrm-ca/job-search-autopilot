@@ -32,6 +32,10 @@ Search results show only part of a thread. Open every candidate thread in full b
 
 A reschedule keeps the stage; put the new time in `next_step` and `interview_note`.
 
+## Messages waiting for a reply
+
+Replying fast is one of the few things a candidate controls: people who answer an employer's message within a day are far more likely to get an interview (Indeed). When an employer's message asks the user for something (times for a call, an answer to a question, a document, a pay expectation, a yes to a next step) and the sent folder shows no reply yet, add `"needs_reply": true` to that event (and `"reply_by"` if they gave a date). Then draft the reply in the package's `notes/` folder (outreach skill, "Reply to a recruiter"); the digest leads with it under Reply today. When the sent folder shows the user replied, write an event with `"replied": true` for that row (a stage isn't needed for this one). `python3 tools/tracker.py replies` lists what's still waiting.
+
 Never log job alerts, newsletters, webinars, course marketing, surveys or "complete your profile" nudges, or a "recruiter" email the "Is this real?" check reads as a possible scam (`references/sources.md`).
 
 ## Events file
@@ -46,7 +50,7 @@ Never log job alerts, newsletters, webinars, course marketing, surveys or "compl
   "note": "\"We'd love to set up a product sense interview\""}]
 ```
 
-Required: company, role, stage, event_date. Add `id` (the tracker id) when the match is ambiguous. Then:
+Required: company, role, stage, event_date (a `replied` event needs no stage). Add `id` (the tracker id) when the match is ambiguous. Then:
 
 ```
 python3 tools/tracker.py apply-events data/events/<date>.json --dry-run

@@ -49,6 +49,10 @@ Search posts for `hiring "<title>"` (past 24 hours; past week on Mondays), at mo
 
 On the first run on or after the 2nd of each month: find the thread through `https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&query=hiring`, then read its comments through the API and keep the ones matching a lane and location.
 
+## 6. Hiring Cafe (only when `sources.hiring_cafe` is on and a browser is available)
+
+Hiring Cafe (hiring.cafe) lists postings gathered straight from employers' own career sites, so it carries fewer reposts and agency listings than the big boards. Once per run, search one lane's title with the location and the posted-within filter set to the lookback. Each listing links to the employer's posting: capture it there, as for any lead. It is a lead source only; nothing is applied for on it.
+
 ## Confirm at the employer
 
 For every candidate whose link is a job board (`python3 tools/checks.py link <url>` prints `board`: LinkedIn, Indeed, Glassdoor, ZipRecruiter, Wellfound and the like), look for the same requisition at the employer, cheapest first:

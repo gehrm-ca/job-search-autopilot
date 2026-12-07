@@ -2,6 +2,27 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.4.0 (2026-12-07)
+
+Built from what job seekers say goes wrong in 2026: silence after applying and after interviews, too many applications for too few interviews, AI-sounding writing, surprise interview formats, and burnout.
+
+- **Reply today.** Employer messages that ask you for something (times, a document, an answer) are marked `needs_reply` during the email sync, get a drafted reply, and lead the digest and the dashboard until you've answered. New tracker column `reply_due` and command `replies`; `doctor.py` lists anything waiting.
+- **Follow-ups by stage.** `tracker.py followups` now names the next step for every open row: a nudge 7 days after applying, a check-in 5 business days after an interview, one last note at 12, a suggestion to close the row as Ghosted when it stays quiet, and an optional feedback ask after a no that followed interviews. New `followups` config block. New note shapes: reply to a recruiter (with the process questions: rounds, timeline, take-home, AI use, pay band), post-interview check-in, last note, after a rejection, and former employer.
+- **Per-company limits.** `tracker.py company` returns OK, SAME REQ, LIMIT or COOLDOWN: at most 2 open applications per company in 60 days, never the same role twice, 90 days after a no for a similar role. Scoring treats anything but OK as a knockout, unless someone there referred you or reached out. New `volume` keys.
+- **Pace.** `review.py pace` compares the week with targets you set (`pace`: applications and people reached; a ceiling, not a quota), counts no's in the last two weeks and skipped runs, and suggests keeping going, stopping for the week, or a light week. It's in Friday's scorecard and the review. Rest days (`pace.rest_days`) only sync replies and interviews.
+- **What's working** (new `tools/insights.py`): once a month, answer rates by where you applied, who got you in, fit, the "Is this real?" read, days from finding to applying, cover letter or not, and source, using only applications old enough to have had an answer and only groups big enough to compare (`insights`). Suggestions go to you for a yes; nothing changes on its own. A low answer rate after 30 applications brings a suggestion of three adjacent titles.
+- **AI TELL.** The package and note checks flag phrases that read as machine-written ("delve", "proven track record", "in today's fast-paced world" and similar). Hiring managers say they spot them; candidates are rewriting to avoid them.
+- **Interview formats.** New `interview-prep/references/formats.md`: AI interviewers, one-way video, identity checks, in-person rounds and take-homes, plus the process questions to ask early. The walk-in card gets a Format line; setup shows an interview-ready checklist once.
+- **Former employers.** Setup asks which past employers you'd return to; they become tier-1 targets, and `former-employer` access adds `scoring.former_employer_bonus` (5).
+- **Resume privacy.** `resume.graduation_year` ("auto" leaves years older than 15 off; "hide"; "show") is checked as GRAD YEAR, and `resume.years_of_history` keeps older roles to one line.
+- **Optional pay rule.** `scoring.require_pay` skips postings without a pay range.
+- **Sources and context.** Hiring Cafe as an optional source (`sources.hiring_cafe`); a layoffs and WARN-notice line in company prep sheets and offer decisions; Levels.fyi and posted ranges as evidence for a counter.
+- **Plan line.** Setup records your Claude plan (`claude_plan`), and `doctor.py` says whether the run size fits it.
+- The dashboard's Follow-ups block shows replies first, then each row's next step by stage.
+- A reply in a live thread (a `Subject: Re:` line, or "reply" in the file name) may name days; the day-word check still applies to cold notes.
+- The repository README now shows how the system works: a diagram of the daily run (light and dark), a flow of one role from found to offer, and the dashboard.
+- New config keys: `claude_plan`, `followups`, `pace`, `insights`, and additions to `volume`, `scoring`, `sources` and `resume`. "continue setup" adds them without changing your values.
+
 ## 1.3.0 (2026-12-07)
 
 - **Is this real?** Every shortlisted posting gets a read before any work goes into it: `checks.py legit` reports Looks real, Unclear, Likely ghost or Possible scam, with each signal and its innocent reading. Ghost signals: age, a repost of a title already in the tracker, evergreen "talent community" wording, a posting missing from the employer's own site, an agency hiding the employer, and no pay range where the law usually requires one. Scam signals: fees or equipment purchases, checks to deposit, gift cards or crypto, reshipping and task-pay work, requests for an SSN, bank details or an ID photo, chat-app interviews, free email addresses. Employers' own scam warnings and negated sentences ("we will never ask for…") don't count. Likely ghosts are recorded as Found; possible scams are skipped and named once in the digest, and the package gate blocks them. Unsolicited recruiter emails get the same check before they count as inbound.

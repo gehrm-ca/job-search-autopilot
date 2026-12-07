@@ -51,6 +51,8 @@ Write one when the form requires it, or always when `cover_letter.when` is `"alw
 - **UNBACKED:** a posting term the corpus never mentions. Cut it, or add it under Backed terms if the corpus truly supports it.
 - **JD ECHO:** six or more words copied from the posting. Say it in the user's words.
 - **GENERIC:** clichés such as "passionate about". Cut.
+- **AI TELL:** a phrase that reads as machine-written ("delve", "proven track record", "in today's fast-paced world", "aligns seamlessly"). Hiring managers say they spot these and discount the whole document. Say it plainly, with a specific detail only the user would know.
+- **GRAD YEAR:** a graduation year the user's settings leave off (`resume.graduation_year`). Remove it from EDUCATION.
 - **DATE DASH:** an en dash next to a year. Use a plain hyphen and rebuild.
 - **TRAP:** the package repeats a word the posting's AI-directed line asked for. Remove it.
 - **THIN JD / LINK:** the posting text is a snippet or the link isn't a single posting. Recapture it.

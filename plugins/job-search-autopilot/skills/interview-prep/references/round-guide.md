@@ -9,6 +9,7 @@ Built <date> for <first name>. <Day, date, time with time zone>. <Format and len
 
 ## Walk-in card
 - **When and who:** <time, format, names and titles, length>
+- **Format:** <one line from `formats.md`: "Video, camera on, ID nearby; link tested at 9:50" / "AI interviewer, recorded: answer first, 90 seconds each">
 - **Rule:** <e.g. "No AI tools during the call; don't record it." or "Camera on; take-home due Friday">
 - **Leave with:** <the one thing to learn or secure, e.g. the timeline and next step>
 - **Open with:** "<the first line of the pitch>"
@@ -72,6 +73,8 @@ Thank-you within the day (a draft is offered after the debrief), the debrief, th
 | Portfolio review | Craft and decision-making | 2 projects, each told as problem, constraints, decisions, trade-offs, result; what you'd do differently |
 | Behavioral | How you work | Stories for their stated values: conflict, failure, influence, ambiguity, leading without authority |
 | Panel or final | Consistency across people | Per interviewer, what they'll press on and the story to use; the closing case for the hire |
+| AI interviewer or one-way video | The same requirements, scored from a recording | Fixed questions likely: answer first, 60 to 90 seconds each, timed practice, clear numbers and names (`formats.md`) |
+| Take-home | Real work under their constraints | Scope and time limit, what's judged, AI-tool rules, a one-page summary first (`formats.md`) |
 
 ## Story bank (`interviews/story-bank.md`)
 

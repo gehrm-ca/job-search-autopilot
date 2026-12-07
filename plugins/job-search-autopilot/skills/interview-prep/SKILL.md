@@ -23,7 +23,7 @@ Folder names follow the applications folders: the company with spaces as undersc
 ## 1. Gather what's known (always first)
 
 - The tracker row (`python3 tools/tracker.py list`), the package in `applications/` (`job-description.md`, the resume that was sent, `trace.md`), and the notes and threads with the recruiter.
-- The interview: date and time with time zone, format and length, who (names only from the invite, the scheduling email or the user; an unnamed interviewer stays "not named yet"), the round type, any rules (no AI tools, recorded, a take-home). If any of these is missing and the user is here, ask once in one message.
+- The interview: date and time with time zone, format and length, who (names only from the invite, the scheduling email or the user; an unnamed interviewer stays "not named yet"), the round type, any rules (no AI tools, recorded, a take-home). If any of these is missing and the user is here, ask once in one message. If the process itself is unclear (rounds, timeline, an AI interviewer, a take-home, the pay band), draft the questions for the recruiter from `references/formats.md`, "Ask early".
 - `interviews/interview-log.md`: patterns, the one fix from the last debrief, questions asked elsewhere.
 - `interviews/story-bank.md`: build it now if it doesn't exist (see `references/round-guide.md`, "Story bank").
 
@@ -33,7 +33,7 @@ Follow `references/company-prep-sheet.md`. One per company, refreshed when a lat
 
 ## 3. Round guide
 
-Follow `references/round-guide.md` for the sections and `references/drills-and-debrief.md` for the drills that fit the round type. The **walk-in card** goes first: about ten short lines the user reads on their phone a minute before joining.
+Follow `references/round-guide.md` for the sections and `references/drills-and-debrief.md` for the drills that fit the round type. The **walk-in card** goes first: about ten short lines the user reads on their phone a minute before joining, including a Format line. For an AI interviewer, a one-way video, an in-person round or a take-home, add that format's preparation from `references/formats.md`.
 
 Depth depends on how it was asked for: the user asking ("prep me") gets the full guide. The daily run uses the run profile's `interview_prep`: `card` (walk-in card and at a glance only; offer the full guide in the digest), `full` (whole guide and prep sheet), `full+drills` (plus practice drills).
 

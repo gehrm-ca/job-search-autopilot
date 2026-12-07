@@ -7,9 +7,10 @@ Two questions decide what gets proposed: **Can they truthfully meet what the pos
 Skip the role, with the reason, if any of these holds:
 - A company or title on the never-propose lists; a deal-breaker from `criteria.md`.
 - Location or work model outside what `criteria.md` allows.
-- Pay posted and its top is below the base floor (and total-comp floor). No pay posted: estimate from the company's other postings or public salary data and mark "pay unposted".
+- Pay posted and its top is below the base floor (and total-comp floor). No pay posted: estimate from the company's other postings or public salary data and mark "pay unposted". If `scoring.require_pay` is true, no posted pay is itself a knockout ("no pay range posted"); many states now require one, so a missing range is common only where they don't.
 - A hard requirement the corpus can't support (a license, a clearance, a degree, a certification, a minimum of hands-on skill they don't have), or an application question they could not answer truthfully at the level asked.
 - Posted longer ago than `scoring.max_posting_age_days`, or already closed.
+- Per-company limits: `python3 tools/tracker.py company "<Company>" --role "<Role>" --url <url>`. SAME REQ (they already applied to this role), LIMIT (already `volume.max_open_per_company` open applications there in the last `volume.company_window_days` days) or COOLDOWN (rejected for a similar role within `volume.reapply_after_rejection_days` days) is a knockout with the line it prints. Many applications to one company lower the odds of each, and recruiters see them all.
 
 **Exception:** when access is `referral` or `inbound`, propose anyway and name the knockout in the role's line, so the user decides.
 
@@ -39,7 +40,7 @@ Write the fit line: `meets 6 of 8; gaps: SQL at scale, healthcare domain`. Prefe
 | `inbound` | A recruiter or hiring manager contacted them about this role |
 | `referral` | Someone they know and trust (a close tie in `contacts.csv`) works there and could refer or forward |
 | `hm-post` | The hiring manager announced the role in their own post and invited contact |
-| `former-employer` | They used to work at this company |
+| `former-employer` | They used to work at this company (a "boomerang": applications to former employers draw interviews about twice as often as the same people's other applications, Huntr 2026) |
 | `1st-degree` | A first-degree connection works there (`data/linkedin-matches.csv`), not yet a confirmed close tie |
 | `none` | Nobody yet |
 
@@ -56,7 +57,7 @@ Everything else is recorded as Found (worth keeping an eye on) or Skipped (with 
 
 ## 5. Order and score
 
-Order the shortlist by access (the table's order), then fit. Then compute `score` for sorting and the dashboard: fit, plus up to 10 for preferences (the user's top-ranked priorities in `criteria.md`: pay at or above target, a tier-1 company, the preferred work model and industry), plus 5 for a posting under 3 days old or closing within 3 days. Cap at 100.
+Order the shortlist by access (the table's order), then fit. Then compute `score` for sorting and the dashboard: fit, plus up to 10 for preferences (the user's top-ranked priorities in `criteria.md`: pay at or above target, a tier-1 company, the preferred work model and industry), plus 5 for a posting under 3 days old or closing within 3 days, plus `scoring.former_employer_bonus` (default 5) when access is `former-employer`. Cap at 100.
 
 ## 6. The matches file
 

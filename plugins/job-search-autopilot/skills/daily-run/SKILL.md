@@ -16,10 +16,11 @@ The run is often unattended (a scheduled task). Never stop to ask a question: ta
 3. Note what is available: Gmail, a browser (and whether it is signed in to LinkedIn), web search and fetch. Anything missing becomes one line under "What I couldn't do" in the digest.
 4. Lookback: from `last_run` in the config to now (Mondays reach back over the weekend). First run (`setup.first_run` false): 14 days, tier 1 and 2 career pages whatever the weekday, at most 3 packages.
 5. Today's limits come from the run profile: `profiles[run_profile]` in the config (light, standard or deep) gives `packages_per_run`, `notes_per_run`, `linkedin_page_budget`, `career_pages_days`, `web_searches`, `fresh_eyes` and `interview_prep`. Add the room left under `volume.cold_apps_per_week` (`python3 tools/tracker.py stats --json`: the limit minus `cold_this_week` and `cold_ready`). A run uses a real share of the user's Claude plan, mostly in tailoring, browser work and reviews, so stay inside the profile even when more roles look good; list the extras as Found for tomorrow.
+6. Rest days: if today's weekday is in `pace.rest_days`, do Steps 0 to 1c and Step 8 only (sync, replies, interviews, offers, a short digest) and no new search.
 
 ## Step 1: sync what happened
 
-Follow `references/app-sync.md`: read Gmail for application receipts, recruiter and hiring-manager replies, interview invitations and rejections since the lookback; write `data/events/<date>.json`; run `python3 tools/tracker.py apply-events data/events/<date>.json --dry-run`, check the matches, then run it for real. Also note replies to notes the user sent (they go in the digest's "Coming up" with a suggested reply) and, where Gmail's sent folder shows a run-drafted email the user changed before sending, log the pair in `feedback/edits.md`.
+Follow `references/app-sync.md`: read Gmail for application receipts, recruiter and hiring-manager replies, interview invitations and rejections since the lookback; write `data/events/<date>.json`; run `python3 tools/tracker.py apply-events data/events/<date>.json --dry-run`, check the matches, then run it for real. Messages that ask the user for something get `needs_reply` and a drafted reply (app-sync, "Messages waiting for a reply"); they lead the digest under Reply today. Also note replies to notes the user sent (they go in the digest's "Coming up" with a suggested reply) and, where Gmail's sent folder shows a run-drafted email the user changed before sending, log the pair in `feedback/edits.md`.
 
 ## Step 1b: interviews coming up
 
@@ -35,7 +36,7 @@ Follow `references/sources.md`. Every candidate needs the full posting text and 
 
 ## Step 3: score
 
-Follow `references/scoring.md`, including the "Is this real?" check on every candidate that survives the knockouts. Write every candidate, shortlisted or skipped with a reason, to `data/matches/<date>.json`, then `python3 tools/tracker.py add-json data/matches/<date>.json`.
+Follow `references/scoring.md`: the knockouts (including the per-company limits from `python3 tools/tracker.py company`), then the "Is this real?" check on every candidate that survives them. Write every candidate, shortlisted or skipped with a reason, to `data/matches/<date>.json`, then `python3 tools/tracker.py add-json data/matches/<date>.json`.
 
 ## Step 4: build packages
 
@@ -55,7 +56,7 @@ If `mode` is `autopilot`, follow the **apply** skill in unattended mode for pack
 
 ## Step 7: follow-ups, holds and thank-yous
 
-- `python3 tools/tracker.py followups`: for applications quiet 7 or more days where a contact is known, draft one short nudge (outreach skill, nudge shape). At 21 days, suggest one last nudge or marking the row Ghosted; never change the status on the user's behalf.
+- `python3 tools/tracker.py followups --json` gives each row's next step by stage, in order. Draft the note it names where a contact is known (outreach skill): `nudge` after applying (7 days), `checkin` after an interview (5 business days), `last` (one short final note), `feedback` (optional, after a no that followed interviews). For `close`, suggest marking the row Ghosted; never change a status on the user's behalf. Every row should end with an outcome, not silence.
 - `python3 tools/tracker.py holds`: RELEASE rows (referred, declined, no answer, or the hold ended) go back on the Apply list today, with the reason. A referral that came through means the application names the referrer.
 - `python3 tools/tracker.py thanks`: for each referrer whose role has an outcome, draft a short thank-you (outreach skill, "Thank the referrer"); after the user sends it, `python3 tools/tracker.py update <id> --referrer_thanked <date>`.
 
@@ -63,7 +64,7 @@ If `mode` is `autopilot`, follow the **apply** skill in unattended mode for pack
 
 Follow `references/digest.md`: write `digests/<date>.md` and `data/today.json`, check the length with `python3 tools/checks.py digest digests/<date>.md`, deliver it by the channels in `notifications`, rebuild the dashboard (`python3 tools/build_dashboard.py`), log the run (`python3 tools/tracker.py log-run ...`), and set `last_run` in the config (read-modify-write).
 
-On Fridays and the first run of each month, also do `references/weekly.md`.
+On Fridays and the first run of each month, also do `references/weekly.md` (Fridays include the pace check; the first run of the month includes "What's working").
 
 Week one: if `python3 tools/review.py due` exits 0, the digest's first line after the headline is "A week in: say 'review my first week' (about 10 minutes) to tune your search." Keep it there each run until the review is done.
 

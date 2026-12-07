@@ -249,3 +249,41 @@ def test_ledger_skips_everyday_shorthand_but_keeps_tools(ws, tmp_path):
     assert "ServiceNow" in out and "PMBOK" in out, out
     for noise in ("KPIs", "APIs", "SaaS", "AI-enabled", "Denver", "Fernway"):
         assert f"- {noise} " not in out, f"{noise} is not a claim\n{out}"
+
+
+# ---------- 1.4: AI TELL and GRAD YEAR ----------
+
+def test_ai_tell_in_a_note(ws, tmp_path):
+    n = tmp_path / "n.txt"
+    n.write_text("Hi Sam,\n\nI'm thrilled to apply. My proven track record in today's fast-paced world of payments "
+                 "aligns seamlessly with your team.\n\nJordan\n")
+    r = ws.run("checks", "note", n, "--channel", "email")
+    tells = [l for l in r.stdout.splitlines() if "AI TELL" in l]
+    assert r.returncode == 1 and len(tells) >= 3, r.stdout
+
+
+def test_ai_tell_in_a_package(ws_full):
+    cl = ws_full.path(CLEAN) / "cover-letter.md"
+    cl.write_text(cl.read_text() + "\nFurthermore, I would love to delve into your roadmap.\n")
+    build(ws_full, CLEAN)
+    out = ws_full.run("checks", "package", CLEAN).stdout
+    assert "AI TELL" in out and "'delve'" in out, out
+
+
+@pytest.mark.parametrize("mode,year,flag", [("auto", 2004, True), ("auto", 2019, False), ("hide", 2019, True), ("show", 2004, False)])
+def test_grad_year(ws_full, mode, year, flag):
+    ws_full.set_config(resume={"graduation_year": mode})
+    rc = ws_full.path(CLEAN) / "resume-content.md"
+    rc.write_text(rc.read_text().replace("BS Industrial Engineering", f"BS Industrial Engineering | {year}"))
+    build(ws_full, CLEAN)
+    out = ws_full.run("checks", "package", CLEAN).stdout
+    assert ("GRAD YEAR" in out) == flag, out
+
+
+def test_a_reply_may_name_days(ws, tmp_path):
+    n = tmp_path / "02-dana-reply-email.txt"
+    n.write_text("Subject: Re: Screen times\n\nHi Dana,\n\nTue Dec 15, 10:00 to 12:00 Central works, or Wednesday afternoon.\n\nJordan\n")
+    assert ws.run("checks", "note", n, "--channel", "email").returncode == 0
+    cold = tmp_path / "03-sam-email.txt"
+    cold.write_text("Subject: Payments role\n\nHi Sam, I applied on Monday for the payments role. Open to a short call?\n\nJordan\n")
+    assert "STALE DAY" in ws.run("checks", "note", cold, "--channel", "email").stdout

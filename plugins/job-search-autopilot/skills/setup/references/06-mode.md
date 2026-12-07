@@ -33,7 +33,7 @@ Say it plainly: each run is a long piece of work for Claude (reading email and j
 - "Standard (Recommended): 4 applications, 4 notes, career pages twice a week, a second-opinion review of the best package."
 - "Deep: up to 8 applications, LinkedIn hiring posts, a review of every package, full interview guides with drills."
 
-Set `run_profile`. Tell them they can change it any time ("switch to light mode"), and that interview prep always comes first when budget is short. Fewer run days (Mon, Wed, Fri) is the other way to save usage.
+Ask which Claude plan they're on (Pro, Max, Team or Enterprise) and set `claude_plan`; the health check uses it to warn when a run size is likely to hit the plan's usage limit. Set `run_profile`. Tell them they can change it any time ("switch to light mode"), and that interview prep always comes first when budget is short. Fewer run days (Mon, Wed, Fri) is the other way to save usage.
 
 ## 4. Cold volume
 

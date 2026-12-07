@@ -8,7 +8,12 @@
   python3 tools/tracker.py seen --company X --role Y [--url U]          exit 0 + id if already tracked
   python3 tools/tracker.py list [--status S] [--group G] [--json]
   python3 tools/tracker.py stats [--json]                               funnel, this week, response rate
-  python3 tools/tracker.py followups [--days 7]                         applied rows with no movement
+  python3 tools/tracker.py followups [--days 7] [--json]               what to send next, by stage: a nudge after applying,
+                                                                        a check-in after an interview, closing quiet rows,
+                                                                        an optional feedback ask after a rejection
+  python3 tools/tracker.py company "<Company>" [--role R --url U] [--json]
+                                                                        per-company limits: OK / LIMIT / SAME REQ / COOLDOWN
+  python3 tools/tracker.py replies [--json]                             messages from employers waiting for your reply
   python3 tools/tracker.py apply-events data/events/YYYY-MM-DD.json [--dry-run]   Gmail status sync
   python3 tools/tracker.py hold <id> --referrer "Name" [--days N]     referral first: hold the package while the ask is out
   python3 tools/tracker.py referral <id> --status referred|declined|no-reply    record the answer (ends the hold)
@@ -30,7 +35,7 @@ FIELDS = ["id", "company", "role", "location", "work_model", "salary", "source",
           "fit", "access", "score", "status", "status_date", "applied_date", "channel", "contact",
           "next_step", "next_step_due", "last_activity", "interviews", "package",
           "legit", "employer_url", "applied_via", "referrer", "referral_status", "referral_date", "hold_until",
-          "referrer_thanked", "outcome", "notes", "updated"]
+          "referrer_thanked", "reply_due", "outcome", "notes", "updated"]
 REFERRAL_STATUSES = ("asked", "referred", "declined", "no-reply")
 
 # status -> (rank, group). Groups drive the dashboard's pipeline columns.
@@ -252,7 +257,11 @@ def stats(rows):
         v["applied"] += 1
         v["responded"] += r in responded
     asked = [r for r in rows if r.get("referral_status")]
+    two_weeks = (dt.date.today() - dt.timedelta(days=14)).isoformat()
     return {
+        "rejections_14d": sum(1 for r in rows if r.get("status") == "Rejected" and (r.get("status_date") or "") >= two_weeks),
+        "referral_asks_this_week": sum(1 for r in asked if (r.get("referral_date") or "") >= monday.isoformat()),
+        "replies_due": sum(1 for r in rows if r.get("reply_due")),
         "by_via": by_via,
         "referrals": {"asked": len(asked), "referred": sum(1 for r in asked if r["referral_status"] == "referred"),
                       "holding": sum(1 for r in rows if hold_state(r)[0] == "hold")},
@@ -279,18 +288,132 @@ def cmd_stats(a):
     return 0
 
 
+def bdays_since(d):
+    """Business days (Mon-Fri) from date d to today."""
+    try:
+        start = dt.date.fromisoformat((d or "")[:10])
+    except ValueError:
+        return None
+    n, day = 0, start
+    while day < dt.date.today():
+        day += dt.timedelta(days=1)
+        n += day.weekday() < 5
+    return n
+
+
+INTERVIEWED_RE = ("screen", "interview", "round", "panel", "onsite")
+
+
+def followup_items(rows, applied_days=None):
+    """Stage-aware next steps. Every row should end with an outcome: a reply, a close, or a decision to let it go."""
+    f = load_config().get("followups", {})
+    ad = applied_days if applied_days is not None else int(f.get("applied_days", 7))
+    alast = int(f.get("applied_last_days", 21))
+    ci, last, close = (int(f.get("interview_checkin_bdays", 5)), int(f.get("interview_last_bdays", 12)),
+                       int(f.get("close_after_bdays", 25)))
+    out = []
+    for r in rows:
+        st, notes = r.get("status", ""), (r.get("notes") or "").lower()
+        since = r.get("last_activity") or r.get("applied_date") or ""
+        if st == "Applied":
+            d = days_since(since)
+            if d is None or d < ad:
+                continue
+            if d >= alast + 14:
+                kind, hint = "close", f"{d} days with no reply: mark it Ghosted to close the loop (it can always reopen)"
+            elif d >= alast:
+                kind, hint = "last", "send one last short follow-up if you have a contact, or mark Ghosted"
+            else:
+                kind, hint = "nudge", "follow up if you have a contact (outreach skill, nudge shape)"
+            out.append({"kind": kind, "days": d, "unit": "d", "row": r, "hint": hint})
+        elif st in ("Screening", "Interviewing", "Final round"):
+            b = bdays_since(since)
+            if b is None or b < ci:
+                continue
+            if b >= close:
+                kind, hint = "close", f"{b} business days since the last word: mark it Ghosted to close the loop"
+            elif b >= last:
+                kind, hint = "last", "one last short note to the recruiter (outreach skill, 'Post-interview, last note'), then close it if nothing comes"
+            else:
+                kind, hint = "checkin", "a short check-in with the recruiter (outreach skill, 'Post-interview check-in')"
+            out.append({"kind": kind, "days": b, "unit": "bd", "row": r, "hint": hint})
+        elif st == "Rejected":
+            d = days_since(r.get("status_date") or "")
+            interviewed = bool(r.get("interviews")) or any(w in notes for w in INTERVIEWED_RE)
+            if f.get("feedback_ask", True) and d is not None and d <= 3 and interviewed and "feedback asked" not in notes:
+                out.append({"kind": "feedback", "days": d, "unit": "d", "row": r,
+                            "hint": "optional: a two-line reply thanking them and asking for one piece of feedback (outreach skill, 'After a rejection')"})
+    order = {"close": 0, "last": 1, "checkin": 2, "nudge": 3, "feedback": 4}
+    return sorted(out, key=lambda x: (order[x["kind"]], -x["days"]))
+
+
 def cmd_followups(a):
+    items = followup_items(load(), a.days)
+    if a.json:
+        print(json.dumps([{"id": i["row"]["id"], "company": i["row"]["company"], "role": i["row"]["role"],
+                           "status": i["row"]["status"], "kind": i["kind"], "days": i["days"], "unit": i["unit"],
+                           "contact": i["row"].get("contact", ""), "hint": i["hint"]} for i in items], indent=1))
+        return 0
+    for i in items:
+        r = i["row"]
+        print(f"{r['id']}  {i['days']:>3}{i['unit']:<2} {r['status']:<13} {r['company']} | {r['role']}  -> {i['hint']}")
+    if not items:
+        print("no follow-ups due")
+    return 0
+
+
+ACTIVE_STATUSES = ("Applied", "Screening", "Interviewing", "Final round")
+
+
+def company_check(rows, company, role="", url="", exclude_id=""):
+    """Per-company limits. Applying many times to one company lowers the odds of each application (Huntr, 2026)."""
+    v = load_config().get("volume", {})
+    max_open, window = int(v.get("max_open_per_company", 2)), int(v.get("company_window_days", 60))
+    cool = int(v.get("reapply_after_rejection_days", 90))
+    since_window = (dt.date.today() - dt.timedelta(days=window)).isoformat()
+    since_cool = (dt.date.today() - dt.timedelta(days=cool)).isoformat()
+    same = [r for r in rows if similar(r.get("company", ""), company) >= 0.8 and r.get("id") != exclude_id]
+    url = (url or "").strip().rstrip("/")
+    same_req = [r for r in same if r.get("applied_date") and (
+        (url and url in (r.get("url", "").rstrip("/"), r.get("employer_url", "").rstrip("/"))) or (role and similar(r.get("role", ""), role) >= 0.85))]
+    open_now = [r for r in same if r.get("status") in ACTIVE_STATUSES and (r.get("applied_date") or "") >= since_window]
+    cooldown = [r for r in same if r.get("status") == "Rejected" and (r.get("status_date") or "") >= since_cool
+                and role and similar(r.get("role", ""), role) >= 0.5]
+    if same_req:
+        verdict, why = "SAME REQ", f"already applied to this role ({same_req[0]['id']}, {same_req[0].get('applied_date')}, {same_req[0]['status']})"
+    elif len(open_now) >= max_open:
+        verdict, why = "LIMIT", f"{len(open_now)} open applications at {company} in the last {window} days (limit {max_open})"
+    elif cooldown:
+        verdict, why = "COOLDOWN", f"rejected for a similar role on {cooldown[0].get('status_date')} ({cooldown[0]['role']}); wait {cool} days unless a person invites you"
+    else:
+        verdict, why = "OK", f"{len(open_now)} open application(s) at {company}"
+    return {"verdict": verdict, "why": why, "open": [r["id"] for r in open_now], "max_open": max_open}
+
+
+def cmd_company(a):
+    r = company_check(load(), a.company, a.role or "", a.url or "")
+    if a.json:
+        print(json.dumps(r, indent=1))
+    else:
+        print(f"{r['verdict']}: {r['why']}")
+    return 0 if r["verdict"] == "OK" else 1
+
+
+def cmd_replies(a):
     out = []
     for r in load():
-        if r["status"] in ("Applied", "Screening", "Interviewing", "Final round"):
-            d = days_since(r.get("last_activity") or r.get("applied_date") or "")
-            if d is not None and d >= a.days:
-                out.append((d, r))
-    for d, r in sorted(out, key=lambda x: -x[0]):
-        hint = "send one follow-up, or mark Ghosted" if d >= 21 else "follow up if you have a contact"
-        print(f"{r['id']}  {d:>3}d  {r['status']:<13} {r['company']} | {r['role']}  -> {hint}")
+        if r.get("reply_due"):
+            d = days_since(r["reply_due"])
+            out.append({"id": r["id"], "company": r["company"], "role": r["role"], "contact": r.get("contact", ""),
+                        "since": r["reply_due"], "days": d})
+    out.sort(key=lambda x: -(x["days"] or 0))
+    if a.json:
+        print(json.dumps(out, indent=1)); return 0
+    for o in out:
+        when = "today" if not o["days"] else f"{o['days']} day(s) ago"
+        print(f"{o['id']}  reply to {o['contact'] or 'the recruiter'} at {o['company']} ({o['role']}): waiting since {when}")
     if not out:
-        print("no follow-ups due")
+        print("no replies waiting")
     return 0
 
 
@@ -299,10 +422,12 @@ def cmd_apply_events(a):
     rows = load()
     changes = []
     for ev in events:
-        if not ev.get("company") or not ev.get("stage"):
+        if not ev.get("company") or not (ev.get("stage") or ev.get("needs_reply") or ev.get("replied")):
             changes.append(f"SKIP  event without company/stage: {ev}"); continue
-        stage = canon_status(ev["stage"])
+        stage = canon_status(ev["stage"]) if ev.get("stage") else ""
         row = find(rows, ev.get("company", ""), ev.get("role", ""), ev.get("url", ""), ev.get("id", ""))
+        if row is None and not stage:
+            changes.append(f"SKIP  no tracker row for {ev['company']} | {ev.get('role', '')}"); continue
         if row is None:
             row = {k: "" for k in FIELDS}
             row.update(id=next_id(rows), company=ev["company"], role=ev.get("role") or "Unnamed role",
@@ -312,13 +437,17 @@ def cmd_apply_events(a):
             changes.append(f"NEW   {row['id']} {row['company']} | {row['role']}")
         before = row["status"]
         had_applied = bool(row.get("applied_date"))
-        moved = advance(row, stage)
+        moved = advance(row, stage) if stage else False
         if moved and not had_applied and row.get("applied_date"):
             row["applied_date"] = (ev.get("stage_date") if stage == "Applied" else None) or ev.get("event_date") or today()
         for k_ev, k_row in (("channel", "channel"), ("contact", "contact"), ("next_step", "next_step"),
                             ("next_step_due", "next_step_due"), ("location", "location")):
             if ev.get(k_ev):
                 row[k_row] = ev[k_ev]
+        if ev.get("needs_reply"):
+            row["reply_due"] = ev.get("reply_by") or ev.get("event_date") or today()
+        if ev.get("replied"):
+            row["reply_due"] = ""
         if ev.get("interview_note"):
             row["interviews"] = (row.get("interviews", "") + "; " if row.get("interviews") else "") + ev["interview_note"]
         tag = f"[sync {ev.get('event_date') or today()}] {ev.get('note', '')}".strip()
@@ -469,7 +598,9 @@ def main():
     s = sp.add_parser("seen"); s.add_argument("--company", required=True); s.add_argument("--role", required=True); s.add_argument("--url")
     s = sp.add_parser("list"); s.add_argument("--status"); s.add_argument("--group"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("stats"); s.add_argument("--json", action="store_true")
-    s = sp.add_parser("followups"); s.add_argument("--days", type=int, default=7)
+    s = sp.add_parser("followups"); s.add_argument("--days", type=int); s.add_argument("--json", action="store_true")
+    s = sp.add_parser("company"); s.add_argument("company"); s.add_argument("--role"); s.add_argument("--url"); s.add_argument("--json", action="store_true")
+    s = sp.add_parser("replies"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("apply-events"); s.add_argument("file"); s.add_argument("--dry-run", action="store_true")
     s = sp.add_parser("hold"); s.add_argument("id"); s.add_argument("--referrer", required=True); s.add_argument("--days", type=int)
     s = sp.add_parser("referral"); s.add_argument("id"); s.add_argument("--status", required=True); s.add_argument("--referrer")
@@ -486,7 +617,7 @@ def main():
     fn = {"add": cmd_add, "add-json": cmd_add_json, "seen": cmd_seen, "list": cmd_list, "stats": cmd_stats,
           "followups": cmd_followups, "apply-events": cmd_apply_events, "log-run": cmd_log_run,
           "export-xlsx": cmd_export_xlsx, "hold": cmd_hold, "referral": cmd_referral, "holds": cmd_holds,
-          "thanks": cmd_thanks}
+          "thanks": cmd_thanks, "company": cmd_company, "replies": cmd_replies}
     if a.cmd == "update":
         return cmd_update(a, extra)
     return fn[a.cmd](a)

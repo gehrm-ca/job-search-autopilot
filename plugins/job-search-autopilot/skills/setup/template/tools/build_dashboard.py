@@ -108,7 +108,29 @@ def payload():
         "runs": runs[-60:],
         "today": today,
         "digests": [{"name": p.stem, "path": f"digests/{p.name}"} for p in digests],
+        "followups": next_steps(rows),
     }
+
+
+def next_steps(rows):
+    """Replies waiting, then follow-ups by stage (tracker.py), for the Follow-ups block."""
+    out = [{"company": r["company"], "role": r["role"], "kind": "reply", "days": None, "unit": "d",
+            "text": "message waiting for your reply since " + r["reply_due"]} for r in rows if r.get("reply_due")]
+    try:
+        from tracker import followup_items
+        short = {"nudge": "since applying: a nudge is drafted if you have a contact",
+                 "checkin": "since the interview: a check-in is drafted",
+                 "last": "quiet: one last short note, then close it",
+                 "close": "quiet: mark it ghosted to close the loop",
+                 "feedback": "after a no: an optional feedback ask"}
+        for i in followup_items(rows):
+            r = i["row"]
+            unit = " business days " if i["unit"] == "bd" else " days "
+            out.append({"company": r["company"], "role": r["role"], "kind": i["kind"], "days": i["days"], "unit": i["unit"],
+                        "text": ("" if i["kind"] == "feedback" else str(i["days"]) + unit) + short[i["kind"]]})
+    except Exception:
+        pass  # follow-ups are a convenience; never let them break the dashboard
+    return out
 
 
 def demo_payload():

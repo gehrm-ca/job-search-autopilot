@@ -66,6 +66,23 @@ def main(argv):
                 add("warn", "Offers", f"data/offers.csv has {len(errs)} problem(s)", "python3 tools/offer_compare.py --check")
     except Exception:
         pass  # the offer check is a convenience; never let it break the health check
+    plan = str(cfg.get("claude_plan", "")).lower()
+    if plan == "pro" and prof == "deep":
+        add("warn", "Plan", "deep runs on the Pro plan can hit the usage limit partway through a run",
+            'say "switch to standard mode", or keep deep for days you aren\'t using Claude much otherwise')
+    elif plan == "pro":
+        add("ok", "Plan", f"{prof} runs fit the Pro plan; if a run stops on a usage limit, say \"switch to light mode\"")
+    elif plan:
+        add("ok", "Plan", f"Claude {plan}: any run size fits")
+    else:
+        add("info", "Plan", "Claude plan not recorded (helps size the daily run)", 'say "I\'m on the Pro plan" (or Max, Team)')
+    try:
+        _, trows = read_csv(ROOT / "data" / "tracker.csv")
+        waiting = [r for r in trows if r.get("reply_due")]
+        if waiting:
+            add("warn", "Replies", f"{len(waiting)} message(s) from employers waiting for your reply", "python3 tools/tracker.py replies")
+    except Exception:
+        pass
     sch = cfg.get("schedule", {})
     if sch.get("enabled"):
         add("ok", "Schedule", f"{'automatic' if sch.get('mode') != 'reminder' else 'reminder'}: {', '.join(sch.get('days', []))} at {sch.get('time', '?')}")
@@ -128,6 +145,14 @@ def main(argv):
             add("warn", "Review", why, 'say "review my first week" (about 10 minutes)')
     except Exception:
         pass  # the review check is a convenience; never let it break the health check
+    try:
+        from insights import is_due as insights_due
+        _, trows = read_csv(ROOT / "data" / "tracker.csv")
+        due, why = insights_due(cfg, trows)
+        if due:
+            add("info", "Review", why, 'say "what\'s working in my search?"')
+    except Exception:
+        pass
 
     if "--json" in argv:
         print(json.dumps(results, indent=1)); return 0

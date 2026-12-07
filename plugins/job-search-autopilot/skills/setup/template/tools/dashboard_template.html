@@ -124,6 +124,8 @@ h2 { font-size: 17px; letter-spacing: -0.005em; margin: 0 0 4px; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
 .list li .when { color: var(--ink-2); font-size: 13px; display: block; }
+.list li.urgent { background: var(--warn-bg); padding-left: 10px; padding-right: 10px; border-radius: var(--r-sm); }
+.list li.urgent .when { color: var(--warn-ink); }
 .empty { padding: 22px 20px; color: var(--ink-2); font-size: 14px; }
 .empty b { color: var(--ink); }
 
@@ -422,6 +424,8 @@ svg text { font-family: var(--sans); }
   var weekAhead = ISO(new Date(NOW.getTime() + 7 * 864e5));
   var liveSoon = liveList.filter(function (l) { return !l.when || l.when <= weekAhead; });
   var parts = [];
+  var replies = (D.followups || []).filter(function (f) { return f.kind === "reply"; });
+  if (replies.length) parts.push(plural(replies.length, "message") + " to reply to");
   if (applyList.length) parts.push(plural(applyList.length, "role") + " worth applying to");
   if (sendList.length) parts.push(plural(sendList.length, "note") + " to send");
   if (liveSoon.length) parts.push(plural(liveSoon.length, "conversation") + " in the next seven days");
@@ -508,12 +512,11 @@ svg text { font-family: var(--sans); }
   });
 
   var followEl = document.getElementById("follow");
-  var due = rows.filter(function (r) { var d = daysSince(r.last_activity || r.applied_date); return (r.status === "Applied") && d != null && d >= 7; })
-    .sort(function (a, b) { return daysSince(b.last_activity || b.applied_date) - daysSince(a.last_activity || a.applied_date); });
-  if (!due.length) followEl.appendChild(h("li", { class: "muted", text: "None. Applications get a nudge after 7 quiet days." }));
-  due.slice(0, 5).forEach(function (r) {
-    var d = daysSince(r.last_activity || r.applied_date);
-    followEl.appendChild(h("li", null, h("b", { text: r.company }), " ", h("span", { text: r.role }), h("span", { class: "when", text: d + " days quiet" + (d >= 21 ? ": one last nudge, then mark it ghosted" : "") })));
+  var due = D.followups || rows.filter(function (r) { var d = daysSince(r.last_activity || r.applied_date); return (r.status === "Applied") && d != null && d >= 7; })
+    .map(function (r) { var d = daysSince(r.last_activity || r.applied_date); return { company: r.company, role: r.role, kind: "nudge", text: d + " days quiet" }; });
+  if (!due.length) followEl.appendChild(h("li", { class: "muted", text: "None. Replies come first; applications get a nudge after 7 quiet days, interviews a check-in after 5 business days." }));
+  due.slice(0, 6).forEach(function (r) {
+    followEl.appendChild(h("li", r.kind === "reply" ? { class: "urgent" } : null, h("b", { text: r.company }), " ", h("span", { text: r.role }), h("span", { class: "when", text: r.text || "" })));
   });
 
   // ---------- pipeline ----------

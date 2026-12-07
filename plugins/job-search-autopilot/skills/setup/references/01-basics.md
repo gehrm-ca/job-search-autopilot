@@ -24,7 +24,15 @@ Then in plain text:
 - Anything they never want said or claimed (a former employer, a reason for leaving, a gap)?
 - Are they currently employed, and how should a form or recruiter hear that? Some people prefer not to signal a search; respect that in every note.
 
-## 3. Write
+## 3. Ready for interviews (one short list, shown once)
+
+More employers now check that candidates are who they say they are, and more first rounds are video, AI-run or recorded. Show this list and ask them to tick it off before the first interview, not now:
+- The phone number on the resume has a voicemail greeting with their name; the email they apply from is one they check daily.
+- LinkedIn's employers, titles and dates match the resume (recruiters compare them, and identity checks often start there).
+- A quiet spot with a working camera and microphone, and light in front.
+- A photo ID they can show on camera if an employer asks (never send a scan to someone the "Is this real?" check flags).
+
+## 4. Write
 
 - `profile/about-me.md`: fill every field; write "ask me" for anything unanswered.
 - `settings/config.json` (read-modify-write): `owner.name`, `owner.first_name`, `owner.last_name`, `owner.email`, `owner.timezone` (from the conversation's time tool, or ask: "Which time zone should the daily run use?").

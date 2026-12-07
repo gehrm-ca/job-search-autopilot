@@ -44,6 +44,8 @@ One AskUserQuestion card:
 
 Write `resume.theme`, `resume.pages`, `resume.font` and `cover_letter.when` to the config.
 
+Then one plain question, only if their earliest role or degree is more than 15 years back: "Resumes usually show the last 15 years or so in detail and leave graduation years off once they're older than that, so the resume shows experience rather than age. Keep it that way?" Set `resume.graduation_year` ("auto" by default; "show" or "hide" if they want) and `resume.years_of_history` (default 15; older roles go in a one-line "Earlier experience").
+
 ## 5. Write the master resume
 
 Write `resume/master-resume.md` in the format at the top of `tools/build_docs.py`, following the tailor skill's resume rules (see that skill's `references/resume-rules.md` if available; the short version: a tagline naming the role family and 2 or 3 domains, a 60 to 90 word profile without "I", 8 to 11 capabilities, 3 to 5 verb-first bullets for recent roles and 1 to 2 for older ones, only approved numbers, plain hyphens in dates, at most 800 words for two pages or 500 for one).

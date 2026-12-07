@@ -16,6 +16,7 @@
                                                                 trace.md + over-tailoring (UNBACKED / JD ECHO / GENERIC)
                                                                 + DATE DASH + TRAP + NEVER (resume, letter and notes)
                                                                 + LEDGER / CLAIMED (Not claimed list) + LEGIT (scams)
+                                                                + AI TELL (machine-sounding phrases) + GRAD YEAR
   python3 tools/checks.py note <file.txt> --channel connection|message|inmail|email|comment
                                                                 length, placeholders, stale day words, doubled text,
                                                                 banned phrases, unapproved numbers, promised attachments
@@ -220,6 +221,16 @@ GENERIC_RE = re.compile(r"\b(passionate about|huge fan|big fan|long-?time (?:fan
                         r"excited to (?:join|be part of)|thrilled to|perfect fit|ideal candidate|aligns? perfectly|uniquely qualified|"
                         r"exactly what you(?:'re| are) looking for)\b", re.I)
 ECHO_N = 6
+# Phrases that read as machine-written. Hiring managers say they can tell (80%, Resume Genius 2026), and 6 in 10 job
+# seekers now rewrite to avoid sounding like AI (Greenhouse 2026). Fix: say it plainly, with a specific detail.
+AI_TELL_RE = re.compile(
+    r"\b(delve|delving|tapestry|(?:a|is a|stands as a) testament to|in today's (?:fast-paced|ever-evolving|rapidly (?:changing|evolving)|"
+    r"competitive|dynamic|digital) (?:world|landscape|environment|market|age)|ever-evolving landscape|navigat(?:e|ing) the complexities|"
+    r"unwavering (?:commitment|dedication)|results-driven|proven track record|fast-paced environment|"
+    r"i am (?:excited|thrilled|eager) to (?:apply|submit|bring)|eager to contribute|hit the ground running|"
+    r"make a meaningful impact|wealth of (?:experience|knowledge)|i am confident that (?:my|i)|"
+    r"(?:aligns?|aligned) (?:seamlessly|perfectly) with|game[- ]changer|harness(?:ing)? the power|"
+    r"cutting[- ]edge|best[- ]in[- ]class|deep(?:ly)? passionate|furthermore,|moreover,|in conclusion,)\b", re.I)
 
 def _words(text): return [m.group(0) for m in WORD_RE.finditer(text)]
 def _stem(w):
@@ -282,6 +293,8 @@ def check_tailoring(d: Path) -> list[str]:
         text = read_text(p).replace("’", "'")
         for m in GENERIC_RE.finditer(text):
             f.append(f"  [{p.name}]  GENERIC    {m.group(0)!r}  …{text[max(0, m.start() - 40):m.end() + 30].strip()!r}")
+        for m in AI_TELL_RE.finditer(text):
+            f.append(f"  [{p.name}]  AI TELL    {m.group(0)!r} reads as machine-written; say it plainly with a specific detail")
         if not (p.suffix.lower() == ".docx" or re.search(r"resume|cover", p.name, re.I)):
             continue                       # notes: GENERIC only (they carry names and req numbers by design)
         name_st = {_stem(w) for w in _words(_split(p.stem + " " + d.name))}
@@ -835,6 +848,25 @@ def write_ledger(d: Path) -> list[dict]:
     return missing
 
 
+def check_grad_year(d: Path) -> list[str]:
+    """resume.graduation_year in the config: "auto" (hide years older than 15), "hide" (never show), "show"."""
+    mode = str(load_config().get("resume", {}).get("graduation_year", "auto")).lower()
+    rc = d / "resume-content.md"
+    if mode == "show" or not rc.exists():
+        return []
+    parts = re.split(r"^##\s+EDUCATION.*$", rc.read_text(encoding="utf-8", errors="ignore"), flags=re.M | re.I)
+    if len(parts) < 2:
+        return []
+    edu = re.split(r"^##\s", parts[1], flags=re.M)[0]
+    f = []
+    for m in re.finditer(r"(?<!\d)((?:19|20)\d\d)(?!\d)", edu):
+        year = int(m.group(1))
+        if mode == "hide" or dt.date.today().year - year > 15:
+            f.append(f"  GRAD YEAR  {year} in EDUCATION: your settings leave graduation years off "
+                     f"(resume.graduation_year is {mode!r}); remove it")
+    return f
+
+
 def check_package(d: Path, approved, estimates) -> list[str]:
     f = []
     jd = d / "job-description.md"
@@ -861,6 +893,7 @@ def check_package(d: Path, approved, estimates) -> list[str]:
     f.extend(check_trap(d))
     f.extend(check_never_package(d))
     f.extend(check_ledger(d))
+    f.extend(check_grad_year(d))
     if jd.exists():
         lg = legit_for(d)
         if lg["verdict"] == "Possible scam":
@@ -1045,7 +1078,9 @@ def check_note(path, channel, approved, estimates):
         f.append(f"  LENGTH     {n} {unit} (limit {lim} for {channel})")
     for m in PLACEHOLDER_RE.finditer(text):
         f.append(f"  PLACEHOLDER {m.group(0)!r} left in the text")
-    for m in DAY_RE.finditer(text):
+    # a reply in a live thread goes out right away and often has to name days ("Tuesday 10:00 to 12:00")
+    is_reply = bool(re.match(r"subject:\s*re:", text, re.I)) or "reply" in Path(path).name.lower()
+    for m in ([] if is_reply else DAY_RE.finditer(text)):
         f.append(f"  STALE DAY  {m.group(0)!r}: the note may sit in a queue; say 'I applied' instead")
     low = text.lower()
     for b in BANNED + owner_banned():
@@ -1053,6 +1088,8 @@ def check_note(path, channel, approved, estimates):
             f.append(f"  PHRASE     {b!r} (banned phrase)")
     for m in GENERIC_RE.finditer(text):
         f.append(f"  GENERIC    {m.group(0)!r}")
+    for m in AI_TELL_RE.finditer(text):
+        f.append(f"  AI TELL    {m.group(0)!r} reads as machine-written; say it plainly")
     words = low.split()
     for k in range(8, 3, -1):
         grams = [" ".join(words[i:i + k]) for i in range(len(words) - k + 1)]

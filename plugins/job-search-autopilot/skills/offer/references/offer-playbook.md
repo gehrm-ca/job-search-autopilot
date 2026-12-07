@@ -44,13 +44,14 @@ Private-company equity is discounted because it may never turn into cash; the di
 
 - **When:** after the full offer is in writing, and well before the deadline.
 - **Shape, at most 150 words:** thanks and a clear statement that they want the role; the ask in exact numbers (base, sign-on, equity or a combination); one reason in the user's words (the scope they bring, what they'd leave behind, a competing written offer if there is one; no figures from their current job); the timeline. Add "If we can get there, I'm ready to sign" only when the user means it.
+- **Market data first:** the posted pay range for this role (the package's `job-description.md`), the company's other postings for the same level, and reported pay for the level on Levels.fyi (or Glassdoor for roles Levels.fyi doesn't cover), each with its link and date in `offers/compare.md`. Use them to set the ask, not as a quote: "the posted range for the role" is fine to mention; a stranger's reported salary isn't.
 - **Where the room usually is:** base moves least, often only within the band; sign-on and equity move more; a title or level change moves everything. Ask for the top of the band only if the user's experience supports it.
 - **Never:** a second counter, a number the user hasn't approved, an offer that doesn't exist, an ultimatum.
 - After the reply, the row becomes `countered` or `final`, and the comparison is rewritten.
 
 ## 5. Decide
 
-Only when the user asks. `offers/decision.md`, under 500 words: the comparison; each offer against the priorities in `profile/criteria.md`, with evidence from the prep sheets, debriefs and tracker; what's still unknown and how to find out before the deadline; and what each choice closes (accepting one usually ends the others). No ranking unless asked.
+Only when the user asks. `offers/decision.md`, under 500 words: the comparison; layoffs at each company in the last 12 months (from the prep sheet's layoffs line, or one search plus the state's WARN notices if no sheet exists), with dates; each offer against the priorities in `profile/criteria.md`, with evidence from the prep sheets, debriefs and tracker; what's still unknown and how to find out before the deadline; and what each choice closes (accepting one usually ends the others). No ranking unless asked.
 
 ## 6. Accept
 

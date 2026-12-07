@@ -6,6 +6,9 @@
                                                     what the search did since a date (default: setup day,
                                                     or 7 days ago), plus plain hints on what to adjust
   python3 tools/review.py done                      records that the week-one review happened
+  python3 tools/review.py pace [--json]             this week against your targets (applications, people you
+                                                    reached, interviews), recent no's and skipped runs, and a
+                                                    plain suggestion: keep going, ease off, or take a light week
 
 Reads settings/config.json, data/tracker.csv, data/run-log.csv and feedback/edits.md. Changes nothing
 except `review.week_one_done` (with `done`). The hints are prompts for a conversation, not decisions.
@@ -132,6 +135,50 @@ def hints(s, cfg):
     return h
 
 
+def pace(cfg, rows, runs, contacts, today=None):
+    """Inputs you control this week, against settings "pace". Never a judgment: a suggestion to keep going or ease off.
+    More applications isn't more interviews: the per-application interview rate falls as volume climbs (Huntr, 2026)."""
+    today = today or dt.date.today()
+    p = cfg.get("pace", {})
+    t_apps, t_people = int(p.get("weekly_target_applications", 8)), int(p.get("weekly_target_people", 5))
+    streak = int(p.get("rejection_streak_light", 5))
+    monday = today - dt.timedelta(days=today.weekday())
+    week = lambda s: (_date(s) or dt.date.min) >= monday
+    applied = [r for r in rows if week(r.get("applied_date"))]
+    people = [c for c in contacts if week(c.get("last_contact"))]
+    asks = [r for r in rows if week(r.get("referral_date"))]
+    interviews = [r for r in rows if r.get("status") in ("Screening", "Interviewing", "Final round")
+                  and week(r.get("next_step_due")) and (_date(r.get("next_step_due")) or dt.date.max) <= monday + dt.timedelta(days=6)]
+    two_weeks = today - dt.timedelta(days=14)
+    nos = [r for r in rows if r.get("status") in ("Rejected", "Ghosted") and (_date(r.get("status_date")) or dt.date.min) >= two_weeks]
+    sch = cfg.get("schedule", {})
+    run_dates = sorted(d for d in (_date(r.get("date")) for r in runs) if d)
+    start = _date(cfg.get("review", {}).get("setup_completed_on")) or (run_dates[0] if run_dates else today)
+    days = [today - dt.timedelta(days=i) for i in range(1, 8)]  # the last seven days, not counting today
+    expected = sum(1 for d in days if d >= start and d.strftime("%a") in sch.get("days", [])) if sch.get("enabled") else 0
+    ran = len({r.get("date", "")[:10] for r in runs if (_date(r.get("date")) or dt.date.min) in days})
+    skipped = max(0, expected - ran)
+    out = {"week_of": monday.isoformat(), "applications": len(applied), "target_applications": t_apps,
+           "people": len(people) + len(asks), "target_people": t_people, "interviews": len(interviews),
+           "nos_14d": len(nos), "skipped_runs_7d": skipped, "suggestion": ""}
+    if len(nos) >= streak:
+        out["suggestion"] = (f"{len(nos)} no's or silences in two weeks. That's common in this market: many searches run for months. "
+                             "A light week can help: fewer applications, more time on people and interviews (say 'switch to light mode').")
+    elif len(applied) > 1.5 * t_apps:
+        out["suggestion"] = (f"{len(applied)} applications this week, well past your target of {t_apps}. Past a point, more "
+                             "applications bring fewer interviews each; spend the extra time on notes to people instead.")
+    elif len(applied) >= t_apps and out["people"] >= t_people:
+        out["suggestion"] = "This week's targets are met. Anything more is a bonus; it's fine to stop here."
+    elif skipped >= 3:
+        out["suggestion"] = f"{skipped} scheduled runs didn't happen in the last week: fewer run days or a light week may fit the time you have."
+    elif out["people"] < t_people and len(applied) >= t_apps:
+        out["suggestion"] = (f"Applications are on track; people reached {out['people']} of {t_people}. A referral ask or a note "
+                             "to a former colleague is the best next step.")
+    else:
+        out["suggestion"] = "On your way. The daily digest has the next steps."
+    return out
+
+
 def load_all():
     cfg = load_config()
     _, rows = read_csv(TRACKER)
@@ -158,7 +205,7 @@ def print_week(s):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("due", "week", "done"):
+    if len(argv) < 2 or argv[1] not in ("due", "week", "done", "pace"):
         print(__doc__)
         return 2
     cfg, rows, runs, edits = load_all()
@@ -166,6 +213,17 @@ def main(argv):
         due, why = is_due(cfg, runs)
         print(why)
         return 0 if due else 1
+    if argv[1] == "pace":
+        _, contacts = read_csv(ROOT / "data" / "contacts.csv")
+        s = pace(cfg, rows, runs, contacts)
+        if "--json" in argv:
+            print(json.dumps(s, indent=1))
+        else:
+            print(f"Week of {s['week_of']}: applications {s['applications']} of {s['target_applications']} · people reached "
+                  f"{s['people']} of {s['target_people']} · interviews {s['interviews']} · no's in 2 weeks {s['nos_14d']}"
+                  + (f" · skipped runs {s['skipped_runs_7d']}" if s["skipped_runs_7d"] else ""))
+            print(s["suggestion"])
+        return 0
     if argv[1] == "done":
         cfg.setdefault("review", {})
         cfg["review"]["week_one_done"] = True

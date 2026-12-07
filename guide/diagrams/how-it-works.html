@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How a run works</title>
+<!-- Source of docs/img/how-it-works-light.png and -dark.png (python3 guide/render_diagrams.py). Open with ?dark for the dark version. -->
+<style>
+@font-face { font-family: "InterLocal"; src: url("../fonts/Inter-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "InterLocal"; src: url("../fonts/Inter-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "InterLocal"; src: url("../fonts/Inter-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "InterLocal"; src: url("../fonts/Inter-Bold.ttf"); font-weight: 700; }
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --ink: #172033; --ink-2: #566175; --ink-3: #8790a0; --rule: #dde2e9;
+  --claude: #18325c; --claude-2: #2b5fb3; --claude-soft: #e8eef8;
+  --you-bg: #fff4da; --you-edge: #ecc56f; --you-ink: #6e4a00;
+  --serif: "Bitstream Charter", "Charter", Georgia, serif;
+  --sans: "InterLocal", "Inter", system-ui, sans-serif;
+}
+body.dark {
+  --bg: #0d1117; --surface: #161b22; --ink: #e6edf3; --ink-2: #a3aebd; --ink-3: #7d8796; --rule: #2d333b;
+  --claude: #9cbcf5; --claude-2: #6f9be6; --claude-soft: #1b2638;
+  --you-bg: #2a2212; --you-edge: #7a5a1c; --you-ink: #f0c873;
+}
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; background: var(--bg); color: var(--ink); font: 400 15px/1.4 var(--sans); padding: 40px 44px 36px; }
+header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 26px; }
+h1 { font: 400 34px/1.1 var(--serif); letter-spacing: -0.01em; }
+.key { display: flex; gap: 18px; font-size: 14px; color: var(--ink-2); }
+.key span { display: inline-flex; align-items: center; gap: 7px; }
+.key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.key .c i { background: var(--claude); }
+.key .y i { background: var(--you-bg); border: 1.5px solid var(--you-edge); }
+
+.grid { display: grid; grid-template-columns: 250px 34px 1fr 34px 290px; align-items: stretch; }
+.col h2 { font: 600 15px/1.2 var(--sans); color: var(--ink-2); margin: 0 0 12px 2px; }
+.arrow { display: flex; align-items: center; justify-content: center; color: var(--ink-3); }
+.arrow svg { width: 22px; height: 22px; }
+
+.ins { display: flex; flex-direction: column; gap: 10px; }
+.chip { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 11px 13px; font-size: 15px; }
+.chip small { display: block; color: var(--ink-2); font-size: 13px; margin-top: 1px; }
+.once { margin-top: 12px; border-top: 1px dashed var(--rule); padding-top: 12px; color: var(--ink-2); font-size: 13.5px; }
+.once b { color: var(--ink); font-weight: 600; }
+
+.run { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px 14px; position: relative; }
+.run ol { list-style: none; padding: 0; position: relative; }
+.run ol::before { content: ""; position: absolute; left: 13px; top: 14px; bottom: 16px; width: 2px; background: var(--claude-soft); }
+.run li { display: grid; grid-template-columns: 28px 1fr; column-gap: 14px; padding: 7px 0; position: relative; }
+.run li .n { width: 28px; height: 28px; border-radius: 50%; background: var(--claude); color: var(--bg); font: 600 13.5px/28px var(--sans); text-align: center; position: relative; }
+.run li b { font-weight: 600; font-size: 15.5px; }
+.run li span { color: var(--ink-2); font-size: 14.5px; display: block; margin-top: 1px; }
+.run .foot { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
+
+.you { display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--you-bg); border: 1.5px solid var(--you-edge); border-radius: 8px; padding: 11px 13px; color: var(--ink); font-size: 15px; }
+.card small { display: block; color: var(--you-ink); font-size: 13px; margin-top: 1px; }
+
+.loop { margin-top: 22px; display: grid; grid-template-columns: 1fr; position: relative; }
+.loop .band { border: 1px solid var(--rule); background: var(--surface); border-radius: 12px; padding: 14px 20px; display: flex; align-items: center; gap: 16px; }
+.loop .band .lead { font: 400 19px/1.2 var(--serif); white-space: nowrap; }
+.loop .steps { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; color: var(--ink-2); font-size: 13.8px; }
+.loop .steps em { font-style: normal; color: var(--ink); font-weight: 500; background: var(--claude-soft); padding: 5px 10px; border-radius: 6px; white-space: nowrap; }
+.loop .steps .sep { color: var(--ink-3); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Every morning, while you do something else</h1>
+  <div class="key"><span class="c"><i></i>Claude does</span><span class="y"><i></i>You decide</span></div>
+</header>
+
+<div class="grid">
+  <div class="col">
+    <h2>Comes in</h2>
+    <div class="ins">
+      <div class="chip">Job-alert emails<small>LinkedIn, Indeed, Built In and others</small></div>
+      <div class="chip">Your target companies<small>their own career pages</small></div>
+      <div class="chip">Google Jobs and web search<small>linking to the employer’s site</small></div>
+      <div class="chip">Recruiter and interview emails<small>replies, invites, offers, no’s</small></div>
+    </div>
+    <div class="once"><b>From setup, once:</b> your career story, approved numbers, writing voice, criteria and target companies.</div>
+  </div>
+
+  <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+  <div class="col">
+    <h2>The daily run</h2>
+    <div class="run">
+      <ol>
+        <li><div class="n">1</div><div><b>Sync your inbox</b><span>replies, interviews and offers update the tracker</span></div></li>
+        <li><div class="n">2</div><div><b>Find new roles</b><span>from every source, minus what’s already tracked</span></div></li>
+        <li><div class="n">3</div><div><b>Check it’s real</b><span>confirmed at the employer; ghost jobs and scams set aside</span></div></li>
+        <li><div class="n">4</div><div><b>Score fit and access</b><span>what you can truly claim, and who you know there</span></div></li>
+        <li><div class="n">5</div><div><b>Tailor and check</b><span>from your own story, with approved numbers only</span></div></li>
+        <li><div class="n">6</div><div><b>Draft notes</b><span>referral asks, recruiter replies and follow-ups, in your voice</span></div></li>
+        <li><div class="n">7</div><div><b>Send you a digest</b><span>one short message; the dashboard updates</span></div></li>
+      </ol>
+      <div class="foot">Claude never sends a note or email for you. Autopilot, if on, submits only strong matches on simple forms, within a daily limit.</div>
+    </div>
+  </div>
+
+  <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+  <div class="col">
+    <h2>You decide</h2>
+    <div class="you">
+      <div class="card">Reply to recruiters<small>drafts ready, first in the digest</small></div>
+      <div class="card">Send the notes<small>from your own accounts</small></div>
+      <div class="card">Click Submit<small>each package opens ready to go</small></div>
+      <div class="card">Walk in prepared<small>a prep guide and walk-in card per round</small></div>
+      <div class="card">Weigh offers<small>side by side, with a counter drafted</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="loop">
+  <div class="band">
+    <div class="lead">Tomorrow starts from today</div>
+    <div class="steps">
+      <em>Follow-ups by stage</em>
+      <em>Weekly pace check</em>
+      <em>Monthly “what’s working”</em>
+      <em>Your edits become style rules</em>
+    </div>
+  </div>
+</div>
+<script>if (location.search.indexOf("dark") >= 0) document.body.classList.add("dark");</script>
+</body>
+</html>

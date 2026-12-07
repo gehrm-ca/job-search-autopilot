@@ -82,3 +82,27 @@ def test_dashboard_skips_held_packages(ws):
     ws.run("tracker", "hold", lid, "--referrer", "Priya Shah", check=0)
     payload = json.loads(ws.run("build_dashboard", "--json", check=0).stdout)
     assert "Lumen Pay" not in [a["company"] for a in payload["today"]["apply"]]
+
+
+def test_dashboard_puts_replies_first_in_follow_ups(ws):
+    import datetime as dt
+    ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
+    rows = json.loads(ws.run("tracker", "list", "--json", check=0).stdout)
+    ids = {r["company"]: r["id"] for r in rows}
+    old = (dt.date.today() - dt.timedelta(days=10)).isoformat()
+    ws.run("tracker", "update", ids["Harbor Health"], "--status", "Applied", "--applied_date", old, "--last_activity", old, check=0)
+    ws.run("tracker", "update", ids["Lumen Pay"], "--reply_due", dt.date.today().isoformat(), check=0)
+    payload = json.loads(ws.run("build_dashboard", "--json", check=0).stdout)
+    kinds = [(f["company"], f["kind"]) for f in payload["followups"]]
+    assert kinds[0] == ("Lumen Pay", "reply") and ("Harbor Health", "nudge") in kinds
+    ws.run("build_dashboard", check=0)
+    assert '"kind": "reply"' in ws.path("dashboard.html").read_text()
+
+
+def test_doctor_plan_line(ws):
+    ws.set_config(claude_plan="pro", run_profile="deep")
+    items = json.loads(ws.run("doctor", "--json", check=0).stdout)
+    assert any(i["area"] == "Plan" and i["level"] == "warn" for i in items)
+    ws.set_config(run_profile="light")
+    items = json.loads(ws.run("doctor", "--json", check=0).stdout)
+    assert any(i["area"] == "Plan" and i["level"] == "ok" for i in items)

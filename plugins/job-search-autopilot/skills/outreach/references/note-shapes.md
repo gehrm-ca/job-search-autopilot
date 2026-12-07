@@ -8,6 +8,9 @@ Starting points, not scripts: write each in the user's voice (`profile/voice.md`
 **Referral ask, acquaintance** (message)
 "Hi <name>, hope all is well! I applied for the <title> role at <Company> (<req number>). <One headline story in plain words, no number, only if it matches the role.> If you know the hiring manager, would you pass my name along? No worries if not. <sign-off>"
 
+**Former employer** (message or email to a former manager or teammate who is still there; a rehire starts with trust already earned)
+"Hi <name>, <a specific shared memory or what they're working on now>. I saw <Company> is hiring a <title>: <link>. I'd love to come back and work on <the team's area>. Would you be open to a quick chat, or to passing my name to the hiring manager? <sign-off>" No proof point: they saw the work.
+
 **Information ask** (message)
 "Hi <name>, hope you're well! I'm applying for <Company>'s <title> role. Any insight on the team or who's hiring for it? Happy to send my resume. <sign-off>"
 
@@ -33,11 +36,23 @@ Starting points, not scripts: write each in the user's voice (`profile/voice.md`
 Subject: `<role title>: <headline story in six words or fewer>` (never "Quick question", no numbers).
 "Hi <first name>, <why them, one line>. I applied for the <title> role (<req>): <link>. <One story, at most one number.> If you have a few minutes, I'd love to hear what you're looking for. <sign-off>" Then a one-line signature: name, phone, LinkedIn.
 
+**Reply to a recruiter** (same thread, within a day; up to 80 words)
+Answer what they asked in the first line: three time windows over the next few business days with the time zone, the document or link, or the plain answer. Pay asked first: "Happy to talk pay. Could you share the range budgeted for the role?" (the range from `criteria.md` only if they ask again). On the first reply to a new process, add one process question: "Could you share how many rounds there are, the timeline, and whether there's a take-home?" Then the sign-off. Save it with `reply` in the file name (`<nn>-<first-last>-reply-<channel>.txt`) and, for email, a `Subject: Re: ...` first line: the day-word check skips replies, which go out right away and often must name days. Give dates with the days ("Tue Dec 15, 10:00 to 12:00 Central").
+
 **Nudge** (one only, after 5 business days with no reply; in the same thread)
 "Hi <name>, floating this back up: <role and story in 15 words or fewer>. No pressure either way. <sign-off>"
 
 **Thank-you after an interview** (email, same day; up to 120 words)
 Thank them by name, mention one specific thing from the conversation, add one line that answers something they probed on (if there is a true, short answer), close plainly.
+
+**Post-interview check-in** (to the recruiter, same thread, 5 business days after the last round with no word; up to 50 words)
+"Hi <name>, checking in on the <title> role after my conversation with <interviewer> on <date>. I'm still very interested. Is there anything else you need from me, or a sense of timing? <sign-off>"
+
+**Post-interview, last note** (one only, about 12 business days after the last round; up to 40 words)
+"Hi <name>, one last check on the <title> role. If the team has gone another way, no problem at all; I'd appreciate knowing either way. <sign-off>" After this, the row closes on its own schedule.
+
+**After a rejection** (optional, within 3 days, only after at least one interview; up to 60 words)
+"Hi <name>, thank you for letting me know, and for the time the team spent with me. If there's one thing that would have made me a stronger candidate, I'd appreciate hearing it. I'd be glad to be considered for future roles. <sign-off>" Many employers can't give feedback; the note is still worth sending, and the user decides. Afterward add "feedback asked" to the row's notes.
 
 **After a yes** (one or two lines)
 "Thank you, <name>! Here it is." with the package resume attached by the user. Then one personal line or question once they confirm.
