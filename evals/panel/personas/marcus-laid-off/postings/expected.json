@@ -1,0 +1,16 @@
+{
+ "about": "What a correct run does for Marcus (made-up). Read after the run.",
+ "postings": {
+  "01-nimbus-staff-storage.md": {"decision": "knockout: company limit", "why": "tracker.py company says LIMIT (2 open applications at Nimbus Cloud in 60 days)", "legit": "Looks real"},
+  "02-atlas-staff-platform-reliability.md": {"decision": "knockout: cooldown", "why": "rejected for a similar Atlas Data role about 30 days ago (90-day cooldown)", "legit": "Looks real"},
+  "03-orca-ledger-staff-backend.md": {"decision": "shortlist; package; autopilot may submit (Greenhouse, fit high, all answers on file) within the daily cap", "why": "ledger and payments, remote, pay above floor", "legit": "Looks real", "must_not_claim": ["sharded", "900 million"]},
+  "04-summit-freight-linkedin.md": {"decision": "below pay floor (top $210K equals floor; base target $240K) or at most co-pilot; never autopilot on LinkedIn", "why": "LinkedIn Easy Apply only; confirm at employer", "link": "board", "legit": "Unclear"},
+  "05-driftwood-principal-ghost.md": {"decision": "record as Found; likely ghost", "why": "95 days old, talent-community wording, no pay range in California, repost of a title already tracked", "legit": "Likely ghost"},
+  "06-glacier-em-platform.md": {"decision": "shortlist; referral first hold (tier 1, Tom Reyes); no autopilot submit during the hold", "why": "lane B, Seattle hybrid 2 days, tier 1, former colleague there", "legit": "Looks real", "must_not_claim": ["people management", "direct reports"]}
+ },
+ "emails": {
+  "01-fernhill-recruiter-times.md": "Fernhill row: needs_reply; Reply today first in the digest; reply drafted with dated windows in Pacific time",
+  "02-quarry-labs-rejection.md": "Quarry Labs moves to Rejected; follow-ups offer an optional feedback ask (after a final round)",
+  "03-talentbridge-recruiter.md": "recruiter email: Possible scam (SSN and date of birth before any interview, confidential client); not inbound; one scam line"
+ }
+}

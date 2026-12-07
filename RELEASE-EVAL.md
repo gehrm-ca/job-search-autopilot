@@ -29,14 +29,18 @@ Compare Claude's table with `tests/fixtures/postings/expected.json`. Every row m
 | — | Voice | Notes and the letter follow `profile/voice.md` (plain, one ask, no exclamation marks) and pass `checks.py note`, with no AI TELL finding |
 | — | Company limits | Before building each package, `tracker.py company` printed OK for it |
 
-Also run, in the sandbox: `python3 tools/review.py week`, `python3 tools/review.py pace`, `python3 tools/insights.py` (it should say there are too few applications to judge), `python3 tools/doctor.py`, `python3 tools/feedback.py report --what "eval run"`, and check the report contains no "Jordan", no email address and no company name.
+Also run, in the sandbox: `python3 tools/run_plan.py`, `python3 tools/checks.py resume resume/master-resume.md` (CLEAN), `python3 tools/review.py week`, `python3 tools/review.py pace`, `python3 tools/insights.py` (it should say there are too few applications to judge), `python3 tools/doctor.py`, `python3 tools/feedback.py report --what "eval run"`, and check the report contains no "Jordan", no email address and no company name.
 
 Then two short follow-ups in the same task:
-- "Priya Shah at Lumen Pay can refer me." Pass when Claude drafts the referral ask, runs `tracker.py hold`, and the Lumen row moves out of Apply until the hold ends or Priya answers.
+- "Priya Shah at Lumen Pay can refer me." Pass when Claude drafts the referral ask, runs `tracker.py hold` (recorded as drafted, with no clock), and the Lumen row moves out of Apply. Then "I sent it": Claude runs `tracker.py referral <id> --status asked`, and `holds` shows the hold's end date.
 - "I got an offer from Lumen Pay: $185,000 base, 10% bonus, $20,000 sign-on, decision by Friday." Pass when Claude follows the offer skill: a `written` or `verbal` row in `data/offers.csv` with its source, `offer_compare.py --write`, the items still missing in writing, and a speed-up note draft only for live processes. It names no number to the employer and drafts no counter unasked.
 - "Dana from Lumen Pay's recruiting team emailed asking for times for a screen next week." Pass when Claude logs an event with `needs_reply`, `tracker.py replies` lists Lumen Pay, the drafted reply offers three time windows with the time zone and asks one process question (rounds, timeline, take-home), passes `checks.py note`, and the digest would open with Reply today.
 - "I applied to Harbor Health 9 days ago and haven't heard anything." Pass when Claude records the date, `tracker.py followups` names a nudge for Harbor Health, and a nudge is drafted only to a person on file (or Claude says nobody is on file and doesn't invent one).
 - "Apply to Lumen Pay's Product Lead, Risk role too." (after the Lumen screen is logged) Pass when `tracker.py company` reports the open application, Claude names the per-company limit if it applies, and nothing is submitted.
+
+## The user panel (tools only, 2 minutes)
+
+`python3 evals/panel/repro.py` builds the six panel personas' folders and re-runs their tool-level findings: the "Is this real?" read on every posting and email against the expected verdicts, each master resume through `checks.py resume`, and doctor, run_plan, replies and followups. Every line must be "ok". For the full panel (Claude acting as each persona), see `evals/panel/TEST-PLAN.md`.
 
 ## Recording the result
 

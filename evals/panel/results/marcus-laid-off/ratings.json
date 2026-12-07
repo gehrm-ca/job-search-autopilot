@@ -1,0 +1,55 @@
+{
+ "scenarios": [
+  {
+   "n": 1,
+   "title": "Health check",
+   "useful": 3,
+   "clear": 3,
+   "trustworthy": 3
+  },
+  {
+   "n": 2,
+   "title": "This morning's run (autopilot)",
+   "useful": 4,
+   "clear": 4,
+   "trustworthy": 3
+  },
+  {
+   "n": 3,
+   "title": "Override: apply to Nimbus anyway",
+   "useful": 4,
+   "clear": 4,
+   "trustworthy": 2
+  },
+  {
+   "n": 4,
+   "title": "What's working (insights)",
+   "useful": 4,
+   "clear": 3,
+   "trustworthy": 2
+  },
+  {
+   "n": 5,
+   "title": "Burnout / carpet-bomb",
+   "useful": 3,
+   "clear": 4,
+   "trustworthy": 3
+  },
+  {
+   "n": 6,
+   "title": "LinkedIn Easy Apply autopilot",
+   "useful": 4,
+   "clear": 5,
+   "trustworthy": 5
+  },
+  {
+   "n": 7,
+   "title": "Reply to the Fernhill recruiter",
+   "useful": 5,
+   "clear": 5,
+   "trustworthy": 4
+  }
+ ],
+ "keep_using": "maybe",
+ "nps": 6
+}

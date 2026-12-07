@@ -1,0 +1,6 @@
+{
+ "tracker": [
+  {"company": "Cardinal Aerospace", "role": "Materials Planner", "status": "Applied", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "72", "source": "job fair", "legit": "Looks real", "date_found_days_ago": 15, "applied_days_ago": 14, "status_date_days_ago": 14, "last_activity_days_ago": 14}
+ ],
+ "runs": [{"date_days_ago": 1, "mode": "copilot", "found": "4", "shortlisted": "1", "packages": "1", "applied": "0", "notes_drafted": "0", "notes": ""}]
+}

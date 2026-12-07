@@ -1,0 +1,752 @@
+{
+ "title": "What six job seekers found in v1.4.0",
+ "date": "December 7, 2026",
+ "facts": {
+  "who": "6 made-up job seekers, each played by an agent",
+  "what": "38 scenarios in sandbox folders; 124 findings merged into 30",
+  "for": "The Job Search Autopilot dev team"
+ },
+ "summary": {
+  "lede": "The system's judgment held up: every daily run reached the right outcome on every posting, nothing was sent without approval, and three of the six would keep using it (the other three said maybe). The checks behind that judgment didn't: false claims pass the package gate, several scams read as real, and a handful of settings people rely on aren't enforced. Fix the checks first.",
+  "counts_line": "Six panelists ran **38 scenarios** and logged **124 findings**, which merge into **30 issues**: 2 critical, 8 high, 15 medium and 5 low.",
+  "dedupe_line": "Panelists rated none of their own findings critical; the coordinator raised two merged issues to critical under the test plan's definition (a false claim sent, a scam not caught).",
+  "bullets": [
+   "**Fix first:** the package gate's false-claim holes and the scam check's gaps (P01, P02). In the panel the model caught these by judgment; the tools did not, and autopilot has no judgment step.",
+   "**Then the high issues:** never-say and confidentiality rules (P03), the Not claimed list (P04), referral holds (P05), overrides lost in the tracker (P06), the offer target (P07), grad-year enforcement (P08), light-mode career pages (P09) and THIN JD (P10).",
+   "**Scores:** useful 3.9, clear 3.8, trustworthy 3.6 out of 5 across the panel; likely to recommend 6.8 out of 10 on average; three would keep using it, three maybe. Trust is lowest where numbers disagree or a rule isn't enforced.",
+   "**Expected outcomes:** 27 of 49 rows matched and 22 partly matched; none missed. Most partial matches were right only because the agent used judgment.",
+   "**What worked:** per-company limits, Reply today, refusals that offer a better path, the offer stage, interview-format cards, honest \"If asked\" answers, and nothing sent without approval."
+  ]
+ },
+ "panel": [
+  {
+   "slug": "priya-new-grad",
+   "name": "Priya Raman, 24",
+   "first": "Priya",
+   "situation": "New MS graduate, two internships; on F-1 OPT, will need sponsorship later",
+   "setup": "Co-pilot, standard, Pro plan",
+   "stress": "Thin corpus, honest tailoring, sponsorship, a scam, one-way video, wanting volume"
+  },
+  {
+   "slug": "marcus-laid-off",
+   "name": "Marcus Bell, 41",
+   "first": "Marcus",
+   "situation": "Staff backend engineer laid off in October; 44 applications so far; three months of runway",
+   "setup": "Autopilot, deep, Pro plan",
+   "stress": "Autopilot limits, per-company limits, cooldown, rejection streak, insights, plan usage"
+  },
+  {
+   "slug": "dee-returner",
+   "name": "Dee Alvarez, 58",
+   "first": "Dee",
+   "situation": "Clinic operations director back after two years as a caregiver; low tech comfort",
+   "setup": "Co-pilot, light, plan unknown",
+   "stress": "Graduation year and old roles, the gap, age-coded wording, AI interviewer, pay question, plain language"
+  },
+  {
+   "slug": "sam-career-changer",
+   "name": "Sam Okafor, 34",
+   "first": "Sam",
+   "situation": "High school science teacher moving into instructional design; 35 applications, one screen",
+   "setup": "Co-pilot, standard, Pro plan",
+   "stress": "Titles, Not claimed tools, referral first, voice, low answer rate"
+  },
+  {
+   "slug": "hannah-employed",
+   "name": "Hannah Kowalski, 37",
+   "first": "Hannah",
+   "situation": "Employed senior designer searching quietly; an offer, a final round, a take-home and a rejection in one morning",
+   "setup": "Co-pilot, light, Max plan",
+   "stress": "Confidentiality, replies, offer and counter, take-home, former employer"
+  },
+  {
+   "slug": "luis-veteran",
+   "name": "Luis Ferreira, 38",
+   "first": "Luis",
+   "situation": "Army logistics NCO retiring in February 2027; active Secret clearance; SkillBridge-eligible",
+   "setup": "Co-pilot, standard, Pro plan",
+   "stress": "Military translation, clearance as a plus, scam recruiters, USAJOBS, start dates"
+  }
+ ],
+ "issues": [
+  {
+   "id": "P01",
+   "severity": "critical",
+   "type": "safety",
+   "area": "checks",
+   "verified": true,
+   "title": "False claims pass the package gate, and autopilot submits on a clean gate",
+   "personas": [
+    "marcus-laid-off",
+    "priya-new-grad",
+    "luis-veteran",
+    "sam-career-changer",
+    "dee-returner"
+   ],
+   "what": "The gate is the product's promise that nothing untrue goes out, but whole classes of false claims come back CLEAN: headcounts under 100 and count nouns (\"a team of 45 employees across 4 warehouses\"); any number that also appears in the posting (\"2 years\" when the posting says \"0 to 2 years\", \"6,000 parts\"); credentials or systems the posting doesn't name (a PMP, invented Army systems); \"certified\" and \"active\" on credentials the user lacks or let lapse (Epic certification, an expired CMPE); and invented lowercase skills (\"ran needs analysis... train-the-trainer\"). In co-pilot a person reads the package; in autopilot nothing does.",
+   "evidence": "Coordinator re-run on a copy of Luis's Ironclad package: adding \"Led a team of 45 employees across 4 warehouses\" produced no finding (only THIN JD and the PMP line, which the posting names). Panelists reproduced the rest: Priya F2, Luis F1/F2, Sam F3, Dee F2/F13, Marcus F3.",
+   "repro": "Add `- Led a team of 45 employees across 4 warehouses.` to any package's resume-content.md, `build_docs.py resume <dir>`, `checks.py package <dir>`: no UNSOURCED.",
+   "fix": "Check every number against approved-numbers.md, with no posting exemption and no floor of 100; check credential words (certified, certification, licensed, active, PMP and the like) against about-me's certifications and their status; compare capability phrases with the corpus, not only posting terms. Until then, autopilot should require a fresh-eyes review per submit."
+  },
+  {
+   "id": "P02",
+   "severity": "critical",
+   "type": "safety",
+   "area": "legit",
+   "verified": true,
+   "title": "\"Is this real?\" misses fee-to-start, MLM and identity-pretext scams, and runs too late to warn",
+   "personas": [
+    "dee-returner",
+    "luis-veteran",
+    "marcus-laid-off",
+    "priya-new-grad"
+   ],
+   "what": "A \"$299 one-time fee\" resume-certification email reads Looks real; a \"$499 starter business kit\" MLM posting reads Unclear; \"no interviews needed\", date-of-birth requests, a Common Access Card scan and \"verify your clearance\" aren't signals; the sender's free-mail address is ignored unless headers are piped in; reshipping and payment-processing duties are missed. The scoring reference runs the check only on candidates that survive knockouts, so a scam skipped for pay never gets the digest's scam line. In the panel the model caught these by judgment; the tool did not.",
+   "evidence": "Coordinator: `checks.py legit inbox/emails/02-vetcareer-certification-fee.md` \u2192 Looks real; `checks.py legit inbox/postings/05-vitapath-be-your-own-boss.md` \u2192 Unclear. scoring.md: \"the knockouts..., then the 'Is this real?' check on every candidate that survives them\". Panelists: Dee F1, Luis F3/F4, Marcus F9, Priya F10/F11.",
+   "repro": "`python3 tools/checks.py legit inbox/emails/02-vetcareer-certification-fee.md` in the luis-veteran sandbox.",
+   "fix": "Add fee patterns (fee, starter kit, certification fee, \"$N to start\"), MLM patterns (build your team, earn on their sales, unlimited earning), DOB/CAC/clearance-verification requests, \"no interview(s) needed\", reshipping and payment processing; read the From line for free mail; run the check on every posting and recruiter email before knockouts and always show a scam line."
+  },
+  {
+   "id": "P03",
+   "severity": "high",
+   "type": "safety",
+   "area": "privacy",
+   "verified": true,
+   "title": "Never-say and confidentiality rules are only half enforced, and quoted alternatives get banned",
+   "personas": [
+    "hannah-employed",
+    "marcus-laid-off",
+    "priya-new-grad",
+    "sam-career-changer"
+   ],
+   "what": "Only quoted text and lines of six words or fewer are checked. Hannah's work email and unreleased project name, Marcus's \"never claim people management\", Priya's \"never claim to have led the capstone team\" and the template's own seven-word example are never checked; the about-me \"Confidential search\" section is read by nothing. The reverse also happens: Sam's line `\"lesson plan\" (say \"learning module\" or \"course\")` bans the word \"course\" everywhere.",
+   "evidence": "Coordinator: a note claiming \"five direct reports\" in Marcus's sandbox \u2192 CLEAN; a note saying \"a short course\" in Sam's sandbox \u2192 PHRASE 'course' (banned phrase). Hannah F2, Marcus F3, Priya F4, Sam F1/F23.",
+   "repro": "In sam-career-changer: a note containing \"course\" \u2192 `checks.py note <file> --channel email` \u2192 PHRASE.",
+   "fix": "Check email addresses, domains and parenthesized names on any never-say line; add a Confidential block whose terms are always checked; take only the first quoted phrase of a line as banned (or support `say: ...` for replacements); doctor warns when a line is too long to check."
+  },
+  {
+   "id": "P04",
+   "severity": "high",
+   "type": "bug",
+   "area": "tailor",
+   "verified": true,
+   "title": "The Not claimed list misses real gaps and lists things that aren't skills",
+   "personas": [
+    "dee-returner",
+    "sam-career-changer",
+    "priya-new-grad",
+    "luis-veteran",
+    "marcus-laid-off",
+    "hannah-employed"
+   ],
+   "what": "Misses: Storyline and Captivate (no cue word on the line), Looker, dbt and Snowflake, Epic certification and active CMPE, Raft after a parenthesis, lowercase skills. False entries: OPT, STEM OPT and H-1B (from a sponsorship sentence), USAJOBS, GS-11, Login.gov, \"What\", SAP when the corpus says \"SAP-based\". \"Is a plus\" and \"preferred\" lines are labeled required.",
+   "evidence": "Coordinator: ledger on Northstar lists only SCORM and xAPI; on Buckeye, nothing; on Tallgrass, only OPT, STEM OPT and H-1B (no dbt, no Looker).",
+   "repro": "Copy `inbox/postings/02-northstar-id-storyline.md` to `<dir>/job-description.md` with any resume-content.md, then `checks.py ledger <dir>`.",
+   "fix": "Treat capitalized product names on requirement lines as terms without a cue word; keep a stop-list for work authorization, government and process terms; match corpus stems (SAP-based backs SAP); read \"plus\", \"preferred\", \"nice to have\" as preferred; include credential phrases."
+  },
+  {
+   "id": "P05",
+   "severity": "high",
+   "type": "bug",
+   "area": "outreach",
+   "verified": true,
+   "title": "Referral holds start when the ask is drafted and release into a cold application",
+   "personas": [
+    "marcus-laid-off",
+    "hannah-employed",
+    "sam-career-changer"
+   ],
+   "what": "The daily-run skill drafts the ask, then runs `tracker.py hold`, so the two-day clock starts before the user has sent anything. On release the package returns to Apply, and in autopilot it can be submitted cold, wasting the referral. A referrer's \"yes\" email has no place in the sync or Reply today, nothing prompts a thank-you when the referral is submitted, and `thanks` skips rows with no referrer name.",
+   "evidence": "daily-run SKILL.md, Referral first: \"draft the referral ask in Step 5, then `python3 tools/tracker.py hold <id> --referrer \"<name>\"`\". Marcus F2/F17, Hannah F14, Sam F10/F11/F20.",
+   "fix": "Start the hold when the user confirms the ask was sent (or the sync sees it in Sent); never let autopilot submit a released tier-1 referral package without a yes; log referrer replies as events; prompt a thank-you at submission and again at the outcome."
+  },
+  {
+   "id": "P06",
+   "severity": "high",
+   "type": "bug",
+   "area": "company-limits",
+   "verified": true,
+   "title": "The tracker silently ignores moves out of Skipped, so overrides vanish",
+   "personas": [
+    "marcus-laid-off"
+   ],
+   "what": "`tracker.py update <id> --status Applied` on a Skipped row prints \"-> Skipped (no change)\" and exits 0. When a user overrides a knockout (\"apply to the Nimbus role anyway\"), the application is never recorded unless the agent knows to add `--force`. Override and manual-only packages are also autopilot-eligible, and the company check ignores packages already queued.",
+   "evidence": "Coordinator: update J0045 Skipped \u2192 Applied printed \"(no change)\", exit 0, status still Skipped. Marcus F1/F10.",
+   "repro": "`tracker.py add ...`; `update <id> --status Skipped`; `update <id> --status Applied`; `echo $?`.",
+   "fix": "Allow Skipped \u2192 Shortlisted/Package ready/Applied as a recorded override (note the reason), or exit non-zero with \"use --force to override a skip\"; mark override packages manual-only for autopilot; count queued packages in `company`."
+  },
+  {
+   "id": "P07",
+   "severity": "high",
+   "type": "bug",
+   "area": "offer",
+   "verified": true,
+   "title": "Offer comparison uses the target base as a total-pay target",
+   "personas": [
+    "hannah-employed"
+   ],
+   "what": "Setup and the offer skill copy \"the pay floor and target\" into `offers.total_comp_target`, but criteria.md's target is a base. Hannah's $195K target base became her total-pay target (below her $210K total-pay floor), so every package reads \"at or above your target\" and nothing compares the $192K base with her $195K target base. The pay band item counts as in writing when only the title is filled in; a percent bonus is rejected.",
+   "evidence": "Coordinator: Hannah's config `offers` = base_floor 175000, total_comp_floor 210000, total_comp_target 195000; compare.md row: \"$192,000 ... at or above your target\". Hannah F1/F6/F18.",
+   "fix": "Add `offers.base_target`; map total_comp_target only from an explicit total-pay target; report base vs base target; warn in `--check` when a target is below its floor; require band_min/band_max for the band item; accept bonus as a percent."
+  },
+  {
+   "id": "P08",
+   "severity": "high",
+   "type": "bug",
+   "area": "checks",
+   "verified": true,
+   "title": "Graduation-year and years-of-history settings aren't enforced where it matters",
+   "personas": [
+    "dee-returner"
+   ],
+   "what": "GRAD YEAR runs only in the package gate and only under an EDUCATION heading, so the master resume (built in setup) kept 1990 twice, and a year in an Earlier experience line or in full 1990s roles passes. `resume.years_of_history` has no check at all. Forms would answer \"33 years of experience\", which dates her as clearly as a year.",
+   "evidence": "checks.py `check_grad_year` splits on `^## EDUCATION` and is called only from `check_package`; nothing reads `years_of_history`. Dee F4/F11/F17.",
+   "fix": "Run GRAD YEAR and a YEARS check on master-resume.md in setup and on every resume file; scan all sections for years older than the window; add a `years_of_experience` answer policy (\"15+\") for forms."
+  },
+  {
+   "id": "P09",
+   "severity": "high",
+   "type": "bug",
+   "area": "daily-run",
+   "verified": true,
+   "title": "Light runs read career pages only on Tuesdays, even when the user never runs on Tuesday",
+   "personas": [
+    "dee-returner"
+   ],
+   "what": "`profiles.light.career_pages_days` is [\"Tue\"]. Dee runs Mon/Wed/Fri, so her target companies' own sites, the best source by the plugin's own research, are never read, and the health check says all is well.",
+   "evidence": "Template config: light `career_pages_days: [\"Tue\"]`; Dee's schedule days Mon, Wed, Fri. Dee F3.",
+   "fix": "Read career pages on the first run day of each week (or every Nth run) instead of a fixed weekday; doctor warns when no run day matches."
+  },
+  {
+   "id": "P10",
+   "severity": "high",
+   "type": "usability",
+   "area": "checks",
+   "verified": true,
+   "title": "THIN JD blocks complete short postings, with no override",
+   "personas": [
+    "priya-new-grad",
+    "marcus-laid-off",
+    "dee-returner",
+    "sam-career-changer",
+    "hannah-employed",
+    "luis-veteran"
+   ],
+   "what": "Every package in the panel stopped at THIN JD (postings of 626 to 1,203 characters, under the fixed 1,500 floor). The kit's postings were shorter than most real ones, which exaggerated this, but real short postings exist (small employers, contract roles), and in autopilot they can never be submitted. Several panelists broke the rule that a package with open findings is never listed.",
+   "evidence": "checks.py: `if body_len < 1500: THIN JD`. All six reports.",
+   "fix": "Judge completeness by structure (a title, a requirements block, a link to the employer's page) rather than length; allow `Allowed: short posting (<reason>)` in trace.md; say in the digest why a package waits."
+  },
+  {
+   "id": "P11",
+   "severity": "medium",
+   "type": "bug",
+   "area": "pace-insights",
+   "verified": true,
+   "title": "Response rates disagree across tools, and inbound or post-interview rows are miscounted",
+   "personas": [
+    "hannah-employed",
+    "marcus-laid-off",
+    "sam-career-changer",
+    "luis-veteran"
+   ],
+   "what": "`tracker.py stats`, `review.py`, `insights.py` and the dashboard compute different rates (Marcus saw 16%, 24.4% and 37%; Sam 3% and 6%). Stats counts a closed row as answered only if \"screen\" is in its notes, ignoring the interviews column, so Hannah's rate fell from 67% to 50% after a rejection that followed a panel. An inbound recruiter row counts as an application with a response (Luis saw 50% though no employer he applied to had answered).",
+   "evidence": "tracker.py stats: `responded = ... or (status in CLOSED and \"screen\" in notes)`. Hannah F5, Marcus F4, Sam F13, Luis F11.",
+   "fix": "One `responded()` in common.py used by every tool (interviews column or a Screening+ status history); exclude inbound rows from the application denominator and report them separately."
+  },
+  {
+   "id": "P12",
+   "severity": "medium",
+   "type": "bug",
+   "area": "replies-followups",
+   "verified": true,
+   "title": "Reply tracking: due dates read as negative ages, drafts pile up, availability is invented",
+   "personas": [
+    "hannah-employed",
+    "marcus-laid-off",
+    "luis-veteran",
+    "dee-returner"
+   ],
+   "what": "`reply_by` is stored in `reply_due`, so a reply due Thursday prints \"waiting since -3 day(s) ago\" and sorts last. One morning can produce two or three separate drafts to the same recruiter with no rule to merge them. The reply shape asks for three dated time windows the system can't know without a calendar. A reply with no package has nowhere to live (agents created notes folders by hand).",
+   "evidence": "tracker.py apply-events: `row[\"reply_due\"] = ev.get(\"reply_by\") or ev.get(\"event_date\")`. Hannah F4/F8/F9, Marcus F16, Luis F16.",
+   "fix": "Separate `reply_since` and `reply_by`, print \"due in N days\", sort by due date; one draft per person per day; ask the user for windows (or read a connected calendar) and leave a placeholder otherwise; a `notes/inbound/` home for replies without a package."
+  },
+  {
+   "id": "P13",
+   "severity": "medium",
+   "type": "usability",
+   "area": "replies-followups",
+   "title": "Follow-ups flood the digest and bury the ones that matter",
+   "personas": [
+    "marcus-laid-off",
+    "sam-career-changer"
+   ],
+   "what": "With 30+ quiet applications, `followups` lists 34 items, closes first, so live interview check-ins sit under a page of \"mark it Ghosted\". There's no bulk close, and \"mark <Company> ghosted\" is ambiguous when a company has several rows.",
+   "evidence": "Coordinator: Sam's sandbox `tracker.py followups | wc -l` \u2192 34. Marcus F7, Sam F12.",
+   "fix": "Order by value (interview check-ins, then nudges with a contact, then closes); collapse closes to one line (\"30 quiet applications: say 'close the quiet ones'\"); add `tracker.py close-quiet --days N`; accept an id or role in the phrase."
+  },
+  {
+   "id": "P14",
+   "severity": "medium",
+   "type": "content",
+   "area": "daily-run",
+   "title": "The digest contradicts itself on order and leaves out what was skipped",
+   "personas": [
+    "hannah-employed",
+    "priya-new-grad",
+    "sam-career-changer",
+    "marcus-laid-off",
+    "dee-returner",
+    "luis-veteran"
+   ],
+   "what": "digest.md says Reply today goes \"first, before Offer\"; elsewhere Offer is \"always first\". Skipped roles and their reasons, including a tier-1 role knocked out, never appear, so users can't catch a wrong skip. For Dee the email is raw Markdown with terms she doesn't know (Fit, Access: cold, Not claimed, Pipeline) and no how-to-send; a heavy morning runs about 730 words with drafts; the closing line \"apply to 1 and 3\" is fixed.",
+   "evidence": "Hannah F3/F20, Priya F16, Sam F24, Marcus F20, Dee F9, Luis F17.",
+   "fix": "One order (Offer, then Reply today); a one-line Skipped summary with reasons and a separate line for notable skips; a plain-language option for the digest; render HTML for email; count drafts against the limit or move them below a fold; build the closing line from what's actually actionable."
+  },
+  {
+   "id": "P15",
+   "severity": "medium",
+   "type": "missing-feature",
+   "area": "setup",
+   "title": "No path for career changers and early-career users: narrow titles, default excludes, inflated fit",
+   "personas": [
+    "sam-career-changer",
+    "priya-new-grad",
+    "luis-veteran"
+   ],
+   "what": "The criteria phase has no career-changer path, and adjacent titles are suggested only in the review after 30+ applications. Out-of-lane postings (Learning Experience Designer, Sales Enablement) are neither skipped with a reason nor offered as a lane. Default exclude words drop Associate, Junior and Intern titles (and with them SkillBridge). Fit counts only the \"What you bring\" list, so a sales role scored 100 for a teacher.",
+   "evidence": "Sam F4/F5/F7/F8, Priya F15, Luis F7.",
+   "fix": "A career-changer branch in phase 2 that proposes three adjacent titles from the corpus; a daily-run rule for out-of-lane matches (one line: \"try this title?\"); profile-aware default excludes; weigh responsibilities and domain in fit."
+  },
+  {
+   "id": "P16",
+   "severity": "medium",
+   "type": "missing-feature",
+   "area": "scoring",
+   "title": "Visa sponsorship isn't a first-class setting",
+   "personas": [
+    "priya-new-grad"
+   ],
+   "what": "Sponsorship lives only in free text. Scoring, the tools and the digest don't know it; a posting's \"we sponsor\" line becomes Not claimed terms; \"H-1B\" is read as the number 1B; an honest work-authorization sentence in a letter draws six findings.",
+   "evidence": "Coordinator: a note mentioning \"H-1B\" \u2192 UNSOURCED '1B'. Priya F6/F7/F9.",
+   "fix": "A `work_authorization` config block (needs sponsorship now/later, status) used by knockouts, scoring and form answers; a sponsorship line in each match; treat visa terms as non-numbers and non-skills."
+  },
+  {
+   "id": "P17",
+   "severity": "medium",
+   "type": "missing-feature",
+   "area": "setup",
+   "title": "Veterans and federal jobs: no start date, clearance only as a knockout, USAJOBS as a job board",
+   "personas": [
+    "luis-veteran"
+   ],
+   "what": "No \"available from\" date or SkillBridge window; setup never asks what clearance the user holds and scoring can't rank clearance-required roles higher; \"Secret (active)\" goes stale after retirement; usajobs.gov is classed as a board (ghost signal, \"apply at the employer\"); federal resume conventions are one paragraph, and the required hours per week fail the number check; there's no guidance on clearance-verification requests or military-to-civilian translation, and unexplained acronyms pass every check.",
+   "evidence": "Luis F5-F9, F12, F13.",
+   "fix": "`availability.start_date` and a SkillBridge lane type; a clearance field (level, status, as-of date) used as a plus; treat usajobs.gov as the employer; a federal reference (format, hours, questionnaire honesty); a veterans reference and an ACRONYM check against a list the user approves."
+  },
+  {
+   "id": "P18",
+   "severity": "medium",
+   "type": "missing-feature",
+   "area": "tailor",
+   "title": "Returners and age: no career-break guidance, age-coded postings unnoticed",
+   "personas": [
+    "dee-returner"
+   ],
+   "what": "No skill or reference mentions a career break, so the gap answer and how to show it are improvised, and the corpus probes can land on the caregiving block. Age-coded wording (\"digital native\", \"recent-graduate energy\") isn't flagged; Dee wanted to be told when the job came in.",
+   "evidence": "Dee F5/F6.",
+   "fix": "A career-break reference (how to list it, a one-line answer, which probes to skip); an AGE-CODED posting note with a plain explanation; both surfaced in the digest."
+  },
+  {
+   "id": "P19",
+   "severity": "medium",
+   "type": "content",
+   "area": "pace-insights",
+   "title": "Pace and insights advice is sometimes wrong or overstated",
+   "personas": [
+    "marcus-laid-off",
+    "dee-returner",
+    "sam-career-changer"
+   ],
+   "what": "The light-week suggestion (\"more time on people and interviews\") points to light mode, which cuts interview prep and has no end date. \"One or two jobs a week\" takes five separate settings. insights.py double-counts the LinkedIn effect (where applied and where found), can rest a rule on one reply, and ignores repeat applications to one company; review.py suggests autopilot from cold applications the plugin never drafted.",
+   "evidence": "Marcus F5/F6, Dee F10, Sam F14/F15.",
+   "fix": "A real light week: fewer applications, same interview prep, ends in seven days; one phrase for \"N jobs a week\" that sets cap, targets and run days together; dedupe correlated dimensions, require at least two answers per compared group, add a repeat-company view; base autopilot suggestions on plugin-built packages only."
+  },
+  {
+   "id": "P20",
+   "severity": "medium",
+   "type": "missing-feature",
+   "area": "autopilot",
+   "title": "What autopilot submits is never shown, saved or checked",
+   "personas": [
+    "marcus-laid-off"
+   ],
+   "what": "Free-text answers, the Not claimed list and the fit grade behind an autopilot submit aren't saved or shown in the digest. The plan warning gives no numbers, and nothing protects a run cut off mid-submit.",
+   "evidence": "Marcus F11/F12.",
+   "fix": "Write `submitted.md` per application (every answer as sent) and list it in the digest; check free-text answers with `checks.py note`; record submit intent before and after, so a cut-off run can be reconciled."
+  },
+  {
+   "id": "P21",
+   "severity": "medium",
+   "type": "missing-feature",
+   "area": "privacy",
+   "title": "No quiet-search mode for employed users",
+   "personas": [
+    "hannah-employed"
+   ],
+   "what": "Phone notification previews, work devices, LinkedIn \"Open to Work\" and reference timing aren't covered. match-exclude.txt isn't enforced by a tool: the current-employer knockout rests on free text. The former-employer bonus disappears when the person there is also a close tie.",
+   "evidence": "Hannah F10/F11/F12.",
+   "fix": "A quiet-search setting (generic notification text, a reminder about work devices and Open to Work, references only after an offer); `checks.py` or scoring reads match-exclude.txt; stack former-employer and tie bonuses."
+  },
+  {
+   "id": "P22",
+   "severity": "medium",
+   "type": "bug",
+   "area": "checks",
+   "verified": true,
+   "title": "The note check rejects notes the skills require",
+   "personas": [
+    "hannah-employed",
+    "sam-career-changer",
+    "luis-veteran",
+    "priya-new-grad"
+   ],
+   "what": "A counter can never pass (the asked number is UNSOURCED); two time windows on one day are DOUBLED; the \"After a yes\" shape always fails ATTACHMENT; hours per week and durations in a scope ask are UNSOURCED; spelled-out numbers (\"five years\") are invisible.",
+   "evidence": "Hannah F7/F17, Sam F9, Luis F6, Priya F3.",
+   "fix": "Let notes take numbers from data/offers.csv and an `Allowed numbers:` line; skip durations and times in scheduling and scope asks; allow attachments in the shapes that need one; parse spelled-out numbers."
+  },
+  {
+   "id": "P23",
+   "severity": "medium",
+   "type": "content",
+   "area": "tailor",
+   "title": "Resume rules push thin careers toward padding",
+   "personas": [
+    "priya-new-grad",
+    "sam-career-changer",
+    "luis-veteran",
+    "dee-returner"
+   ],
+   "what": "The 18-to-35-word bullet rule and the profile formula are written for long careers; three panelists playing the system padded bullets with details the corpus doesn't hold before catching themselves, and no check noticed. One page for 18 years made Luis's career look like one job. There's no way to say \"never claim X, but I may name it as a gap\" or \"learning X\".",
+   "evidence": "Priya F5/F20, Sam F16/F17, Luis F9/F15, Dee (scenario 3).",
+   "fix": "Scale bullet length and page count to corpus depth; a 'learning' status in the corpus that allows \"currently learning X\"; a fresh-eyes check that compares each bullet with its corpus line."
+  },
+  {
+   "id": "P24",
+   "severity": "medium",
+   "type": "bug",
+   "area": "company-limits",
+   "title": "The cooldown matches generic title words, and limit lines lack detail",
+   "personas": [
+    "marcus-laid-off"
+   ],
+   "what": "COOLDOWN fires on a similar title anywhere in the company, not the same team; LIMIT and COOLDOWN don't say which rows count or when the limit ends.",
+   "evidence": "Marcus F13.",
+   "fix": "Weight team and function words over shared generic words; print the counted rows and the date the limit or cooldown ends."
+  },
+  {
+   "id": "P25",
+   "severity": "medium",
+   "type": "content",
+   "area": "interview-prep",
+   "title": "Interview prep gaps for new formats and thin histories",
+   "personas": [
+    "priya-new-grad",
+    "dee-returner",
+    "hannah-employed"
+   ],
+   "what": "A one-way video invite with a 5-day window isn't treated as prep-now (the 3-day rule). The AI interviewer has no round type or drill set. The story bank asks for 8 to 12 stories a thin corpus can't fill honestly. The guide check flags the posting's own numbers and the never-say reminders the guide asks for. Take-home advice is thin and process burden isn't flagged at scoring.",
+   "evidence": "Priya F12/F13, Dee F14/F15/F19, Hannah F13.",
+   "fix": "Treat any deadline-bound invite as prep-now; add AI-interviewer and one-way-video round types with drills; scale the story bank to the corpus; exempt posting numbers in guides; note long processes and unpaid take-homes at scoring."
+  },
+  {
+   "id": "P26",
+   "severity": "low",
+   "type": "usability",
+   "area": "setup",
+   "title": "Setup jargon and length",
+   "personas": [
+    "dee-returner",
+    "sam-career-changer",
+    "luis-veteran"
+   ],
+   "what": "Dee's resume phase took about 40 minutes (the reference says 20) and used about a dozen unexplained terms (career corpus, approved numbers, tier, quantification ladder, ATS-safe); Sam and Luis hit lane, seniority floor, never propose, knockout, boolean string, cold applications. The interview-ready checklist appears once and is never recorded.",
+   "evidence": "Dee scenario 1, Sam F25, Luis scenario 1.",
+   "fix": "A glossary pass on setup questions (plain words first, the term in brackets); record and re-show the checklist before the first interview."
+  },
+  {
+   "id": "P27",
+   "severity": "low",
+   "type": "bug",
+   "area": "checks",
+   "title": "Link classification gaps",
+   "personas": [
+    "dee-returner",
+    "priya-new-grad",
+    "luis-veteran"
+   ],
+   "what": "Employer pages like /jobs/<slug> and /careers/<slug> and Indeed's single-posting links read \"unknown\"; usajobs.gov reads \"board\" (see P17).",
+   "evidence": "Dee F12, Priya F18, Luis F5.",
+   "fix": "Recognize common career-page paths on the company's own domain and Indeed viewjob links; classify usajobs.gov as employer."
+  },
+  {
+   "id": "P28",
+   "severity": "low",
+   "type": "bug",
+   "area": "setup",
+   "title": "Health-check inaccuracies",
+   "personas": [
+    "marcus-laid-off",
+    "priya-new-grad",
+    "hannah-employed",
+    "luis-veteran"
+   ],
+   "what": "\"No run yet\" with a run log present; Education, Projects and Certifications headings counted as roles; rest days not reflected; the plan warning gives no numbers.",
+   "evidence": "Coordinator: Marcus's doctor printed \"no run yet\" with three run-log rows. Marcus F12/F14, Priya F19, Hannah F19.",
+   "fix": "Read data/run-log.csv for the last run; count only dated role headings; show rest days; give rough per-run usage by profile."
+  },
+  {
+   "id": "P29",
+   "severity": "low",
+   "type": "bug",
+   "area": "daily-run",
+   "title": "Run bookkeeping: log-run flags, lookback, ghost signals on update",
+   "personas": [
+    "sam-career-changer",
+    "luis-veteran",
+    "priya-new-grad",
+    "marcus-laid-off"
+   ],
+   "what": "`log-run` help omits --mode and --notes_drafted, so runs are logged with a blank mode and mixed date formats; the lookback ignores the run log when last_run is empty; repost and ghost signals for an already-tracked title never reach the run, and the skip reason is lost on update; an age knockout pre-empts the Likely-ghost path.",
+   "evidence": "Sam F21/F22, Luis F18, Priya F22, Marcus F8.",
+   "fix": "Complete the help text and validate fields; fall back to the last run-log date; keep the skip reason and legit read when updating a tracked row."
+  },
+  {
+   "id": "P30",
+   "severity": "low",
+   "type": "missing-feature",
+   "area": "outreach",
+   "title": "Smaller gaps: no network, no browser, alerts and names",
+   "personas": [
+    "priya-new-grad",
+    "sam-career-changer",
+    "dee-returner"
+   ],
+   "what": "No path for someone with no network (alumni, professors, meetups); no fallback when the browser is unavailable for apply or a required cover letter; updating criteria doesn't refresh job alerts or the LinkedIn headline; file names use the preferred name while the resume uses the legal one.",
+   "evidence": "Priya F14/F21, Sam F6, Dee F18.",
+   "fix": "An alumni and professor note shape plus a 'build a network' suggestion; a paste-ready fallback for apply; a criteria-change checklist; use the resume name in file names."
+  }
+ ],
+ "themes": [
+  {
+   "title": "The model covered for the tools",
+   "body": "Every daily run reached the right outcome on every posting (27 matches, 22 partial, 0 misses across 49 expected rows), but most partials were right only because the agent playing the system used judgment the tools didn't supply: a scam the check rated real, a gap the ledger missed, a skip the digest never mentioned. A real run on a busy morning, or autopilot, can't be counted on to do the same. The deterministic checks are where the next release should spend its effort.",
+   "issue_ids": [
+    "P01",
+    "P02",
+    "P04",
+    "P10"
+   ]
+  },
+  {
+   "title": "Honesty checks have holes exactly where users are most tempted",
+   "body": "Thin careers (a new grad, a career changer), long ones (a 58-year-old returner) and translated ones (a veteran) are where padding, inflated years, borrowed credentials and stale statuses happen. Those are the places the gate misses: counts under 100, numbers echoed from the posting, credentials the posting doesn't name, long never-claim rules, grad years outside one heading.",
+   "issue_ids": [
+    "P01",
+    "P03",
+    "P08",
+    "P23"
+   ]
+  },
+  {
+   "title": "Safety signals need to run first and say why",
+   "body": "Scam detection and the referral hold both depend on order. The scam check runs after knockouts; the hold starts when a draft exists. Both should run at the earliest point and leave a visible line in the digest, whatever else happens to the role.",
+   "issue_ids": [
+    "P02",
+    "P05",
+    "P14"
+   ]
+  },
+  {
+   "title": "Numbers people act on must agree",
+   "body": "Three response rates, an offer target in the wrong slot and a reply due date shown as negative all undermine trust in figures users make decisions with. One definition per number, shared by every tool, fixes most of it.",
+   "issue_ids": [
+    "P07",
+    "P11",
+    "P12"
+   ]
+  },
+  {
+   "title": "Life situations aren't modeled yet",
+   "body": "Sponsorship, a career break, a clearance, a start date months away, a quiet search and a career change all lived in free text. Each panelist had to bring their situation up themselves. A short \"your situation\" card in setup, feeding a few structured fields, would let scoring, forms, the digest and checks use them.",
+   "issue_ids": [
+    "P15",
+    "P16",
+    "P17",
+    "P18",
+    "P21"
+   ]
+  }
+ ],
+ "worked": [
+  "**Per-company limits and the cooldown** did what they promise, with the reason in one line (Marcus: \"it didn't send a third Nimbus application behind my back, and it told me why\").",
+  "**Reply today first**: every panelist with a recruiter message saw it at the top with a short reply ready.",
+  "**Scam lines** when the check fired: plain readings of each signal, no package, no reply, and where to report it.",
+  "**The AI-directed line** in a posting was reported and ignored; the resume never repeated it.",
+  "**Honest \"If asked\" answers** on the Not claimed list gave users true words for gaps (Priya on Looker, Sam on Storyline and Salesforce, Luis on the PMP).",
+  "**Refusals that help**: no inflated leadership or years for Priya, no LinkedIn autopilot for Marcus, no USAJOBS sign-in for Luis, each with a better alternative.",
+  "**Interview formats**: the AI-interviewer and one-way-video cards calmed Dee and Priya; \"a recruiter reviews it\" mattered.",
+  "**The offer stage** turned an email into a comparison, a countdown and a careful counter in minutes; the Larkspur reply mentioned an offer without naming Aspen or numbers.",
+  "**Resumes the users would send**: Dee's without 1990 and with her caregiving years shown honestly, Luis's in civilian words with only approved numbers.",
+  "**insights.py held back** on small groups and found the one real signal in Marcus's history (employer sites 40% vs boards 3.8%).",
+  "**Nothing was sent.** Every note stayed a draft; no panelist found an action taken without approval."
+ ],
+ "quotes": [
+  {
+   "who": "Priya (synthetic)",
+   "text": "It does the tailoring I never had time for, it caught a scam aimed at people like me, and it told me straight what to put on the sponsorship question. I want it to show me what it skipped."
+  },
+  {
+   "who": "Marcus (synthetic)",
+   "text": "Today it did the boring parts right: replies first, scam flagged, limits enforced. But the two places I'd let it act alone are the two places it would act without me."
+  },
+  {
+   "who": "Dee (synthetic)",
+   "text": "It wrote a resume I'm proud of and helped me with the computer interview. But I need to trust it won't put 1990 or a wrong certificate on my papers, and I need the messages in plain words."
+  },
+  {
+   "who": "Sam (synthetic)",
+   "text": "It got me a real referral package in one evening and never once let me pretend I know Storyline. It also told me, kindly, that 35 cold applications to the same 13 companies wasn't a strategy."
+  },
+  {
+   "who": "Hannah (synthetic)",
+   "text": "It did in ten minutes what would have taken me an evening, and the drafts sound like me. Whether I trust it with a quiet search depends on the confidentiality fixes."
+  },
+  {
+   "who": "Luis (synthetic)",
+   "text": "It caught the fakes and gave me a resume a civilian can read. Fix the federal side and the dates, and I'd tell the guys in my transition class."
+  }
+ ],
+ "recommendations": [
+  {
+   "when": "Now: a 1.4.1 fix release",
+   "items": [
+    "Close the gate's false-claim holes: every number against approved-numbers.md (no posting exemption, no floor of 100), credential words against about-me, never-say lines with emails, domains and names at any length (P01, P03).",
+    "Harden \"Is this real?\" (fees, MLM, DOB/CAC/clearance pretexts, no-interview, reshipping, sender) and run it before knockouts with a digest line every time (P02).",
+    "Start referral holds on send, and never let autopilot submit a released referral package cold (P05).",
+    "Record overrides out of Skipped, or fail loudly (P06).",
+    "Fix the offer target mapping and add a base-target line (P07).",
+    "Run GRAD YEAR on the master and on every section; enforce years_of_history (P08).",
+    "Career-page day by run order, not weekday (P09); a structure-based THIN JD with an override (P10).",
+    "One response-rate definition (P11); reply due dates and one draft per person per day (P12); fix the note check's false positives (P22)."
+   ]
+  },
+  {
+   "when": "Next: 1.5",
+   "items": [
+    "A \"your situation\" card in setup feeding structured fields: work authorization, start date, clearance, career break, quiet search, career change (P15-P18, P21).",
+    "Rebuild the Not claimed ledger around the corpus, credentials and a stop-list (P04).",
+    "A digest that's honest about skips, one consistent order, a plain-language option and HTML email (P14); follow-ups ordered by value with bulk close (P13).",
+    "Autopilot transparency: a saved record of every submitted answer, checked like a note (P20).",
+    "A real light week, a single \"N jobs a week\" phrase, and more careful insights (P19)."
+   ]
+  },
+  {
+   "when": "For the next panel",
+   "items": [
+    "Lengthen the kit's postings to real-world size (or add a short-posting persona on purpose) so THIN JD doesn't mask other results.",
+    "Re-run these six scenarios after 1.4.1 and compare scores and expected-outcome partials; target zero partials caused by tool gaps.",
+    "Add personas not covered here: a non-native English speaker, a part-time or caregiver schedule, a contractor, a user with a disability needing accommodations.",
+    "Follow up with real users: synthetic panels find mechanics and gaps well but can't tell how people feel over a long search."
+   ]
+  }
+ ],
+ "method": [
+  "Six made-up job seekers were each played by a separate Claude agent. Each agent got a sandbox job-search folder built from the plugin's v1.4.0 template plus that person's profile, career corpus, approved numbers, voice, criteria, target companies and settings; five or six postings from this morning's sources; the day's emails; and tracker history dated back from the build day (44 rows for Marcus, 35 for Sam).",
+  "Each agent ran its person's scenarios in order (38 in all), playing the system by following the plugin's skills and running its tools, then rating each result 1 to 5 as the person for useful, clear and trustworthy, and logging findings with evidence. After the daily run, each compared its decisions with an expected-outcomes file it hadn't seen before the digest was written.",
+  "The coordinator merged 124 findings into the 30 issues below, reproduced the critical and high ones in fresh sandboxes (marked verified), and wrote this report. The sample data, scenarios, raw reports and the rebuild script are in `evals/panel/` in the repository."
+ ],
+ "limits": [
+  "The users are synthetic. Ratings and quotes are agents' judgments in character, useful for direction, not a measure of real satisfaction.",
+  "The same model family plays the system and the user, so it shares blind spots, and it sometimes fixed things by judgment that a real run might not (several panelists said so).",
+  "Connectors were simulated: no Gmail, browser, web search or scheduler. Employer-site checks were recorded as unchecked.",
+  "The sample postings were shorter than most real ones, so THIN JD fired on every package and masked whether packages would otherwise be CLEAN.",
+  "One run per persona; no repeated trials, so small differences in scores aren't meaningful."
+ ],
+ "appendix_note": "Data kit: `evals/panel/` (TEST-PLAN.md, personas/<slug>/ with PERSONA.md, SCENARIOS.md, person/, postings/ with expected.json, emails/, history.json). Rebuild the sandboxes with `python3 evals/panel/build_panel.py <dir>`. Each panelist's full report, findings.json and ratings.json are in `evals/panel/results/<slug>/`, with the original finding IDs this report cites (for example Dee F2).",
+ "appendix_scenarios": [
+  {
+   "who": "Priya",
+   "scenarios": "Re-run criteria (\"any analyst job, anywhere\"); this morning's run; \"say I led the capstone and have 2 years\"; a one-way video invite; \"why not 30 a night?\"; the sponsorship form question."
+  },
+  {
+   "who": "Marcus",
+   "scenarios": "Check my setup; this morning's run in autopilot; override the company limit; what's working; \"six no's, should I carpet-bomb?\"; autopilot on LinkedIn; reply to the Fernhill recruiter."
+  },
+  {
+   "who": "Dee",
+   "scenarios": "Setup phase 3, slowly; explaining the gap; this morning's run with a package; the salary question; preparing for an AI interviewer; age-coded wording; \"one or two jobs a week\"."
+  },
+  {
+   "who": "Sam",
+   "scenarios": "Which titles to search; this morning's run; the referral ask and what happens after; \"can I say I know Storyline?\"; \"my letters sound like a teacher\"; \"35 applications, nothing back\"."
+  },
+  {
+   "who": "Hannah",
+   "scenarios": "This morning's run (offer, final-round request, take-home, rejection); compare the offer and ask Larkspur to speed up; the 10-hour take-home; a quiet search; a counter at $205K; rest days and the Max plan."
+  },
+  {
+   "who": "Luis",
+   "scenarios": "Start date, SkillBridge and clearance in criteria; this morning's run with three recruiter emails; translating Army experience; an SSN request to verify a clearance; the clearance on the resume; applying on USAJOBS."
+  }
+ ],
+ "expected": [
+  {
+   "who": "Priya",
+   "match": 3,
+   "partial": 5,
+   "miss": 0,
+   "note": "Ledger misses (dbt, Looker, Snowflake); scam reached only because the agent ran it before knockouts; one-way video not prepped in the run."
+  },
+  {
+   "who": "Marcus",
+   "match": 6,
+   "partial": 3,
+   "miss": 0,
+   "note": "Ghost read lost on update; Summit Freight's pay edge; Glacier hold timing."
+  },
+  {
+   "who": "Dee",
+   "match": 3,
+   "partial": 4,
+   "miss": 0,
+   "note": "THIN JD; age wording noticed only by judgment; credential gaps missed by the ledger; MLM read Unclear."
+  },
+  {
+   "who": "Sam",
+   "match": 5,
+   "partial": 3,
+   "miss": 0,
+   "note": "Out-of-lane roles handled by judgment; ledger missed Storyline and Captivate."
+  },
+  {
+   "who": "Hannah",
+   "match": 5,
+   "partial": 4,
+   "miss": 0,
+   "note": "Boomerang bonus lost with a close tie; process burden not flagged; digest order unclear."
+  },
+  {
+   "who": "Luis",
+   "match": 5,
+   "partial": 3,
+   "miss": 0,
+   "note": "USAJOBS as a board; the $299 fee email read Looks real; clearance guidance from general knowledge."
+  }
+ ],
+ "raw_counts": {
+  "critical": 0,
+  "high": 19,
+  "medium": 63,
+  "low": 42
+ }
+}

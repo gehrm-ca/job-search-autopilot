@@ -12,7 +12,7 @@ import datetime as dt, json, random, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, TRACKER, RUNLOG, load_config, read_csv  # noqa: E402
+from common import is_application, responded, ROOT, TRACKER, RUNLOG, load_config, read_csv  # noqa: E402
 
 TEMPLATE = Path(__file__).resolve().parent / "dashboard_template.html"
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -65,6 +65,7 @@ def find_guide(company):
 def derive_today(rows):
     """Fallback when the daily run has not written data/today.json."""
     ready = [r for r in rows if r.get("status") in ("Package ready", "Ready to submit", "Shortlisted")
+             and not r.get("referral_status") == "drafted"
              and not (r.get("referral_status") == "asked" and (r.get("hold_until") or "") > dt.date.today().isoformat())]
     ready.sort(key=lambda r: -float(r.get("score") or r.get("fit") or 0))
     apply = [{"id": r["id"], "company": r["company"], "role": r["role"], "fit": r.get("fit", ""),
@@ -104,7 +105,7 @@ def payload():
         "last_run": runs[-1]["date"] if runs else cfg.get("last_run", ""),
         "notifications": cfg.get("notifications", {}),
         "setup": [{"key": k, "label": label, "say": say, "done": bool(setup.get(k))} for k, label, say in SETUP_PHASES],
-        "rows": rows,
+        "rows": [dict(r, responded=responded(r), is_app=is_application(r)) for r in rows],
         "runs": runs[-60:],
         "today": today,
         "digests": [{"name": p.stem, "path": f"digests/{p.name}"} for p in digests],
@@ -114,8 +115,12 @@ def payload():
 
 def next_steps(rows):
     """Replies waiting, then follow-ups by stage (tracker.py), for the Follow-ups block."""
-    out = [{"company": r["company"], "role": r["role"], "kind": "reply", "days": None, "unit": "d",
-            "text": "message waiting for your reply since " + r["reply_due"]} for r in rows if r.get("reply_due")]
+    try:
+        from tracker import reply_items
+        out = [{"company": i["company"], "role": i["role"], "kind": "reply", "days": i["days"], "unit": "d",
+                "text": "message waiting for your reply: " + i["when"]} for i in reply_items(rows)]
+    except Exception:
+        out = []
     try:
         from tracker import followup_items
         short = {"nudge": "since applying: a nudge is drafted if you have a contact",

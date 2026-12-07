@@ -10,6 +10,8 @@
                                 --url U --employer found|not_found|unchecked] [--json]
                                                                 "Is this real?": Looks real / Unclear / Likely ghost /
                                                                 Possible scam, with each signal and its innocent reading
+  python3 tools/checks.py resume <resume-file.md | .docx>       one resume on its own (the master resume in setup):
+                                                                numbers, credentials, dates that show age, never-say
   python3 tools/checks.py ledger <applications/Dir> [--write]   posting terms the corpus doesn't back: the package's
                                                                 "Not claimed" list (--write adds missing ones to trace.md)
   python3 tools/checks.py package <applications/Dir> [...]      full gate: posting captured + direct link + numbers +
@@ -17,6 +19,7 @@
                                                                 + DATE DASH + TRAP + NEVER (resume, letter and notes)
                                                                 + LEDGER / CLAIMED (Not claimed list) + LEGIT (scams)
                                                                 + AI TELL (machine-sounding phrases) + GRAD YEAR
+                                                                + OLD ROLE + CRED (credentials you don't hold)
   python3 tools/checks.py note <file.txt> --channel connection|message|inmail|email|comment
                                                                 length, placeholders, stale day words, doubled text,
                                                                 banned phrases, unapproved numbers, promised attachments
@@ -53,24 +56,46 @@ UNIT_WORDS = (r"years?|months?|weeks?|days?|hours?|people|persons?|employees?|en
               r"partners?|vendors?|suppliers?|stores?|sites?|locations?|offices?|cities|countries|states|markets?|"
               r"regions?|languages?|teams?|squads?|direct reports|reports?|staff|headcount|skus?|products?|"
               r"features?|releases?|launches?|projects?|programs?|stakeholders?|stakeholder groups?|developers?|"
-              r"vehicles?|units?|beds?|facilities|schools?|transactions?|orders?|applications?|tickets?|cases?|calls?")
+              r"vehicles?|units?|beds?|facilities|schools?|transactions?|orders?|applications?|tickets?|cases?|calls?|"
+              r"warehouses?|clinics?|hospitals?|practices?|providers?|physicians?|doctors?|visits?|appointments?|"
+              r"soldiers?|sailors?|airmen|marines?|troops|personnel|parts|line items|items?|containers?|shipments?|"
+              r"routes?|branches|campuses|classrooms?|courses?|modules?|lessons?|events?|attendees?|volunteers?|"
+              r"donors?|agents?|reps?|representatives?|associates?|contractors?|services?|microservices?|systems?|"
+              r"servers?|clusters?|databases?|apps?|dashboards?|workflows?|campaigns?|deals?|leads?|hires?|"
+              r"interviews?|candidates?|merchants?|sellers?|drivers?|restaurants?|properties|homes?|buildings?|"
+              r"plants?|factories|machines?|robots?|devices?|sensors?|counties|districts?|agencies|departments?|"
+              r"divisions?|brands?|books?|articles?|papers?|patents?|publications?|grants?|components?|squadrons?|"
+              r"companies|platoons?|battalions?|brigades?|shifts?|lanes?|carriers?|trucks?|aircraft|ships?|"
+              r"models?|experiments?|tests?|surveys?|studies|reports?|sections?|cohorts?|workshops?|sessions?")
 NUM = r"\d[\d,]*(?:\.\d+)?"
+ADJ = r"(?!(?:years?|months?|weeks?|days?|hours?)\b)"   # "14 years building" is 14 years, not 14 buildings
 TOKEN_RE = re.compile(
-    rf"(?<![\w.])"
+    rf"(?<![\w.])(?<![A-Za-z]-)"
     rf"(?:"
-    rf"[~≈]?\s?[+\-]?\$?\s?{NUM}\s?(?:[–\-]\s?\$?{NUM})?\s?(?:%|pp\b|percentage points|[MBK]\b|x\b|×)"   # 38%, $5M, +10pp, $18–20M, 3x
+    rf"[~≈]?\s?(?:[+\-](?=[\d$]))?\$?\s?{NUM}\s?(?:[–\-]\s?\$?{NUM})?\s?(?:%|pp\b|percentage points|[MBK]\b|x\b|×)"   # 38%, $5M, +10pp, $18–20M, 3x (a bullet's "- " is not a sign)
     rf"|[~≈]?\s?\$\s?{NUM}(?:\s?[–\-]\s?\$?{NUM})?[MBKk]?\b"                                              # $200M, $900k, $1.8M
-    rf"|[~≈]?\s?{NUM}\+?\s?[–\-]?\s?(?:[a-z][a-z\-]*\s)?(?:{UNIT_WORDS})\b"                                 # 12 weeks, 50-vehicle, 120 total staff
+    rf"|[~≈]?\s?{NUM}\+?\s?[–\-]?\s?(?:{ADJ}[a-z][a-z\-]*\s)?(?:{UNIT_WORDS})\b"                                 # 12 weeks, 50-vehicle, 120 total staff
     rf"|#\s?{NUM}\b"                                                                                        # #18
     rf"|{NUM}\s?%\s?(?:→|->|to)\s?{NUM}\s?%\+?"                                                            # 20% → 30%+
     rf")", re.I)
+SPELLED = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                                     "fifteen sixteen seventeen eighteen nineteen twenty".split())}
+SPELLED.update({"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+                "a hundred": 100, "a dozen": 12, "dozen": 12, "a couple of": 2})
+# spelled-out counts are claims only before a count noun or "years"/"months" ("one" only before years or months)
+_SP_UNITS = UNIT_WORDS.replace("years?|months?|weeks?|days?|hours?|", "")
+SPELLED_RE = re.compile(
+    r"(?<![\w-])((?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
+    r"seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|a hundred|a dozen|dozen|"
+    rf"a couple of))(\+)?\s(?:[a-z][a-z\-]*\s)?((?:years?|months?)|(?:{_SP_UNITS}))\b"
+    r"|(?<![\w-])(one)()\s((?:years?|months?))\b", re.I)
 HEDGE_RE = re.compile(r"(~|≈|\babout\b|\broughly\b|\bapproximately\b|\baround\b|\bnearly\b|\bclose to\b|\bsome\b|\bover\b|\bmore than\b|\bunder\b|\bless than\b|-ish\b|\bor so\b)", re.I)
 YEAR_RE = re.compile(r"^(19|20)\d\d$")
 
 def core(tok: str) -> str:
     """Normalise a raw token to a comparable core: strip $ + ~ commas, en-dash→hyphen, lowercase; durations keep their unit, counts keep only the number."""
     t = tok.lower().replace(",", "").replace("–", "-").replace("≈", "").replace("~", "").strip()
-    m = re.match(rf"^\+?(\d[\d.]*)\+?\s?-?\s?(?:[a-z][a-z\-]*\s)?({UNIT_WORDS})$", t, re.I)
+    m = re.match(rf"^\+?(\d[\d.]*)\+?\s?-?\s?(?:{ADJ}[a-z][a-z\-]*\s)?({UNIT_WORDS})$", t, re.I)
     if m:
         n, u = m.group(1), re.sub(r"s$", "", m.group(2))
         return f"{n} {u}" if u in ("year", "month", "week", "day", "hour") else n
@@ -84,9 +109,15 @@ def tokens(text: str):
         c = core(raw)
         if YEAR_RE.match(c):            # bare years
             continue
-        if re.fullmatch(r"\d{1,2}", c) and not re.search(r"[%$mbkx]", c):   # small bare counts: weak signal, skip
+        if c in ("0", "1"):              # "1 team", "0 incidents": no claim worth checking
             continue
         out.append((raw, c, m.start()))
+    for m in SPELLED_RE.finditer(text):   # "five years of experience", "twelve direct reports"
+        word, unit = (m.group(1) or m.group(4)), (m.group(3) or m.group(6))
+        n = SPELLED[word.lower()]
+        unit = unit.lower()
+        c = f"{n} year" if unit.startswith("year") else (f"{n} month" if unit.startswith("month") else str(n))
+        out.append((m.group(0), c, m.start()))
     return out
 
 # ---------- canonical set ----------
@@ -114,16 +145,29 @@ def load_canonical():
 # Timeframes that appear in questions about a new job ("what does the first 90 days look like?").
 ASK_TIMEFRAMES = {"30 day", "60 day", "90 day", "100 day", "6 month", "1 year"}
 
-def check_numbers(path: Path, approved, estimates, jd_cores=frozenset()) -> list[str]:
-    """jd_cores: numbers that appear in the package's job-description.md — quoting the JD back is fine."""
+# A number copied from the posting is fine only where it describes the employer ("your team of eight", "the role's
+# 6,000 parts"), never as the owner's own claim: "2 years of experience" passes the gate only if it's approved.
+YOUR_CTX_RE = re.compile(r"\b(you|your|you're|you are|the role|this role|the team|the position|the posting|they|their)\b", re.I)
+MINE_CTX_RE = re.compile(r"\b(I|I've|I'm|I'd|my|me|we|our)\b")
+TIME_UNIT_RE = re.compile(r" (?:hour|day|week|month)$")
+
+
+def check_numbers(path: Path, approved, estimates, jd_cores=frozenset(), skip_time=False, extra=frozenset()) -> list[str]:
+    """jd_cores: numbers in the package's job-description.md, allowed only where the sentence is about the employer.
+    skip_time: notes (scheduling and scope asks name hours, days and weeks). extra: numbers allowed for this file
+    (an 'Allowed:' line in trace.md, the package's row in data/offers.csv)."""
     text = read_text(path)
     findings = []
     seen = set()
     for raw, c, pos in tokens(text):
-        if c in seen or c in jd_cores:
+        if c in seen or c in extra or (skip_time and TIME_UNIT_RE.search(c)):
             continue
         seen.add(c)
         ctx = text[max(0, pos - 30):pos]
+        if c in jd_cores:
+            sent = re.split(r"(?<=[.!?\n])\s*", text[max(0, pos - 160):pos])[-1]
+            if YOUR_CTX_RE.search(sent) and not MINE_CTX_RE.search(sent):
+                continue
         if c in ASK_TIMEFRAMES and re.search(r"\bfirst\s*$", ctx, re.I):
             continue                 # "the first 90 days" is a question about the job, not a claim
         if c not in approved:
@@ -146,6 +190,7 @@ DIRECT = [
     r"^https?://[^/]+/(?:careers|jobs|job|positions|openings|opportunities)/[^?#]*?(?:\d{4,}|[0-9a-f]{8}-[0-9a-f]{4})",  # employer ATS with an id
     r"^https?://[^/]+/[^?#]*/(?:job|jobs|position|opening|posts?|listing)s?/[^/?#]+/?$",   # employer page with a slug under /jobs/
     r"^https?://[^/]+/[^?#]*/(?:openings|positions|listing|posts?)/(?:[^/?#]+/)*[a-z0-9]+(?:-[a-z0-9]+){2,}/?$",  # …/openings/…/multi-word-slug/
+    r"^https?://[^/]+/(?:careers|jobs|job|positions|openings|join-us|work-with-us)/[a-z0-9]+(?:-[a-z0-9]+)+/?$",   # /careers/<slug>
 ]
 SEARCH = [r"/search/?(?:$|\?|#)", r"[?&](?:q|query|search|keywords|keyword)=", r"/jobs/?\?", r"/careers/?\?"]
 INDEX  = [r"^https?://[^/]+/?$", r"^https?://[^/]+/(?:careers|jobs|join(?:-us)?|work-with-us|company/careers|about/careers)/?(?:$|#)",
@@ -163,6 +208,8 @@ def classify_link(url: str) -> str:
         return "direct_jd"
     if re.search(r"[?&](?:gh_jid|ashby_jid)=[0-9a-f-]{6,}", u, re.I):   # employer page embedding one Greenhouse/Ashby posting
         return "direct_jd"
+    if re.search(r"^https?://(?:[a-z]{2,3}\.)?indeed\.com/(?:viewjob|rc/clk|m/viewjob)\?(?:[^#]*&)?jk=[0-9a-f]{8,}", u, re.I):
+        return "direct_jd"   # one Indeed posting (still a board: confirm at the employer)
     if any(re.search(p, u, re.I) for p in SEARCH):
         return "search_url"
     if any(re.search(p, u, re.I) for p in INDEX):
@@ -178,7 +225,8 @@ BOARD_HOSTS = ("linkedin.com", "indeed.com", "glassdoor.com", "ziprecruiter.com"
                "careerbuilder.com", "dice.com", "wellfound.com", "angel.co", "builtin.com", "otta.com",
                "welcometothejungle.com", "google.com", "jooble.org", "talent.com", "adzuna.com", "snagajob.com",
                "flexjobs.com", "remote.co", "weworkremotely.com", "remoteok.com", "themuse.com", "hired.com",
-               "jobright.ai", "simplify.jobs", "handshake.com", "joinhandshake.com", "usajobs.gov", "idealist.org")
+               "jobright.ai", "simplify.jobs", "handshake.com", "joinhandshake.com", "idealist.org")
+# usajobs.gov is the federal government's own application site: the employer, not a board
 ATS_HOSTS = ("greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "myworkdaysite.com", "workday.com",
              "smartrecruiters.com", "icims.com", "workable.com", "jobvite.com", "bamboohr.com", "rippling.com",
              "successfactors.com", "taleo.net", "oraclecloud.com", "paylocity.com", "dover.com", "breezy.hr",
@@ -212,7 +260,11 @@ HISTORY = ("resume/career-corpus.md", "resume/master-resume.md", "resume/approve
 WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9+#]*(?:[.\-/][A-Za-z0-9+#]+)*")
 SUFFIXES = ("ations", "ation", "ments", "ment", "ings", "ing", "ies", "ers", "er", "ed", "es", "ly", "s")
 ATS_NAMES = {"greenhouse", "lever", "ashby", "workday", "icims", "smartrecruiters", "taleo", "successfactors", "linkedin"}
-IGNORE = {"pt", "et", "ct", "mt", "pst", "pdt", "est", "edt", "us", "usa", "uk", "eu", "ca", "sf", "nyc", "hq", "am", "ok", "eeo", "ada", "faq"}
+IGNORE = {"pt", "et", "ct", "mt", "pst", "pdt", "est", "edt", "us", "usa", "uk", "eu", "ca", "sf", "nyc", "hq", "am", "ok", "eeo", "ada", "faq",
+          "what", "when", "where", "why", "how", "who", "which", "our", "we", "you", "your", "the", "this", "that", "these", "those"}
+# Work authorization, government and hiring-process words: never skills anyone "doesn't claim"
+NOT_SKILLS_RE = re.compile(r"^(?:opt|stem|stem opt|cpt|ead|h-?1b\d?|h-?4|l-?1|tn|o-?1|e-?verify|green card|gc|usajobs|login\.gov|"
+                           r"dd-?214|gs(?:-\d{1,2})?|ses|wg-?\d+|ofccp|vevraa|eeo|eoe|e-verify|skillbridge|i-9|w-?4)$", re.I)
 REQ_RE = re.compile(r"^(?:[A-Z]{1,4}-?)*[A-Z]*\d{3,}[A-Z0-9-]*$|^LI-")
 GAP_RE = re.compile(r"\b(have not|haven't|has not|not yet|never|no direct|gaps?|new to me|would be learning|rather than claim|"
                     r"can't claim|cannot claim|don't claim|do not claim|only partly|don't have|do not have|is forming)\b", re.I)
@@ -246,7 +298,8 @@ def load_history():
     global _HIST
     if _HIST is None:
         ws = _words(" ".join(read_text(ROOT / n) for n in HISTORY if (ROOT / n).exists()))
-        _HIST = ({_stem(w) for w in ws}, " " + " ".join(w.lower() for w in ws) + " ")
+        parts = [x for w in ws for x in re.split(r"[-/.]", w) if x]
+        _HIST = ({_stem(w) for w in ws} | {_stem(x) for x in parts}, " " + " ".join(w.lower() for w in ws) + " ")
     return _HIST
 
 def jd_terms(jd: str) -> set:
@@ -258,7 +311,7 @@ def jd_terms(jd: str) -> set:
             continue
         if re.fullmatch(r"[A-Z]{2,}[A-Z0-9&-]*s?", w) or re.search(r"[a-z][A-Z]", w) or re.search(r"[0-9+#]", w):
             terms.add(w.lower()); continue
-        if w[0].isupper() and m.start() > 0 and not re.search(r"(^|[.!?:\n•*#>\-|(]\s*)$", jd[max(0, m.start() - 3):m.start()]):
+        if w[0].isupper() and m.start() > 0 and not re.search(r"(^|[.!?:\n•*#>\-|\"“'‘]\s*)$", jd[max(0, m.start() - 3):m.start()]):
             caps_mid.add(w.lower())
         elif w[0].islower():
             lower_seen.add(w.lower())
@@ -443,17 +496,24 @@ SCAM_STRONG = [
     (re.compile(r"\b(?:we|the company)\s+(?:will|'ll)\s+(?:send|mail|issue)\s+(?:you\s+)?a\s+(?:check|cheque)\b|"
                 r"\bdeposit (?:the|a|this) (?:check|cheque)\b|\breimburs\w*\b[^.\n]{0,30}\b(?:equipment|laptop|check|cheque)\b", re.I),
      "a check to deposit or equipment to be reimbursed (the classic fake-check scam)"),
+    (re.compile(r"\b(?:one-time |upfront |small |enrollment |certification |registration )?fee (?:of )?\$\s?\d|"
+                r"\$\s?\d[\d,.]*\s*(?:one-time |upfront |enrollment |certification |registration )?fee\b|"
+                r"\bstarter (?:business )?kit\b[^.\n]{0,40}\$\s?\d|\$\s?\d[\d,.]*[^.\n]{0,20}\bstarter (?:business )?kit\b|"
+                r"\bpay (?:a |the )?\$\s?\d[\d,.]*\b[^.\n]{0,40}\b(?:to (?:start|begin|activate|join|be seen|get started))", re.I),
+     "asks you to pay a fee to start, to join, or to be seen by employers"),
     (re.compile(r"\b(?:gift ?cards?|bitcoin|btc|usdt|crypto(?:currency)? (?:wallet|deposit|payment|account))\b", re.I),
      "mentions gift cards or crypto payments"),
-    (re.compile(r"\b(?:reship(?:ping)?|package (?:forwarding|inspector|handler)|(?:receive|inspect) and (?:forward|reship) packages|"
+    (re.compile(r"\b(?:reship(?:ping)?|relabel\w*|package (?:forwarding|inspector|handler)|(?:receive|inspect) and (?:forward|reship) packages|"
+                r"forward\w* packages|receive packages at your (?:home|address)|process(?:ing)? payments? and forward|"
                 r"payment processing (?:agent|assistant)|money transfer agent|funds? transfer agent|mystery shopper)\b", re.I),
      "reshipping, money-transfer or mystery-shopper work"),
     (re.compile(r"\b(?:commission|earn\w*)\b[^.\n]{0,40}\bper (?:task|order|click|review|rating)\b|"
                 r"\b(?:optimi[sz]e|boost|rate)\s+(?:apps?|products?|hotels?|movies?)\b[^.\n]{0,60}\b(?:earn|commission)", re.I),
      "pay per task or click (the 'task scam' pattern)"),
     (re.compile(r"\b(?:social security number|ssn|bank (?:account|details|login)|routing number|credit card number|"
-                r"(?:copy|photo|picture|scan) of (?:your )?(?:driver['’]?s licen[cs]e|passport|state id))\b", re.I),
-     "asks for your Social Security number, bank details or ID before any offer"),
+                r"date of birth|\bdob\b|(?:copy|photo|picture|scan|image) of (?:your )?(?:driver['’]?s licen[cs]e|passport|state id|"
+                r"common access card|cac|military id|id card)|(?:scan|copy|photo) of (?:your )?cac)\b", re.I),
+     "asks for your Social Security number, date of birth, bank details or an ID scan before any offer"),
 ]
 SCAM_MEDIUM = [
     (re.compile(r"\b(?:telegram|whats ?app|signal app|wechat|text (?:me|us) at|send (?:a|us a) text|google (?:chat|hangouts)|"
@@ -461,8 +521,15 @@ SCAM_MEDIUM = [
      "moves the conversation to a chat app or text", "some small or overseas employers do use chat apps; ask to continue by email or video"),
     (re.compile(r"\b[\w.+-]+@(?:gmail|yahoo|outlook|hotmail|aol|proton(?:mail)?|icloud|gmx|mail)\.(?:com|me|net)\b", re.I),
      "asks you to apply to a free email address", "small businesses sometimes use free email; check the person is listed on the company's own site"),
-    (re.compile(r"\b(?:no interview (?:needed|required|necessary)|without (?:an )?interview|hired (?:immediately|on the spot|same day))\b", re.I),
+    (re.compile(r"\b(?:no interviews? (?:needed|required|necessary)|no interview(?:s)? beyond|without (?:an )?interview|"
+                r"hired (?:immediately|on the spot|same day)|no interviews? required)\b", re.I),
      "hires without an interview", "some seasonal and gig roles do hire this fast"),
+    (re.compile(r"\bdownline\b|\bearn (?:on|from) (?:every |each )?(?:sale|sales|product)s? (?:you and )?(?:your|their) team|"
+                r"\bearn (?:on|from) (?:their|your team's) sales\b|\brecruit (?:others|friends|family|people) (?:to|and)\b|"
+                r"\bunlimited (?:earning|income)\b|\bbe your own boss\b|\bindependent (?:business owner|distributor)\b", re.I),
+     "pays you for recruiting others or selling a starter kit (multi-level marketing)", "some direct-sales companies are legal, but you earn little unless you recruit"),
+    (re.compile(r"\b(?:verify|confirm|validate|check) (?:your )?(?:security )?clearance\b", re.I),
+     "asks to 'verify your clearance' directly", "real cleared employers check through their own security officer, usually after a conditional offer, and never by email"),
 ]
 EASY_MONEY_RE = re.compile(r"\bno (?:prior )?experience (?:needed|required|necessary)\b", re.I)
 BIG_RATE_RE = re.compile(r"\$\s?(\d{2,4})(?:\.\d+)?\s?(?:/|per|an|a)\s?(?:hour|hr|day)\b", re.I)
@@ -684,9 +751,10 @@ GENERIC_TERMS = {
 GENERIC_PREFIX_RE = re.compile(r"^(?:ai|ml|ai/ml|data|cloud|mobile|web|api|saas|b2b|b2c)-[a-z]+$", re.I)
 CODE_RE = re.compile(r"^(?:[a-z]\d{1,2}|v\d+(?:\.\d+)*|\d+(?:\.\d+)*[a-z]?|[a-z]{1,2}-?\d{3,})$", re.I)
 PLACE_RES = [re.compile(r"\b([A-Z][a-z]+(?:\s[A-Z][a-z]+)?),\s*(?:[A-Z]{2}\b|[A-Z][a-z]+)"),
-             re.compile(r"\b(?:in|near|from|based in|located in|offices? in|headquartered in|hub in)\s+"
+             re.compile(r"\b(?:near|based in|located in|offices? in|headquartered in|hub in|relocate to|lives? in)\s+"
                         r"((?:[A-Z][a-z]+)(?:\s[A-Z][a-z]+){0,2})")]
-TOOL_CUE_RE = re.compile(r"\b(experience (?:with|in|using|on)|proficien\w* (?:in|with)|familiar\w* with|knowledge of|"
+TOOL_CUE_RE = re.compile(r"\b(experience|expert\w*|skilled|fluen\w*|preferred|required|a plus|nice to have|or similar|"
+                         r"dashboards?|warehouse|proficien\w* (?:in|with)|familiar\w* with|knowledge of|"
                          r"expertise (?:in|with)|hands-on|such as|e\.g\.|including|using|work(?:ing)? with|certif\w*|"
                          r"licen[cs]\w*|stack|tools?|systems?|software|platforms?|frameworks?|languages?|"
                          r"regulat\w*|compliance|standards?)\b", re.I)
@@ -700,6 +768,9 @@ def generic_term(lw: str) -> bool:
 
 CALENDAR = {"january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november",
             "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+
+
+LINE_PREF_RE = re.compile(r"\b(?:is |are |a )?(?:plus|bonus)\b|\bpreferred\b|\bnice to have\b|\bideally\b", re.I)
 
 
 def requirement_lines(jd_text: str):
@@ -722,10 +793,11 @@ def requirement_lines(jd_text: str):
             found = True
             continue
         if kind:
-            out.append((s, kind))
+            line_kind = "preferred" if kind == "required" and LINE_PREF_RE.search(s) else kind
+            out.append((s, line_kind))
     if not found:
-        out = [(l.strip(), "required") for l in lines if l.strip() and not HEADER_KEY_RE.match(l.strip())
-               and not l.strip().startswith(("#", "|"))]
+        out = [(l.strip(), "preferred" if LINE_PREF_RE.search(l) else "required") for l in lines if l.strip()
+               and not HEADER_KEY_RE.match(l.strip()) and not l.strip().startswith(("#", "|"))]
     return out
 
 
@@ -770,7 +842,8 @@ def ledger_terms(d: Path) -> list[dict]:
                 and not generic_term(lw) and not CODE_IDENT_RE.match(w) and not ("/" in w and "." in w) \
                 and len(lw) > 1 and not (w.isupper() and len(w) >= 8) \
                 and not (plain_word and not TOOL_CUE_RE.search(line)) \
-                and not all(generic_term(x) or _stem(x) in hist_st for x in re.split(r"[/-]", lw) if x)
+                and not all(generic_term(x) or _stem(x) in hist_st for x in re.split(r"[/-]", lw) if x) \
+                and not NOT_SKILLS_RE.match(lw)
             if ok and run and line[toks[i - 1].end():m.start()].strip() == "":
                 run.append(w); continue
             if run:
@@ -781,6 +854,22 @@ def ledger_terms(d: Path) -> list[dict]:
                 run = []
             if ok:
                 run = [w]
+    own = owner_credentials()
+    for line, kind in requirement_lines(text):
+        if not re.search(r"\b(certif\w*|credential|licen[cs]\w*)\b", line, re.I):
+            continue
+        active = bool(re.search(r"\b(active|current|valid)\b", line, re.I))
+        names = [a for a in CRED_ACRONYMS if re.search(r"(?<![\w+-])" + re.escape(a) + r"(?![\w+])", line)]
+        names += [m.group(1) for m in re.finditer(r"\b([A-Z][A-Za-z0-9+]+)\s+(?:certif\w*|licen[cs]\w*)", line)
+                  if m.group(1).lower() not in CRED_STOP and m.group(1) not in names]
+        for n in names:
+            held, lapsed = cred_status(own, n)
+            if held:
+                continue
+            term = (f"active {n}" if active and lapsed else n if n.isupper() or n in CRED_ACRONYMS else f"{n} certification")
+            if term.lower() not in seen:
+                seen.add(term.lower())
+                out.append({"term": term, "kind": kind, "line": line[:160]})
     return out
 
 
@@ -848,23 +937,180 @@ def write_ledger(d: Path) -> list[dict]:
     return missing
 
 
-def check_grad_year(d: Path) -> list[str]:
-    """resume.graduation_year in the config: "auto" (hide years older than 15), "hide" (never show), "show"."""
-    mode = str(load_config().get("resume", {}).get("graduation_year", "auto")).lower()
-    rc = d / "resume-content.md"
-    if mode == "show" or not rc.exists():
-        return []
-    parts = re.split(r"^##\s+EDUCATION.*$", rc.read_text(encoding="utf-8", errors="ignore"), flags=re.M | re.I)
-    if len(parts) < 2:
-        return []
-    edu = re.split(r"^##\s", parts[1], flags=re.M)[0]
-    f = []
-    for m in re.finditer(r"(?<!\d)((?:19|20)\d\d)(?!\d)", edu):
-        year = int(m.group(1))
-        if mode == "hide" or dt.date.today().year - year > 15:
-            f.append(f"  GRAD YEAR  {year} in EDUCATION: your settings leave graduation years off "
-                     f"(resume.graduation_year is {mode!r}); remove it")
+REQ_HEAD_RE = re.compile(r"^#*\s*(what you(?:'ll| will)? (?:bring|need|do|have)|requirements|qualifications|"
+                         r"responsibilities|what we(?:'re)? look(?:ing)? for|duties|about the role|the role|you have|you bring|"
+                         r"must have|minimum|basic qualifications|who you are)\b", re.I | re.M)
+
+
+def complete_posting(body: str) -> bool:
+    """A short posting is still complete when it has a title, a link and a requirements or duties section with bullets."""
+    lines = body.splitlines()
+    has_title = any(l.startswith("# ") for l in lines)
+    bullets = sum(1 for l in lines if re.match(r"\s*(?:[-*•]|\d+[.)])\s+\S", l))
+    return has_title and bool(re.search(r"https?://", body)) and bool(REQ_HEAD_RE.search(body)) and bullets >= 3 \
+        and len(re.sub(r"\s+", " ", body)) >= 300
+
+
+def allowed_numbers(d: Path) -> frozenset:
+    """Numbers this package may use beyond approved-numbers.md: 'Allowed:' lines in trace.md ("Allowed: $205,000
+    (the counter)") and the package company's rows in data/offers.csv (an offer's own figures, a counter)."""
+    out = set()
+    t = d / "trace.md"
+    if t.exists():
+        for m in re.finditer(r"^Allowed:\s*(.+)$", t.read_text(encoding="utf-8", errors="ignore"), re.M | re.I):
+            out |= {c for _, c, _ in tokens(m.group(1))}
+    oc = ROOT / "data" / "offers.csv"
+    if oc.exists():
+        try:
+            _, rows = read_csv(oc)
+        except Exception:
+            rows = []
+        key = d.name.split("_")[0].lower()
+        for r in rows:
+            if similar(r.get("company", "").replace(" ", "_").split("_")[0].lower(), key) < 0.8:
+                continue
+            for col in ("base", "band_min", "band_max", "bonus_target", "equity_total", "signing"):
+                try:
+                    v = float(str(r.get(col) or "").replace(",", "").replace("$", ""))
+                except ValueError:
+                    continue
+                for s in (f"${v:,.0f}", f"${v / 1000:g}K", f"${v / 1000:g}k"):
+                    out |= {c for _, c, _ in tokens(s)}
+    return frozenset(out)
+
+
+# ---------- credentials ----------
+# A credential the owner doesn't hold, or one that lapsed, shown as current is a false claim the posting can't catch
+# when it doesn't name it (a PMP the posting never mentions). Checked against about-me's Certifications line and the
+# corpus's Certifications section.
+# (Acronyms that are also common words or titles in other fields are left out: PE, CSM, CPC, CIA, CMA, SAFe, A+.)
+CRED_ACRONYMS = ("PMP", "CAPM", "PgMP", "PMI-ACP", "CSCP", "CPIM", "CLTD", "CMPE", "FACMPE", "CPA", "CFA", "CFP",
+                 "PHR", "SPHR", "SHRM-CP", "SHRM-SCP", "CISSP", "CISM", "CISA", "CCNA", "CCNP", "CCSP", "CEH", "OSCP",
+                 "RN", "LPN", "PA-C", "CNA", "BCBA", "LCSW", "LPC", "EIT", "ITIL", "PSM", "CPHQ", "RHIA", "RHIT",
+                 "FACHE", "CHFM", "CDL", "FRM", "CAIA", "Security+", "Network+", "LSSGB", "LSSBB", "CQE", "CSSBB",
+                 "CPSM", "CPPB")
+ORG_CERT_RE = re.compile(r"\b(led|drove|achieved|secured|passed|through|obtained|prepared|audits?|for (?:the|our) "
+                         r"(?:company|team|product|plant|site|platform|org\w*|clinic\w*|hospital|practice))\b[^.\n]{0,30}$", re.I)
+CRED_NAME_RE = re.compile(
+    r"\b((?:[A-Z][A-Za-z0-9+]*[ \t-]){0,3}[A-Z][A-Za-z0-9+]*)[ \t-]+(?i:certified|certification|certificate|license|licensed|credential)\b"
+    r"|\b(?i:certified|licensed)[ \t]+(?:in[ \t]+)?((?:[A-Z][A-Za-z0-9+]*[ \t]?){1,4})")
+CRED_STOP = {"the", "a", "an", "and", "or", "of", "in", "board", "state", "professional", "active", "current", "valid",
+             "required", "preferred", "certified", "certification", "license", "licensed"}
+EXPIRED_RE = re.compile(r"\b(expired|lapsed|inactive|retired|former|formerly|previously|until \d{4}|\d{4}\s*[-–]\s*\d{4})\b", re.I)
+
+
+def owner_credentials() -> str:
+    """The owner's certifications and licenses, as one lowercase string with their status words."""
+    parts = []
+    p = ROOT / "profile" / "about-me.md"
+    if p.exists():
+        m = re.search(r"^-\s*Certifications[^:]*:\s*(.+)$", p.read_text(encoding="utf-8", errors="ignore"), re.M | re.I)
+        if m:
+            parts.append(m.group(1))
+        m = re.search(r"^-\s*Security clearance[^:]*:\s*(.+)$", p.read_text(encoding="utf-8", errors="ignore"), re.M | re.I)
+        if m:
+            parts.append(m.group(1))
+    c = ROOT / "resume" / "career-corpus.md"
+    if c.exists():
+        sec = re.split(r"^#+\s*(?:Certifications?|Licen[cs]es?)\b.*$", c.read_text(encoding="utf-8", errors="ignore"), flags=re.M | re.I)
+        if len(sec) > 1:
+            parts.append(re.split(r"^#", sec[1], flags=re.M)[0])
+    return " ".join(parts).lower()
+
+
+def cred_status(own: str, name: str):
+    """(held, expired) for a credential name against the owner's records, judged entry by entry."""
+    entries = [e for e in re.split(r"[;\n]|\s-\s", own) if re.search(r"(?<![\w+])" + re.escape(name.lower()) + r"(?![\w+])", e)]
+    if not entries:
+        return False, False
+    current = [e for e in entries if not EXPIRED_RE.search(e)]
+    return bool(current), not current
+
+
+def credential_claims(text: str):
+    """[(credential words, position)] for acronyms and 'X certified' / 'certified in X' phrases, gap sentences skipped."""
+    out = []
+    keep = "\n".join(l if not GAP_RE.search(l) else " " * len(l) for l in text.split("\n"))
+    for a in CRED_ACRONYMS:
+        for m in re.finditer(r"(?<![\w+-])" + re.escape(a) + r"(?![\w+])", keep):
+            out.append((a, m.start()))
+    for m in CRED_NAME_RE.finditer(keep):
+        if ORG_CERT_RE.search(keep[max(0, m.start() - 50):m.start()]):
+            continue   # "led the plant through ISO 9001 certification": the organization's, not the owner's
+        name = (m.group(1) or m.group(2) or "").strip()
+        words = [w for w in re.split(r"[\s-]+", name) if w and w.lower() not in CRED_STOP]
+        if words:
+            out.append((" ".join(words), m.start()))
+    return out
+
+
+def check_credentials(paths) -> list[str]:
+    own = owner_credentials()
+    f, seen = [], set()
+    for p in paths:
+        text = read_text(p).replace("’", "'")
+        for cred, pos in credential_claims(text):
+            key = (p.name, cred.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            words = [w for w in re.split(r"[\s-]+", cred) if len(w) > 1]
+            status = [cred_status(own, w) for w in words]
+            known = [s for s in status if s[0] or s[1]]
+            if not known:
+                f.append(f"  [{p.name}]  CRED       {cred!r} isn't among your certifications in about-me.md or the corpus: "
+                         "cut it, or add it there if you hold it")
+                continue
+            near_out = text[max(0, pos - 40):pos + len(cred) + 40]
+            if all(not h for h, _ in known) and not EXPIRED_RE.search(near_out):
+                f.append(f"  [{p.name}]  CRED       {cred!r} is expired or lapsed in your records but reads as current here: "
+                         "say 'expired' or leave it off")
     return f
+
+
+# ---------- dates that show age ----------
+ROLE_HEAD_RE = re.compile(r"^###\s+(.+?)::\s*(.+?)\s*$|^###\s+(.+?)\|\s*([A-Za-z]{3,9}\s+\d{4}\s*-\s*(?:[A-Za-z]{3,9}\s+\d{4}|Present))", re.M)
+
+
+def check_resume_dates(text: str, label: str = "") -> list[str]:
+    """GRAD YEAR: a graduation year the settings leave off (resume.graduation_year auto/hide), anywhere in EDUCATION or
+    an 'Earlier experience' line. OLD ROLE: a role that ended more than resume.years_of_history years ago still shown
+    with bullets (it belongs in one undated 'Earlier experience' line)."""
+    rs = load_config().get("resume", {})
+    mode = str(rs.get("graduation_year", "auto")).lower()
+    window = int(rs.get("years_of_history", 15) or 0)
+    now, f, tag = dt.date.today().year, [], (f"[{label}]  " if label else "")
+    if mode != "show":
+        for sec in re.split(r"^##\s+", text, flags=re.M)[1:]:
+            head = sec.splitlines()[0].strip().lower()
+            lines = sec.splitlines()
+            scan = lines if head.startswith(("education", "earlier")) else [l for l in lines if re.match(r"\s*(?:[-*]\s*)?earlier experience", l, re.I)]
+            for l in scan:
+                for m in re.finditer(r"(?<!\d)((?:19|20)\d\d)(?!\d)", l):
+                    year = int(m.group(1))
+                    if mode == "hide" and head.startswith("education") or now - year > (window or 15):
+                        where = "EDUCATION" if head.startswith("education") else "Earlier experience"
+                        f.append(f"  {tag}GRAD YEAR  {year} in {where}: your settings leave years this old off "
+                                 f"(resume.graduation_year is {mode!r}); remove it")
+    if window:
+        blocks = re.split(r"(?=^###\s)", text, flags=re.M)
+        for b in blocks:
+            if not b.startswith("###"):
+                continue
+            head = b.splitlines()[0]
+            years = [int(y) for y in re.findall(r"(?<!\d)((?:19|20)\d\d)(?!\d)", head)]
+            if not years or re.search(r"present|current", head, re.I):
+                continue
+            if now - max(years) > window and any(l.lstrip().startswith(("- ", "* ")) for l in b.splitlines()[1:]):
+                name = re.sub(r"\s*::.*$", "", head.lstrip("# ")).strip()
+                f.append(f"  {tag}OLD ROLE   {name!r} ended {max(years)}, more than {window} years ago (resume.years_of_history): "
+                         "move it to one 'Earlier experience' line without dates")
+    return f
+
+
+def check_grad_year(d: Path) -> list[str]:
+    rc = d / "resume-content.md"
+    return check_resume_dates(rc.read_text(encoding="utf-8", errors="ignore"), rc.name) if rc.exists() else []
 
 
 def check_package(d: Path, approved, estimates) -> list[str]:
@@ -875,8 +1121,9 @@ def check_package(d: Path, approved, estimates) -> list[str]:
     else:
         body = jd.read_text(encoding="utf-8", errors="ignore")
         body_len = len(re.sub(r"\s+", " ", body))
-        if body_len < 1500:
-            f.append(f"  THIN JD    job-description.md is {body_len} chars — looks like an alert snippet or summary, not the fetched posting")
+        if body_len < 1500 and not (complete_posting(body) or "short posting" in allowed_phrases(d)):
+            f.append(f"  THIN JD    job-description.md is {body_len} chars and has no requirements section: looks like an alert "
+                     "snippet or summary. Capture the full posting, or add 'Allowed: short posting (<why>)' to trace.md")
         m = re.search(r"https?://\S+", body)
         cls = classify_link(m.group(0).rstrip(").,") if m else "")
         if cls != "direct_jd":
@@ -884,9 +1131,11 @@ def check_package(d: Path, approved, estimates) -> list[str]:
     if not (d / "trace.md").exists():
         f.append("  MISSING    trace.md (bullet -> corpus block map)")
     jd_cores = frozenset(c for _, c, _ in tokens(jd.read_text(encoding="utf-8", errors="ignore"))) if jd.exists() else frozenset()
+    extra = allowed_numbers(d)
     for p in sorted(d.iterdir()):
         if (p.suffix.lower() in (".docx", ".txt") or p.name.endswith("_note.md")) and not p.name.endswith("_submitted.docx"):
-            for line in check_numbers(p, approved, estimates, jd_cores):
+            letter = bool(re.search(r"cover|letter", p.name, re.I))
+            for line in check_numbers(p, approved, estimates, jd_cores if letter else frozenset(), extra=extra):
                 f.append(f"  [{p.name}]{line}")
     f.extend(check_tailoring(d))
     f.extend(check_date_dashes(d))
@@ -894,6 +1143,7 @@ def check_package(d: Path, approved, estimates) -> list[str]:
     f.extend(check_never_package(d))
     f.extend(check_ledger(d))
     f.extend(check_grad_year(d))
+    f.extend(check_credentials([p for p in sorted(d.iterdir()) if p.is_file() and outgoing(p)]))
     if jd.exists():
         lg = legit_for(d)
         if lg["verdict"] == "Possible scam":
@@ -966,8 +1216,14 @@ BANNED = ["this message finds you well", "this email finds you well", "hope this
           "i wanted to reach out", "as per my", "rockstar", "ninja", "guru"]
 
 
-NEVER_SOURCES = (("profile/about-me.md", r"Never say or claim"), ("profile/style-rules.md", r"Never say"),
-                 ("profile/voice.md", r"Never say"))
+NEVER_SOURCES = (("profile/about-me.md", r"Never say or claim"), ("profile/about-me.md", r"Confidential"),
+                 ("profile/style-rules.md", r"Never say"), ("profile/voice.md", r"Never say"))
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+DOMAIN_RE = re.compile(r"\b(?:[a-z0-9-]+\.)+(?:com|org|net|io|ai|co|gov|edu|us|dev|app)\b", re.I)
+PAREN_NAME_RE = re.compile(r"\(([A-Z][\w'’-]*(?:\s+[A-Z0-9][\w'’-]*){0,4})\)")
+CLAIM_RE = re.compile(r"^(?:never|don't|do not)\s+(?:claim|say|mention|use|name|call|describe|list|imply)\s+(?:that\s+)?(?:i\s+)?(?:to\s+have\s+|to\s+be\s+|having\s+|my\s+|the\s+)?(.+?)(?:[:;.(]|\s+-\s+|$)", re.I)
+RULE_START_RE = re.compile(r"^(?:never|don't|do not|avoid|always|only|keep|use|write|prefer|no more than|at most)\b", re.I)
+REPLACE_RE = re.compile(r"\b(?:say|use|write|prefer|try|instead|rather)\b|→|->", re.I)
 
 
 def never_items():
@@ -990,12 +1246,80 @@ def never_items():
             t = t.lstrip("-* ").strip()
             if not t or t.startswith("("):
                 continue
-            quoted = re.findall(r'["“]([^"”]{2,80})["”]', t)
-            phrases = quoted or ([t.rstrip(".")] if len(t.split()) <= 6 else [])
-            for ph in phrases:
+            for ph in never_phrases(t, confidential=head == "Confidential"):
                 k = ph.lower().strip()
                 if k and k not in seen:
                     seen.add(k); out.append((ph.strip(), name.split("/")[-1]))
+    return out
+
+
+def never_phrases(t: str, confidential: bool = False) -> list:
+    """The words to check in one never-say bullet. Quoted text (later quotes after 'say', 'use' or 'instead' are the
+    replacements, not bans); any email address, web domain or (Parenthesized Name); a short bullet as a phrase;
+    a 'never claim X' rule's X. A Confidential bullet is always checked whole when short."""
+    quoted = [(m.start(), m.end(), m.group(1)) for m in re.finditer(r'["“]([^"”]{2,80})["”]', t)]
+    bans, replacing = [], False
+    for i, (s, e, q) in enumerate(quoted):
+        between = t[quoted[i - 1][1]:s] if i else ""
+        if i and (REPLACE_RE.search(between) or (replacing and re.fullmatch(r"\s*(?:,|or|and|/)\s*", between))):
+            replacing = True
+            continue
+        replacing = False
+        bans.append(q)
+    found = [m.group(0) for m in EMAIL_RE.finditer(t)]
+    found += [m.group(0) for m in DOMAIN_RE.finditer(t) if not any(m.group(0) in x for x in found)]
+    found += [m.group(1) for m in PAREN_NAME_RE.finditer(t)]
+    if bans or found:
+        return bans + found
+    if len(t.split()) <= 8 and not CLAIM_RE.match(t) and not RULE_START_RE.match(t) and not t.rstrip().endswith("."):
+        return [t]           # a short line is a phrase to find; "Never claim P&L ownership" or "Keep it short." is a rule
+    return []
+
+
+def never_claims():
+    """[(pattern, label, source)] for 'Never claim X' rules, short or long: X matched loosely (word stems, a filler
+    word allowed between), and skipped in sentences that name a gap ("I haven't led a team")."""
+    out = []
+    for name, head in NEVER_SOURCES:
+        p = ROOT / name
+        if not p.exists():
+            continue
+        parts = re.split(rf"^##\s+{head}\b.*$", p.read_text(encoding="utf-8"), flags=re.M | re.I)
+        if len(parts) < 2:
+            continue
+        for line in re.split(r"^##\s", parts[1], flags=re.M)[0].splitlines():
+            t = line.strip().lstrip("-* ").strip()
+            if not t or t.startswith("(") or re.search(r'["“]', t):
+                continue
+            m = CLAIM_RE.match(t)
+            if not m:
+                continue
+            for piece in re.split(r",\s*|\s+or\s+|\s+and\s+", m.group(1)):
+                ws = [w for w in re.findall(r"[A-Za-z0-9+#]+", piece) if w.lower() not in ("a", "an", "the", "any", "more", "than")]
+                if not ws or len(ws) > 6 or all(len(w) < 3 for w in ws):
+                    continue
+                pat = r"[\W_]+(?:\w+[\W_]+){0,2}?".join(re.escape(w if len(w) <= 4 else w[:max(4, len(w) - 4)]) + r"\w*" for w in ws)
+                out.append((re.compile(r"(?<!\w)" + pat, re.I), " ".join(ws), name.split("/")[-1]))
+    return out
+
+
+def never_unchecked() -> list:
+    """Never-say bullets no check can catch (long, no quotes, no names, not a 'never claim' rule)."""
+    out = []
+    for name, head in NEVER_SOURCES:
+        p = ROOT / name
+        if not p.exists():
+            continue
+        parts = re.split(rf"^##\s+{head}\b.*$", p.read_text(encoding="utf-8"), flags=re.M | re.I)
+        if len(parts) < 2:
+            continue
+        for line in re.split(r"^##\s", parts[1], flags=re.M)[0].splitlines():
+            t = line.strip()
+            if not t.startswith(("-", "*")):
+                continue
+            t = t.lstrip("-* ").strip()
+            if t and not t.startswith("(") and not never_phrases(t) and not CLAIM_RE.match(t):
+                out.append((t, name.split("/")[-1]))
     return out
 
 
@@ -1021,6 +1345,13 @@ def never_hits(text: str, items, allowed=frozenset()):
         m = re.search(r"(?<!\w)" + re.escape(ph) + r"(?!\w)", text, re.I)
         if m:
             hits.append((ph, src, " ".join(text[max(0, m.start() - 35):m.end() + 25].split())))
+    keep = "\n".join(l if not GAP_RE.search(l) else " " * len(l) for l in text.split("\n"))
+    for rx, label, src in never_claims():
+        if label.lower() in allowed:
+            continue
+        m = rx.search(keep)
+        if m:
+            hits.append((label, src, " ".join(text[max(0, m.start() - 35):m.end() + 25].split())))
     return hits
 
 
@@ -1084,8 +1415,12 @@ def check_note(path, channel, approved, estimates):
         f.append(f"  STALE DAY  {m.group(0)!r}: the note may sit in a queue; say 'I applied' instead")
     low = text.lower()
     for b in BANNED + owner_banned():
-        if b and b in low:
+        if b and re.search(r"(?<!\w)" + re.escape(b) + r"(?!\w)", low):
             f.append(f"  PHRASE     {b!r} (banned phrase)")
+    keep = "\n".join(l if not GAP_RE.search(l) else " " * len(l) for l in text.split("\n"))
+    for rx, label, src in never_claims():
+        if rx.search(keep):
+            f.append(f"  NEVER      {label!r}: your never-say list ({src}) rules this claim out")
     for m in GENERIC_RE.finditer(text):
         f.append(f"  GENERIC    {m.group(0)!r}")
     for m in AI_TELL_RE.finditer(text):
@@ -1093,15 +1428,22 @@ def check_note(path, channel, approved, estimates):
     words = low.split()
     for k in range(8, 3, -1):
         grams = [" ".join(words[i:i + k]) for i in range(len(words) - k + 1)]
+        grams = [g for g in grams if not re.search(r"\d", g)]   # two time windows on one day aren't a doubled phrase
         dup = next((g for g in grams if grams.count(g) > 1), None)
         if dup:
             f.append(f"  DOUBLED    {dup!r} appears twice"); break
-    if PROMISE_RE.search(text):
-        f.append("  ATTACHMENT the text promises a file: attach it before sending (or cut the line)")
     if text.count("?") > 2:
         f.append(f"  ASKS       {text.count('?')} questions; keep one clear ask")
-    f.extend(check_numbers(path, approved, estimates))
+    pkg = Path(path).parent.parent if Path(path).parent.name == "notes" else Path(path).parent
+    f.extend(check_numbers(path, approved, estimates, skip_time=True, extra=allowed_numbers(pkg)))
+    f.extend(x.replace(f"[{Path(path).name}]  ", "") for x in check_credentials([Path(path)]))
     return f
+
+
+def note_advisories(path) -> list:
+    """Lines to show with a note check that aren't findings (the note can still go out)."""
+    text = read_text(path)
+    return ["  NOTE       the text promises a file: attach it before sending"] if PROMISE_RE.search(text) else []
 
 
 def take_flag(targets, name, default=""):
@@ -1113,7 +1455,7 @@ def take_flag(targets, name, default=""):
 
 
 def main(argv):
-    modes = ("numbers", "link", "package", "posting", "legit", "ledger", "digest", "note", "never", "guide")
+    modes = ("numbers", "link", "package", "posting", "legit", "ledger", "digest", "note", "never", "guide", "resume")
     if len(argv) < 3 or argv[1] not in modes:
         print(__doc__); return 2
     mode, targets = argv[1], argv[2:]
@@ -1217,6 +1559,9 @@ def main(argv):
             findings = check_note(p, channel, approved, estimates)
         elif mode == "guide":
             findings = check_guide(p, approved, estimates)
+        elif mode == "resume":
+            findings = check_numbers(p, approved, estimates) + check_resume_dates(read_text(p)) + check_credentials([p]) \
+                + check_never_files([p], never_items())
         else:
             findings = check_numbers(p, approved, estimates)
         print(f"{t}: {'CLEAN' if not findings else str(len(findings)) + ' finding(s)'}")
@@ -1224,6 +1569,9 @@ def main(argv):
             print(line)
         if mode == "package":
             for line in package_notes(p):
+                print(line)
+        if mode == "note":
+            for line in note_advisories(p):
                 print(line)
         rc |= bool(findings)
     return rc

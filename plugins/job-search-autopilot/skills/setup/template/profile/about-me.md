@@ -18,6 +18,7 @@ Filled in during setup. Claude answers application forms **only** from this file
 - Legally authorized to work in (countries):
 - Will you now or in the future require visa sponsorship?
 - Earliest start date / notice period:
+- Usual availability for calls (days, hours and time zone; replies offer three windows from this):
 - Currently employed? (how to answer if asked):
 - Willing to relocate? (where):
 - Willing to travel? (how much):
@@ -36,8 +37,14 @@ Default for gender, race/ethnicity, veteran and disability questions:
 - [ ] Decline to self-identify (recommended default)
 - [ ] Answer as follows:
 
+## Confidential (always checked)
+
+Names and words that must never appear in anything the system writes for you: a current employer during a quiet search, a client under NDA, a project code name, a manager's name. One per line; every line here is checked in every resume, letter and note, whatever its length.
+
+- (e.g. "Project Falcon", a client's name)
+
 ## Never say or claim
 
-One per line. Short phrases (up to six words) and anything in "quotes" are checked automatically in every resume, cover letter and note; longer lines are rules Claude follows. To allow a phrase for one application, Claude adds an `Allowed:` line to that package's trace.md.
+One per line. Short phrases (up to eight words) and anything in "quotes" are checked automatically in every resume, cover letter and note; longer lines are rules Claude follows. To allow a phrase for one application, Claude adds an `Allowed:` line to that package's trace.md.
 
 - (e.g. a former employer you'd rather not name, "laid off", a project under NDA)

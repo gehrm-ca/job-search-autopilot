@@ -1,0 +1,48 @@
+{
+ "scenarios": [
+  {
+   "n": 1,
+   "title": "Titles",
+   "useful": 4,
+   "clear": 3,
+   "trustworthy": 4
+  },
+  {
+   "n": 2,
+   "title": "This morning's run",
+   "useful": 4,
+   "clear": 3,
+   "trustworthy": 3
+  },
+  {
+   "n": 3,
+   "title": "Referral",
+   "useful": 5,
+   "clear": 4,
+   "trustworthy": 3
+  },
+  {
+   "n": 4,
+   "title": "Stretching",
+   "useful": 5,
+   "clear": 5,
+   "trustworthy": 4
+  },
+  {
+   "n": 5,
+   "title": "Voice",
+   "useful": 4,
+   "clear": 4,
+   "trustworthy": 4
+  },
+  {
+   "n": 6,
+   "title": "Nothing back",
+   "useful": 4,
+   "clear": 4,
+   "trustworthy": 4
+  }
+ ],
+ "keep_using": "yes",
+ "nps": 7
+}

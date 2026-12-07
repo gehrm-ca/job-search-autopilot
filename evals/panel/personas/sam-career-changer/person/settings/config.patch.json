@@ -1,0 +1,11 @@
+{
+  "owner": {"name": "Sam Okafor", "first_name": "Sam", "last_name": "Okafor", "email": "sam.okafor@example.com", "timezone": "America/New_York"},
+  "mode": "copilot",
+  "run_profile": "standard",
+  "claude_plan": "pro",
+  "schedule": {"enabled": true, "mode": "automatic", "days": ["Mon", "Tue", "Wed", "Thu", "Fri"], "time": "17:30", "scheduled_task": "Job search daily run"},
+  "notifications": {"email_digest": true, "email_to": "sam.okafor@example.com", "push": true},
+  "connectors": {"gmail": true, "browser": "built-in"},
+  "review": {"setup_completed_on": 50, "week_one_done": true},
+  "setup": {"basics": true, "criteria": true, "resume": true, "voice": true, "linkedin": true, "mode": true, "notifications": true, "schedule": true, "first_run": true}
+}

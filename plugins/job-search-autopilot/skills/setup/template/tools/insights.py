@@ -19,10 +19,7 @@ import datetime as dt, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, TRACKER, load_config, read_csv, save_config  # noqa: E402
-
-RESPONDED = {"Screening", "Interviewing", "Final round", "Offer", "Accepted"}
-INTERVIEW_WORDS = ("screen", "interview", "round", "panel", "onsite")
+from common import ROOT, TRACKER, is_application, load_config, read_csv, responded, save_config  # noqa: E402
 
 
 def _date(s):
@@ -30,13 +27,6 @@ def _date(s):
         return dt.date.fromisoformat((s or "")[:10])
     except ValueError:
         return None
-
-
-def responded(r) -> bool:
-    if r.get("status") in RESPONDED:
-        return True
-    notes = (r.get("notes") or "").lower()
-    return r.get("status") in ("Rejected", "Withdrawn", "Declined") and (bool(r.get("interviews")) or any(w in notes for w in INTERVIEW_WORDS))
 
 
 def fit_band(r):
@@ -88,7 +78,7 @@ def analyse(rows, since=None, today=None):
     cfg = load_config().get("insights", {})
     min_n, mature = int(cfg.get("min_sample", 8)), int(cfg.get("mature_after_days", 14))
     today = today or dt.date.today()
-    apps = [r for r in rows if _date(r.get("applied_date"))
+    apps = [r for r in rows if is_application(r) and _date(r.get("applied_date"))
             and (today - _date(r["applied_date"])).days >= mature
             and (not since or _date(r["applied_date"]) >= since)]
     total, resp = len(apps), sum(responded(r) for r in apps)
@@ -128,6 +118,10 @@ def suggest(res):
         g = _comparable(_dim(res, name))
         if len(g) >= 2:
             best, worst = max(g, key=lambda x: x["rate"]), min(g, key=lambda x: x["rate"])
+            if best["responses"] < 2:
+                continue   # one reply is an anecdote, not a pattern
+            if name == "Where it was found" and any("Where you applied" in x for x in s):
+                continue   # usually the same split seen twice (a LinkedIn find is a LinkedIn application)
             if best["rate"] >= 2 * max(worst["rate"], 1) and best["rate"] - worst["rate"] >= 5:
                 s.append(f"{name}: '{best['group']}' got answers {best['rate']}% of the time vs {worst['rate']}% for "
                          f"'{worst['group']}' ({best['n']} and {worst['n']} applications). Lean toward the first.")

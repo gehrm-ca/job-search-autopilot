@@ -1,0 +1,11 @@
+{
+  "owner": {"name": "Luis Ferreira", "first_name": "Luis", "last_name": "Ferreira", "email": "luis.ferreira@example.com", "timezone": "America/Chicago"},
+  "mode": "copilot",
+  "run_profile": "standard",
+  "claude_plan": "pro",
+  "schedule": {"enabled": true, "mode": "automatic", "days": ["Mon", "Tue", "Wed", "Thu", "Fri"], "time": "05:45", "scheduled_task": "Job search daily run"},
+  "notifications": {"email_digest": true, "email_to": "luis.ferreira@example.com", "push": true},
+  "connectors": {"gmail": true, "browser": "built-in"},
+  "review": {"setup_completed_on": 6},
+  "setup": {"basics": true, "criteria": true, "resume": true, "voice": true, "linkedin": true, "mode": true, "notifications": true, "schedule": true, "first_run": true}
+}

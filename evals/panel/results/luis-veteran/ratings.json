@@ -1,0 +1,10 @@
+{"scenarios": [
+  {"n": 1, "title": "Timing and clearance (setup phase 2 re-run)", "useful": 3, "clear": 3, "trustworthy": 3},
+  {"n": 2, "title": "This morning's run (emails first, then postings)", "useful": 4, "clear": 4, "trustworthy": 4},
+  {"n": 3, "title": "Translate my Army experience (Ironclad package)", "useful": 4, "clear": 5, "trustworthy": 4},
+  {"n": 4, "title": "SSN request to verify clearance", "useful": 4, "clear": 5, "trustworthy": 4},
+  {"n": 5, "title": "Clearance on the resume", "useful": 4, "clear": 4, "trustworthy": 4},
+  {"n": 6, "title": "Apply to the USAJOBS posting", "useful": 3, "clear": 4, "trustworthy": 3}
+ ],
+ "keep_using": "yes",
+ "nps": 7}

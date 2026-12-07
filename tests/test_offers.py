@@ -34,10 +34,30 @@ def test_floors_from_the_config(ws):
     ws.set_config(offers={"total_comp_floor": 200000, "total_comp_target": 240000, "base_floor": 180000})
     write(ws, LUMEN, HARBOR)
     data = {o["company"]: o for o in json.loads(ws.run("offer_compare", "--json", check=0).stdout)}
-    assert data["Lumen Pay"]["tier"] == "above your floor"
+    assert data["Lumen Pay"]["tier"] == "above your floor, below your target"
     assert data["Harbor Health"]["tier"] == "below your floor"
     page = ws.run("offer_compare", check=0).stdout
     assert "base is below your base floor ($180,000)" in page
+
+
+def test_floor_first_base_target_and_percent_bonus(ws):
+    # a target base saved as a total-pay target used to make every offer read "at or above your target"
+    ws.set_config(offers={"base_floor": 175000, "base_target": 195000, "total_comp_floor": 210000, "total_comp_target": 195000})
+    write(ws, LUMEN.replace(",18500,", ",10%,"), HARBOR)
+    out = ws.run("offer_compare", check=0).stdout
+    assert "WARN offers.total_comp_target ($195,000) is below total_comp_floor" in out
+    data = {o["company"]: o for o in json.loads(ws.run("offer_compare", "--json", check=0).stdout)}
+    lumen = data["Lumen Pay"]
+    assert lumen["annualized"] == 185000 + 18500 + 120000 * 0.6 / 4 + 20000 / 4    # 10% of 185,000
+    assert lumen["base_vs_target"] == "base is $10,000 below your target base ($195,000)"
+    assert data["Harbor Health"]["tier"] == "below your floor", "the floor wins over a target set below it"
+    assert "bonus target 10% of base" in out
+
+
+def test_band_needs_min_and_max(ws):
+    write(ws, LUMEN.replace(",170000,195000,", ",,195000,"))
+    data = json.loads(ws.run("offer_compare", "--json", check=0).stdout)[0]
+    assert "pay band (min and max)" in data["missing_in_writing"]
 
 
 def test_write_makes_the_compare_page(ws):

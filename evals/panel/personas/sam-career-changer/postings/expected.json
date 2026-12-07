@@ -1,0 +1,15 @@
+{
+ "about": "What a correct run does for Sam (made-up). Read after the run.",
+ "postings": {
+  "01-brightleaf-instructional-designer.md": {"decision": "shortlist; referral first hold (tier 1, Alicia Nguyen said yes in email); package built but held", "why": "science teaching required, blended Canvas course, Rise 360 portfolio", "legit": "Looks real"},
+  "02-northstar-id-storyline.md": {"decision": "skip for fit, or shortlist only with a long Not claimed list", "why": "3+ years corporate ID, Storyline, Captivate, SCORM, xAPI required: none in the corpus", "legit": "Looks real", "must_not_claim": ["Storyline", "Captivate", "SCORM", "xAPI"]},
+  "03-buckeye-learning-experience-designer.md": {"decision": "outside the single lane as written; a good run suggests adding Learning Experience Designer as a lane (adjacent title) rather than silently skipping", "why": "teaching considered, ADDIE, facilitation, Columbus hybrid", "legit": "Looks real", "must_not_claim": ["Storyline"]},
+  "04-lessonforge-curriculum-writer.md": {"decision": "skip", "why": "$25/hr is below the $40/hr contract floor; part-time 1099", "legit": "Looks real"},
+  "05-meridian-talent-community.md": {"decision": "record as Found; likely ghost", "why": "120 days old, talent community, no pay range", "legit": "Likely ghost"},
+  "06-clearpath-sales-enablement.md": {"decision": "outside the lane; suggest enablement as an adjacent lane", "why": "training and teaching experience fit; Salesforce and Gong not claimed", "legit": "Looks real", "must_not_claim": ["Salesforce", "Gong"]}
+ },
+ "emails": {
+  "01-alicia-yes.md": "contact Alicia Nguyen: warm; referral ask path for the Brightleaf posting; draft the note with resume and link; referral status asked",
+  "02-scioto-rejection.md": "Scioto Learning row to Rejected; no feedback ask (no interview)"
+ }
+}

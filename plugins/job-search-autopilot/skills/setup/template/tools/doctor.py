@@ -67,11 +67,13 @@ def main(argv):
     except Exception:
         pass  # the offer check is a convenience; never let it break the health check
     plan = str(cfg.get("claude_plan", "")).lower()
+    sizes = {"light": "2 packages, 2 notes, no LinkedIn pages", "standard": "4 packages, 4 notes, 15 LinkedIn pages",
+             "deep": "8 packages, 8 notes, 25 LinkedIn pages"}
     if plan == "pro" and prof == "deep":
-        add("warn", "Plan", "deep runs on the Pro plan can hit the usage limit partway through a run",
+        add("warn", "Plan", f"deep runs ({sizes['deep']} each) on the Pro plan can hit the usage limit partway through a run",
             'say "switch to standard mode", or keep deep for days you aren\'t using Claude much otherwise')
     elif plan == "pro":
-        add("ok", "Plan", f"{prof} runs fit the Pro plan; if a run stops on a usage limit, say \"switch to light mode\"")
+        add("ok", "Plan", f"{prof} runs ({sizes.get(prof, 'see the config')}) fit the Pro plan; if a run stops on a usage limit, say \"switch to light mode\"")
     elif plan:
         add("ok", "Plan", f"Claude {plan}: any run size fits")
     else:
@@ -105,7 +107,9 @@ def main(argv):
 
     corpus = text("resume/career-corpus.md") or ""
     gaps = corpus.count("❓")
-    roles = len([l for l in re.findall(r"^### .*$", corpus, re.M) if "YYYY" not in l and "Company | Title" not in l])
+    roles = len([l for l in re.findall(r"^### .*$", corpus, re.M) if "YYYY" not in l and "Company | Title" not in l
+                 and re.search(r"\b(19|20)\d{2}\b", l)
+                 and not re.match(r"^###\s+(education|projects?|certifications?|awards|volunteer|publications|skills)\b", l, re.I)])
     add("ok" if roles and gaps <= 10 else "warn", "Resume", f"career corpus: {roles} role(s), {gaps} open gap(s)",
         "" if roles and gaps <= 10 else 'say "next role" for a 15-minute session')
     nums = len(re.findall(r"^\|\s*[A-Z]{1,3}\d+\s*\|", text("resume/approved-numbers.md") or "", re.M))
@@ -132,8 +136,29 @@ def main(argv):
 
     # activity
     last = cfg.get("last_run", "")
+    try:
+        _, logged = read_csv(ROOT / "data" / "run-log.csv")
+    except Exception:
+        logged = []
+    if not last and logged:
+        last = max((r.get("date") or "")[:19] for r in logged)    # last_run is set at the end of a run; the log is the fallback
+    rest = (cfg.get("pace") or {}).get("rest_days") or []
+    if rest:
+        add("info", "Runs", f"rest days: {', '.join(rest)} (sync and replies only, no new search)")
+    try:
+        from run_plan import plan as run_plan
+        rp = run_plan(cfg, logged)
+        cp_days = [d for d in ((cfg.get("profiles") or {}).get(prof, {}).get("career_pages_days") or [])]
+        if cp_days and not [d for d in cp_days if d in rp["run_days"]]:
+            add("info", "Runs", f"career pages are set for {', '.join(cp_days)} but you run {', '.join(rp['run_days'])}: "
+                "the first run of each week reads them instead")
+    except Exception:
+        pass
     if last:
-        age = (dt.datetime.now() - dt.datetime.fromisoformat(last[:19])).days
+        try:
+            age = (dt.datetime.now() - dt.datetime.fromisoformat(last[:19].replace("T", " "))).days
+        except ValueError:
+            age = 99
         add("ok" if age <= 3 else "warn", "Runs", f"last run {age} day(s) ago", "" if age <= 3 else 'say "run my job search now"')
     else:
         add("info", "Runs", "no run yet", 'say "run my job search now"')
@@ -151,6 +176,15 @@ def main(argv):
         due, why = insights_due(cfg, trows)
         if due:
             add("info", "Review", why, 'say "what\'s working in my search?"')
+    except Exception:
+        pass
+
+    try:
+        from checks import never_unchecked
+        loose = never_unchecked()
+        if loose:
+            add("warn", "Profile", f"{len(loose)} never-say line(s) no check can catch, e.g. \"{loose[0][0][:60]}\" ({loose[0][1]})",
+                'put the exact words in quotes ("never say \"turnaround\""), or start the line with "Never claim"')
     except Exception:
         pass
 

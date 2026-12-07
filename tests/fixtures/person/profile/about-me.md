@@ -37,7 +37,7 @@ Default for gender, race/ethnicity, veteran and disability questions:
 
 ## Never say or claim
 
-One per line. Short phrases (up to six words) and anything in "quotes" are checked automatically in every resume, cover letter and note; longer lines are rules Claude follows. To allow a phrase for one application, Claude adds an `Allowed:` line to that package's trace.md.
+One per line. Short phrases (up to eight words) and anything in "quotes" are checked automatically in every resume, cover letter and note; longer lines are rules Claude follows. To allow a phrase for one application, Claude adds an `Allowed:` line to that package's trace.md.
 
 - Brightwater Lending
 - "laid off"

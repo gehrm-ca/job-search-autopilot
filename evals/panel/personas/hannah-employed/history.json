@@ -1,0 +1,15 @@
+{
+ "tracker": [
+  {"company": "Aspen Analytics", "role": "Principal Product Designer", "status": "Final round", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "88", "source": "career page", "legit": "Looks real", "date_found_days_ago": 40, "applied_days_ago": 39, "status_date_days_ago": 5, "last_activity_days_ago": 3, "interviews": "recruiter screen; portfolio review; panel; final"},
+  {"company": "Larkspur Health", "role": "Staff Product Designer", "status": "Interviewing", "applied_via": "referral", "channel": "Referral", "access": "referral", "fit": "90", "source": "referral", "legit": "Looks real", "date_found_days_ago": 30, "applied_days_ago": 29, "status_date_days_ago": 9, "last_activity_days_ago": 8, "interviews": "recruiter screen; hiring manager; panel", "contact": "Theo Grant (recruiter)"},
+  {"company": "Mosaic Travel", "role": "Senior Product Designer", "status": "Interviewing", "applied_via": "ats", "channel": "Cold", "access": "none", "fit": "78", "source": "Google Jobs", "legit": "Looks real", "date_found_days_ago": 21, "applied_days_ago": 20, "status_date_days_ago": 4, "last_activity_days_ago": 2, "interviews": "recruiter screen; hiring manager"},
+  {"company": "Ridgeline Bank", "role": "Staff Designer", "status": "Interviewing", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "80", "source": "career page", "legit": "Looks real", "date_found_days_ago": 33, "applied_days_ago": 32, "status_date_days_ago": 10, "last_activity_days_ago": 7, "interviews": "recruiter screen; panel"},
+  {"company": "Cedar Grove Labs", "role": "Staff Product Designer", "status": "Ghosted", "applied_via": "board", "channel": "Cold", "access": "none", "fit": "76", "source": "LinkedIn", "legit": "Looks real", "date_found_days_ago": 60, "applied_days_ago": 58, "status_date_days_ago": 20, "last_activity_days_ago": 58},
+  {"company": "Brightwell Insurance", "role": "Lead Product Designer", "status": "Applied", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "79", "source": "career page", "legit": "Looks real", "date_found_days_ago": 11, "applied_days_ago": 10, "status_date_days_ago": 10, "last_activity_days_ago": 10}
+ ],
+ "contacts": [
+  {"id": "C001", "name": "Rosa Delgado", "company": "Juniper Health", "title": "VP of Design", "linkedin_url": "linkedin.com/in/rosadelgado-example", "email": "rosa.delgado@example.com", "relationship": "former manager", "tie": "strong", "how_we_know": "My manager at Juniper Health, 2017-2021", "last_contact_days_ago": 150, "status": "", "notes": "Said 'come back any time' when I left"},
+  {"company": "Larkspur Health", "id": "C002", "name": "Theo Grant", "title": "Recruiter", "email": "theo@larkspur.example.com", "relationship": "recruiter", "tie": "", "how_we_know": "Larkspur process", "last_contact_days_ago": 8, "status": "", "notes": ""}
+ ],
+ "runs": [{"date_days_ago": 1, "mode": "copilot", "found": "3", "shortlisted": "1", "packages": "1", "applied": "0", "notes_drafted": "1", "notes": ""}]
+}

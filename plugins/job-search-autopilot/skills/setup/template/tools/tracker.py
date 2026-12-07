@@ -15,11 +15,12 @@
                                                                         per-company limits: OK / LIMIT / SAME REQ / COOLDOWN
   python3 tools/tracker.py replies [--json]                             messages from employers waiting for your reply
   python3 tools/tracker.py apply-events data/events/YYYY-MM-DD.json [--dry-run]   Gmail status sync
-  python3 tools/tracker.py hold <id> --referrer "Name" [--days N]     referral first: hold the package while the ask is out
-  python3 tools/tracker.py referral <id> --status referred|declined|no-reply    record the answer (ends the hold)
+  python3 tools/tracker.py hold <id> --referrer "Name" [--days N] [--sent]   referral first: hold the package (the clock starts when the ask is sent)
+  python3 tools/tracker.py referral <id> --status asked|referred|declined|no-reply   asked = sent (starts the hold); the rest end it
   python3 tools/tracker.py holds [--json]                               held packages: still holding, or apply now
   python3 tools/tracker.py thanks [--json]                              referrers to thank now that the role has an outcome
-  python3 tools/tracker.py log-run --found N --shortlisted N --packages N --applied N --notes "..."
+  python3 tools/tracker.py log-run --mode copilot|autopilot --profile light|standard|deep --found N --shortlisted N
+                                  --packages N --applied N --notes-drafted N [--career-pages yes|no] [--notes "..."]
   python3 tools/tracker.py export-xlsx [out.xlsx]                       needs openpyxl (optional)
 
 Statuses move forward only (a closed outcome always wins); pass --force to move one back by hand.
@@ -29,14 +30,14 @@ import argparse, datetime as dt, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, TRACKER, RUNLOG, read_csv, write_csv, backup, today, now_iso, similar, load_config  # noqa: E402
+from common import is_application, responded as is_responded, ROOT, TRACKER, RUNLOG, read_csv, write_csv, backup, today, now_iso, similar, load_config  # noqa: E402
 
 FIELDS = ["id", "company", "role", "location", "work_model", "salary", "source", "url", "date_found",
           "fit", "access", "score", "status", "status_date", "applied_date", "channel", "contact",
           "next_step", "next_step_due", "last_activity", "interviews", "package",
           "legit", "employer_url", "applied_via", "referrer", "referral_status", "referral_date", "hold_until",
-          "referrer_thanked", "reply_due", "outcome", "notes", "updated"]
-REFERRAL_STATUSES = ("asked", "referred", "declined", "no-reply")
+          "referrer_thanked", "reply_due", "reply_by", "outcome", "notes", "updated"]
+REFERRAL_STATUSES = ("drafted", "asked", "referred", "declined", "no-reply")
 
 # status -> (rank, group). Groups drive the dashboard's pipeline columns.
 STATUSES = {
@@ -110,7 +111,9 @@ def advance(row, status, force=False) -> bool:
     if not force:
         if cur in CLOSED and cur != "Skipped":
             return False
-        if status not in CLOSED and STATUSES[status][0] < STATUSES.get(cur, (0, ""))[0]:
+        if cur == "Skipped" and status not in CLOSED:
+            add_note(row, f"override: was Skipped, moved to {status} at the owner's request")   # recorded, not silent
+        elif status not in CLOSED and STATUSES[status][0] < STATUSES.get(cur, (0, ""))[0]:
             return False
     row["status"], row["status_date"] = status, today()
     if STATUSES[status][0] >= STATUSES["Applied"][0] and status not in ("Skipped",) and not row.get("applied_date"):
@@ -243,8 +246,8 @@ def stats(rows):
         by_status[s] = by_status.get(s, 0) + 1
         g = STATUSES.get(s, (0, "Lead"))[1]
         by_group[g] = by_group.get(g, 0) + 1
-    applied = [r for r in rows if r.get("applied_date")]
-    responded = [r for r in applied if r["status"] in RESPONDED or (r["status"] in CLOSED and "screen" in r.get("notes", "").lower())]
+    applied = [r for r in rows if is_application(r)]
+    responded = [r for r in applied if is_responded(r)]
     monday = dt.date.today() - dt.timedelta(days=dt.date.today().weekday())
     this_week = [r for r in applied if r["applied_date"] >= monday.isoformat()]
     by_channel, by_via = {}, {}
@@ -256,14 +259,15 @@ def stats(rows):
         v = by_via.setdefault(r.get("applied_via") or "not recorded", {"applied": 0, "responded": 0})
         v["applied"] += 1
         v["responded"] += r in responded
-    asked = [r for r in rows if r.get("referral_status")]
+    asked = [r for r in rows if r.get("referral_status") not in ("", None, "drafted")]
     two_weeks = (dt.date.today() - dt.timedelta(days=14)).isoformat()
     return {
         "rejections_14d": sum(1 for r in rows if r.get("status") == "Rejected" and (r.get("status_date") or "") >= two_weeks),
         "referral_asks_this_week": sum(1 for r in asked if (r.get("referral_date") or "") >= monday.isoformat()),
         "replies_due": sum(1 for r in rows if r.get("reply_due")),
         "by_via": by_via,
-        "referrals": {"asked": len(asked), "referred": sum(1 for r in asked if r["referral_status"] == "referred"),
+        "referrals": {"drafted": sum(1 for r in rows if r.get("referral_status") == "drafted"),
+                      "asked": len(asked), "referred": sum(1 for r in asked if r["referral_status"] == "referred"),
                       "holding": sum(1 for r in rows if hold_state(r)[0] == "hold")},
         "legit": {v: sum(1 for r in rows if r.get("legit") == v) for v in ("Unclear", "Likely ghost", "Possible scam")},
         "total": len(rows), "by_status": by_status, "by_group": by_group,
@@ -376,15 +380,21 @@ def company_check(rows, company, role="", url="", exclude_id=""):
     url = (url or "").strip().rstrip("/")
     same_req = [r for r in same if r.get("applied_date") and (
         (url and url in (r.get("url", "").rstrip("/"), r.get("employer_url", "").rstrip("/"))) or (role and similar(r.get("role", ""), role) >= 0.85))]
-    open_now = [r for r in same if r.get("status") in ACTIVE_STATUSES and (r.get("applied_date") or "") >= since_window]
+    open_now = [r for r in same if (r.get("status") in ACTIVE_STATUSES and (r.get("applied_date") or "") >= since_window)
+                or (r.get("status") in ("Package ready", "Ready to submit") and (r.get("date_found") or "") >= since_window)]
     cooldown = [r for r in same if r.get("status") == "Rejected" and (r.get("status_date") or "") >= since_cool
                 and role and similar(r.get("role", ""), role) >= 0.5]
     if same_req:
         verdict, why = "SAME REQ", f"already applied to this role ({same_req[0]['id']}, {same_req[0].get('applied_date')}, {same_req[0]['status']})"
     elif len(open_now) >= max_open:
-        verdict, why = "LIMIT", f"{len(open_now)} open applications at {company} in the last {window} days (limit {max_open})"
+        oldest = min((r.get("applied_date") or r.get("date_found") or today()) for r in open_now)
+        eases = (dt.date.fromisoformat(oldest[:10]) + dt.timedelta(days=window)).isoformat()
+        verdict, why = "LIMIT", (f"{len(open_now)} open or queued at {company} in the last {window} days (limit {max_open}: "
+                                 f"{', '.join(r['id'] + ' ' + r['role'] for r in open_now)}); eases {eases}, or sooner if one closes")
     elif cooldown:
-        verdict, why = "COOLDOWN", f"rejected for a similar role on {cooldown[0].get('status_date')} ({cooldown[0]['role']}); wait {cool} days unless a person invites you"
+        ends = (dt.date.fromisoformat(cooldown[0].get("status_date")[:10]) + dt.timedelta(days=cool)).isoformat()
+        verdict, why = "COOLDOWN", (f"rejected for a similar role on {cooldown[0].get('status_date')} ({cooldown[0]['id']} "
+                                    f"{cooldown[0]['role']}); wait until {ends} unless a person there invites you")
     else:
         verdict, why = "OK", f"{len(open_now)} open application(s) at {company}"
     return {"verdict": verdict, "why": why, "open": [r["id"] for r in open_now], "max_open": max_open}
@@ -399,19 +409,33 @@ def cmd_company(a):
     return 0 if r["verdict"] == "OK" else 1
 
 
-def cmd_replies(a):
+def reply_items(rows):
+    """Messages waiting for the user's reply, most urgent first: their deadline when they gave one, else a day after
+    the message came in (answering within a day is what moves a process)."""
     out = []
-    for r in load():
-        if r.get("reply_due"):
-            d = days_since(r["reply_due"])
-            out.append({"id": r["id"], "company": r["company"], "role": r["role"], "contact": r.get("contact", ""),
-                        "since": r["reply_due"], "days": d})
-    out.sort(key=lambda x: -(x["days"] or 0))
+    for r in rows:
+        if not (r.get("reply_due") or r.get("reply_by")):
+            continue
+        since = r.get("reply_due") or ""
+        waited = days_since(since) if since else None
+        by = r.get("reply_by") or ""
+        left = -days_since(by) if by and days_since(by) is not None else None
+        if left is not None:
+            when = "due today" if left == 0 else (f"due in {left} day(s)" if left > 0 else f"{-left} day(s) past their deadline")
+        else:
+            when = "came in today" if not waited else f"waiting {waited} day(s)"
+        due = by or (dt.date.fromisoformat(since[:10]) + dt.timedelta(days=1)).isoformat() if (by or since) else "9999"
+        out.append({"id": r["id"], "company": r["company"], "role": r["role"], "contact": r.get("contact", ""),
+                    "since": since, "by": by, "days": waited, "days_left": left, "when": when, "due": due})
+    return sorted(out, key=lambda x: x["due"])
+
+
+def cmd_replies(a):
+    out = reply_items(load())
     if a.json:
         print(json.dumps(out, indent=1)); return 0
     for o in out:
-        when = "today" if not o["days"] else f"{o['days']} day(s) ago"
-        print(f"{o['id']}  reply to {o['contact'] or 'the recruiter'} at {o['company']} ({o['role']}): waiting since {when}")
+        print(f"{o['id']}  reply to {o['contact'] or 'the recruiter'} at {o['company']} ({o['role']}): {o['when']}")
     if not out:
         print("no replies waiting")
     return 0
@@ -445,9 +469,10 @@ def cmd_apply_events(a):
             if ev.get(k_ev):
                 row[k_row] = ev[k_ev]
         if ev.get("needs_reply"):
-            row["reply_due"] = ev.get("reply_by") or ev.get("event_date") or today()
+            row["reply_due"] = row.get("reply_due") or ev.get("event_date") or today()   # waiting since
+            row["reply_by"] = ev.get("reply_by") or row.get("reply_by") or ""          # their deadline, if they gave one
         if ev.get("replied"):
-            row["reply_due"] = ""
+            row["reply_due"] = row["reply_by"] = ""
         if ev.get("interview_note"):
             row["interviews"] = (row.get("interviews", "") + "; " if row.get("interviews") else "") + ev["interview_note"]
         tag = f"[sync {ev.get('event_date') or today()}] {ev.get('note', '')}".strip()
@@ -472,6 +497,8 @@ def hold_state(r):
         return "", ""
     who = r.get("referrer") or "your contact"
     st, until = r.get("referral_status"), r.get("hold_until") or ""
+    if st == "drafted":
+        return "hold", f"the ask to {who} is drafted but not sent: send it, then say 'I sent the ask to {who}' (the hold starts then)"
     if st == "referred":
         return "release", f"{who} referred you: apply now and name them as the referral"
     if st in ("declined", "no-reply"):
@@ -486,15 +513,29 @@ def cmd_hold(a):
     row = find(rows, rid=a.id)
     if not row:
         raise SystemExit(f"no row {a.id}")
-    days = a.days if a.days is not None else int(load_config().get("referral_first", {}).get("hold_days", 2))
     row["referrer"] = a.referrer
-    row["referral_status"], row["referral_date"] = "asked", today()
-    row["hold_until"] = (dt.date.today() + dt.timedelta(days=days)).isoformat()
-    add_note(row, f"referral ask out to {a.referrer}; holding until {row['hold_until']}")
+    if a.sent:
+        start_hold(row, a.days)
+        add_note(row, f"referral ask sent to {a.referrer}; holding until {row['hold_until']}")
+        msg = f"held until {row['hold_until']} (referral ask to {a.referrer})"
+    else:
+        row["referral_status"], row["referral_date"], row["hold_until"] = "drafted", "", ""
+        add_note(row, f"referral ask to {a.referrer} drafted; held until it's sent")
+        msg = f"held: the ask to {a.referrer} is drafted; the {hold_days(a.days)}-day hold starts when it's sent " \
+              f"(tracker.py referral {row['id']} --status asked)"
     row["last_activity"], row["updated"] = today(), now_iso()
     save(rows)
-    print(f"{row['id']}: {row['company']} | {row['role']} held until {row['hold_until']} (referral ask to {a.referrer})")
+    print(f"{row['id']}: {row['company']} | {row['role']} {msg}")
     return 0
+
+
+def hold_days(days=None) -> int:
+    return days if days is not None else int(load_config().get("referral_first", {}).get("hold_days", 2))
+
+
+def start_hold(row, days=None):
+    row["referral_status"], row["referral_date"] = "asked", today()
+    row["hold_until"] = (dt.date.today() + dt.timedelta(days=hold_days(days))).isoformat()
 
 
 def cmd_referral(a):
@@ -504,10 +545,12 @@ def cmd_referral(a):
         raise SystemExit(f"no row {a.id}")
     if a.status not in REFERRAL_STATUSES:
         raise SystemExit(f"--status must be one of: {', '.join(REFERRAL_STATUSES)}")
-    row["referral_status"] = a.status
     if a.referrer:
         row["referrer"] = a.referrer
-    if a.status != "asked":
+    if a.status == "asked":
+        start_hold(row, getattr(a, "days", None))   # the ask went out: the hold clock starts now
+    else:
+        row["referral_status"] = a.status
         row["hold_until"] = ""
     if a.status == "referred":
         row["channel"] = "Referral"
@@ -516,7 +559,11 @@ def cmd_referral(a):
     add_note(row, f"referral: {a.status}" + (f" ({row.get('referrer')})" if row.get("referrer") else ""))
     row["last_activity"], row["updated"] = today(), now_iso()
     save(rows)
-    print(f"{row['id']}: {row['company']} | {row['role']} referral {a.status}")
+    extra = f"; held until {row['hold_until']}" if a.status == "asked" else ""
+    print(f"{row['id']}: {row['company']} | {row['role']} referral {a.status}{extra}")
+    if a.status == "referred":
+        print(f"  thank {row.get('referrer') or 'the person who referred you'} now (outreach skill, 'Thank the referrer'), "
+              f"then: tracker.py update {row['id']} --referrer_thanked referral:{today()}")
     return 0
 
 
@@ -526,41 +573,59 @@ def cmd_holds(a):
         state, why = hold_state(r)
         if state:
             out.append({"id": r["id"], "company": r["company"], "role": r["role"], "state": state, "why": why,
-                        "referrer": r.get("referrer", ""), "hold_until": r.get("hold_until", ""), "package": r.get("package", "")})
+                        "referrer": r.get("referrer", ""), "hold_until": r.get("hold_until", ""), "package": r.get("package", ""),
+                        "autopilot": False})   # a referral row is applied by the user (often through the referrer's link)
     if a.json:
         print(json.dumps(out, indent=1)); return 0
     for o in out:
-        print(f"{o['id']}  {o['state'].upper():<8} {o['company']} | {o['role']}: {o['why']}")
+        print(f"{o['id']}  {o['state'].upper():<8} {o['company']} | {o['role']}: {o['why']}"
+              + (" (you apply: autopilot never submits a referral row)" if o["state"] == "release" else ""))
     if not out:
         print("no referral holds")
     return 0
 
 
 def cmd_thanks(a):
-    """Referrers whose role has reached an outcome (an offer, a hire, a rejection or a close) and haven't been thanked."""
+    """Referrers to thank: once when the referral goes in, and again when the role reaches an outcome (an offer, a hire,
+    a rejection or a close). referrer_thanked holds 'referral:<date>' after the first and '<date>' after the second."""
     out = []
     for r in load():
-        if not r.get("referrer") or r.get("referrer_thanked") or r.get("referral_status") not in ("referred", "asked"):
+        rs, thanked = r.get("referral_status"), r.get("referrer_thanked") or ""
+        if rs not in ("referred", "asked") or (thanked and not thanked.startswith("referral:")):
             continue
+        who = r.get("referrer") or "the person who referred you"
         group = STATUSES.get(r.get("status"), (0, ""))[1]
         if group in ("Closed", "Offer") and r.get("status") != "Skipped":
-            out.append({"id": r["id"], "company": r["company"], "role": r["role"], "referrer": r["referrer"],
-                        "outcome": r["status"], "referral_status": r["referral_status"]})
+            out.append({"id": r["id"], "company": r["company"], "role": r["role"], "referrer": who, "when": "outcome",
+                        "outcome": r["status"], "referral_status": rs, "mark": today()})
+        elif rs == "referred" and not thanked:
+            out.append({"id": r["id"], "company": r["company"], "role": r["role"], "referrer": who, "when": "referral",
+                        "outcome": "", "referral_status": rs, "mark": f"referral:{today()}"})
     if a.json:
         print(json.dumps(out, indent=1)); return 0
     for o in out:
-        print(f"{o['id']}  thank {o['referrer']}: {o['company']} | {o['role']} ended {o['outcome']}"
-              f" (then: tracker.py update {o['id']} --referrer_thanked {today()})")
+        what = f"ended {o['outcome']}" if o["when"] == "outcome" else "the referral went in"
+        print(f"{o['id']}  thank {o['referrer']}: {o['company']} | {o['role']} {what}"
+              f" (then: tracker.py update {o['id']} --referrer_thanked {o['mark']})")
     if not out:
         print("no referrer thank-yous due")
     return 0
 
 
 def cmd_log_run(a):
-    fields = ["date", "mode", "found", "shortlisted", "packages", "applied", "notes_drafted", "notes"]
+    fields = ["date", "mode", "profile", "found", "shortlisted", "packages", "applied", "notes_drafted", "career_pages", "notes"]
+    cfg = load_config()
+    mode = a.mode or cfg.get("mode") or ""
+    profile = a.profile or cfg.get("run_profile") or ""
+    for k in ("found", "shortlisted", "packages", "applied", "notes_drafted"):
+        if not str(getattr(a, k)).isdigit():
+            raise SystemExit(f"--{k.replace('_', '-')} must be a whole number, not {getattr(a, k)!r}")
+    if mode and mode not in ("copilot", "autopilot", "manual", "rest", "skipped"):
+        raise SystemExit("--mode must be copilot, autopilot, manual, rest or skipped")
     _, rows = read_csv(RUNLOG)
-    rows.append({"date": now_iso(), "mode": a.mode or "", "found": a.found, "shortlisted": a.shortlisted,
-                 "packages": a.packages, "applied": a.applied, "notes_drafted": a.notes_drafted, "notes": a.notes or ""})
+    rows.append({"date": now_iso(), "mode": mode, "profile": profile, "found": a.found, "shortlisted": a.shortlisted,
+                 "packages": a.packages, "applied": a.applied, "notes_drafted": a.notes_drafted,
+                 "career_pages": (a.career_pages or "").lower(), "notes": a.notes or ""})
     write_csv(RUNLOG, fields, rows)
     print(f"logged run ({len(rows)} total)")
     return 0
@@ -602,14 +667,15 @@ def main():
     s = sp.add_parser("company"); s.add_argument("company"); s.add_argument("--role"); s.add_argument("--url"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("replies"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("apply-events"); s.add_argument("file"); s.add_argument("--dry-run", action="store_true")
-    s = sp.add_parser("hold"); s.add_argument("id"); s.add_argument("--referrer", required=True); s.add_argument("--days", type=int)
-    s = sp.add_parser("referral"); s.add_argument("id"); s.add_argument("--status", required=True); s.add_argument("--referrer")
+    s = sp.add_parser("hold"); s.add_argument("id"); s.add_argument("--referrer", required=True); s.add_argument("--days", type=int); s.add_argument("--sent", action="store_true")
+    s = sp.add_parser("referral"); s.add_argument("id"); s.add_argument("--status", required=True); s.add_argument("--referrer"); s.add_argument("--days", type=int)
     s = sp.add_parser("holds"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("thanks"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("log-run")
     for f in ("found", "shortlisted", "packages", "applied", "notes-drafted"):
         s.add_argument(f"--{f}", default="0")
-    s.add_argument("--mode"); s.add_argument("--notes")
+    s.add_argument("--mode"); s.add_argument("--notes"); s.add_argument("--profile")
+    s.add_argument("--career-pages", dest="career_pages", choices=["yes", "no", "tier1", "tier1+2"])
     s = sp.add_parser("export-xlsx"); s.add_argument("out", nargs="?")
     a, extra = p.parse_known_args()
     if extra and a.cmd != "update":

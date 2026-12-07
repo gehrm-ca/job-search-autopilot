@@ -13,17 +13,17 @@ One message a day, readable on a phone in under two minutes. At most `notificati
 
 <Only when `python3 tools/review.py due` exits 0:> A week in: say "review my first week" (about 10 minutes) to tune your search.
 
+## Offer
+<Only while an offer is open (`python3 tools/offer_compare.py --json`, rows with "open": true). Always the first section.>
+- **<Company>** (<status>): <annualized value> a year, <tier>; <base_vs_target, when set>. Deadline <Wed 12/9, 2 days> <or "none in writing yet: ask for one">.
+  Still to get in writing: <items>. Drafted: <speed-up notes to Orbit and Fernway / the ask for more time>. Say "help me decide" for a memo.
+
 ## Reply today
-<Only when `python3 tools/tracker.py replies` lists something. First, before Offer: a fast reply is worth more than anything else in the digest.>
-- **<Company>**: <contact> asked <for times for a screen / a pay expectation / a portfolio link> <2 days ago>. Reply drafted below.
+<Only when `python3 tools/tracker.py replies` lists something, in its order (soonest due first). Right after Offer: a fast reply is worth more than anything else below it. One draft per person.>
+- **<Company>**: <contact> asked <for times for a screen / a pay expectation / a portfolio link>; <due in 2 days / waiting 1 day>. Reply drafted below.
 ```
 <the drafted reply>
 ```
-
-## Offer
-<Only while an offer is open (`python3 tools/offer_compare.py --json`, rows with "open": true). Always first.>
-- **<Company>** (<status>): <annualized value> a year, <tier>. Deadline <Wed 12/9, 2 days> <or "none in writing yet: ask for one">.
-  Still to get in writing: <items>. Drafted: <speed-up notes to Orbit and Fernway / the ask for more time>. Say "help me decide" for a memo.
 
 ## Apply
 1. **<Company>, <Role>** (<location>, <pay or "pay unposted">)

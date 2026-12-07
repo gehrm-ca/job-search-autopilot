@@ -87,6 +87,25 @@ def backup(path: Path, tag: str = "", keep: int = 10) -> Path | None:
     return dest
 
 
+RESPONDED_STATUSES = {"Screening", "Interviewing", "Final round", "Offer", "Accepted"}
+INTERVIEW_WORDS = ("screen", "interview", "round", "panel", "onsite", "on-site", "loop")
+
+
+def is_application(r: dict) -> bool:
+    """An application the user sent. A recruiter who reached out first (channel Inbound) is counted separately."""
+    return bool(r.get("applied_date")) and (r.get("channel") or "").lower() != "inbound"
+
+
+def responded(r: dict) -> bool:
+    """A person engaged: a screen or later, or a no that came after at least one conversation. Every tool's response
+    rate uses this one test (tracker stats, review, insights, the dashboard)."""
+    if r.get("status") in RESPONDED_STATUSES:
+        return True
+    notes = (r.get("notes") or "").lower()
+    return r.get("status") in ("Rejected", "Withdrawn", "Declined", "Ghosted", "Closed") and (
+        bool((r.get("interviews") or "").strip()) or any(w in notes for w in INTERVIEW_WORDS))
+
+
 def norm(s: str) -> str:
     s = (s or "").lower().replace("&", " and ")
     s = re.sub(r"[^a-z0-9 ]+", " ", s)

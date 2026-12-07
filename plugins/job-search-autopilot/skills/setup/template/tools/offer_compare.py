@@ -16,7 +16,9 @@ Value, per row:
   four years   = 4 x (base + bonus target) + equity value + sign-on
   equity value = equity_total x a discount by type, from settings/config.json "offers.equity_discount"
                  (public RSUs 1.0; private-company stock and options much less, because it may never be cash)
-Floors and targets come from settings/config.json "offers" (base_floor, total_comp_floor, total_comp_target);
+Floors and targets come from settings/config.json "offers" (base_floor, base_target, total_comp_floor,
+total_comp_target; total_comp_target is a total-pay target only: a target base goes in base_target);
+bonus_target may be a dollar amount or a percent of base ("15%");
 a 0 means "not set" and that line is left out.
 """
 from __future__ import annotations
@@ -44,7 +46,7 @@ DATES = ["as_of", "start_date", "decision_deadline"]
 # The nine things to have in writing before countering or deciding (references/offer-playbook.md in the offer skill).
 NINE = [
     ("base", lambda r: r["base"] is not None),
-    ("pay band or level", lambda r: r["band_max"] is not None or bool(r["title_level"])),
+    ("pay band (min and max)", lambda r: r["band_min"] is not None and r["band_max"] is not None),
     ("bonus target", lambda r: r["bonus_target"] is not None),
     ("equity", lambda r: bool(r["equity_type"])),
     ("sign-on and its clawback", lambda r: r["signing"] is not None and bool(r["signing_clawback"])),
@@ -59,8 +61,20 @@ def settings():
     o = load_config().get("offers", {})
     disc = dict(DEFAULT_DISCOUNT)
     disc.update({k: float(v) for k, v in (o.get("equity_discount") or {}).items()})
-    return {"base_floor": float(o.get("base_floor") or 0), "floor": float(o.get("total_comp_floor") or 0),
-            "target": float(o.get("total_comp_target") or 0), "discount": disc}
+    return {"base_floor": float(o.get("base_floor") or 0), "base_target": float(o.get("base_target") or 0),
+            "floor": float(o.get("total_comp_floor") or 0), "target": float(o.get("total_comp_target") or 0),
+            "discount": disc}
+
+
+def setting_warnings(st):
+    """Targets below their floors usually mean a base was saved as a total-pay target."""
+    out = []
+    if st["target"] and st["floor"] and st["target"] < st["floor"]:
+        out.append(f"offers.total_comp_target ({money(st['target'])}) is below total_comp_floor ({money(st['floor'])}): "
+                   "if it is a target base, move it to offers.base_target")
+    if st["base_target"] and st["base_floor"] and st["base_target"] < st["base_floor"]:
+        out.append(f"offers.base_target ({money(st['base_target'])}) is below base_floor ({money(st['base_floor'])})")
+    return out
 
 
 def num(v):
@@ -92,6 +106,11 @@ def load(path: Path = CSV, discount=None):
             tag = f"row {n} ({r['company'] or '?'})"
             for k in MONEY:
                 try:
+                    if k == "bonus_target" and r[k].endswith("%"):
+                        pct = float(r[k].rstrip("%").strip())
+                        r["bonus_pct"] = pct
+                        r[k] = r["base"] * pct / 100 if r["base"] is not None else None
+                        continue
                     r[k] = num(r[k])
                 except ValueError:
                     errors.append(f"{tag}: {k} is not a number: {raw.get(k)!r}")
@@ -149,15 +168,31 @@ def money(v):
 
 
 def tier(v, st):
+    """The floor is checked first: an offer under the floor is under it whatever the target says."""
     if v is None or not (st["floor"] or st["target"]):
         return "-"
+    if st["floor"] and v < st["floor"]:
+        return "below your floor"
     if st["target"] and v >= st["target"]:
         return "at or above your target"
-    if st["floor"] and v >= st["floor"]:
-        return "above your floor"
-    if st["floor"]:
-        return "below your floor"
-    return "below your target"
+    if st["target"]:
+        return "above your floor, below your target" if st["floor"] else "below your target"
+    return "above your floor"
+
+
+def base_vs(b, st):
+    """One line comparing the base with the base floor and the target base."""
+    if b is None:
+        return ""
+    if st["base_floor"] and b < st["base_floor"]:
+        return f"base is below your base floor ({money(st['base_floor'])})"
+    if st["base_target"]:
+        gap = b - st["base_target"]
+        if gap >= 0:
+            return f"base is {money(gap)} above your target base ({money(st['base_target'])})" if gap else \
+                f"base meets your target base ({money(st['base_target'])})"
+        return f"base is {money(-gap)} below your target base ({money(st['base_target'])})"
+    return ""
 
 
 def deadline_text(r, today):
@@ -176,7 +211,7 @@ def summary(rows, st, today):
         out.append({"company": r["company"], "role": r["role"], "status": r["status"],
                     "as_of": r["as_of"].isoformat() if r["as_of"] else "", "base": usd(r, "base"),
                     "annualized": ann, "first_year": fy, "four_year": four, "unknowns": list(dict.fromkeys(unk)),
-                    "tier": tier(ann, st), "missing_in_writing": missing,
+                    "tier": tier(ann, st), "base_vs_target": base_vs(usd(r, "base"), st), "missing_in_writing": missing,
                     "deadline": r["decision_deadline"].isoformat() if r["decision_deadline"] else "",
                     "days_left": (r["decision_deadline"] - today).days if r["decision_deadline"] else None,
                     "open": r["status"] in OPEN})
@@ -218,9 +253,11 @@ def notes(rows, st):
                 bits.append("still unknown: " + ", ".join(missing))
         if unk:
             bits.append("not in the value yet: " + ", ".join(dict.fromkeys(unk)))
-        b = usd(r, "base")
-        if b is not None and st["base_floor"] and b < st["base_floor"]:
-            bits.append(f"base is below your base floor ({money(st['base_floor'])})")
+        line = base_vs(usd(r, "base"), st)
+        if line:
+            bits.append(line)
+        if r.get("bonus_pct") is not None:
+            bits.append(f"bonus target {r['bonus_pct']:g}% of base")
         if r["currency"] != "USD":
             bits.append(f"paid in {r['currency']}" + (f" at {r['fx_usd']} USD" if r["fx_usd"] else "; add fx_usd to compare"))
         tail = f" {r['notes'].rstrip('.')}." if r["notes"] else ""
@@ -243,8 +280,11 @@ def main(argv):
     today = dt.date.today()
     st = settings()
     rows, errors = load(CSV, st["discount"])
+    say = sys.stderr if "--json" in argv else sys.stdout   # keep --json output parseable
     for e in errors:
-        print("ERROR", e)
+        print("ERROR", e, file=say)
+    for w in setting_warnings(st):
+        print("WARN", w, file=say)
     if "--check" in argv:
         if not errors:
             print(f"offers.csv OK: {len(rows)} row(s)")

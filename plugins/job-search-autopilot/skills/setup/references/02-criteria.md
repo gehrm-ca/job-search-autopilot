@@ -55,4 +55,4 @@ Referral first: say in one line that for tier 1 companies, when they know someon
 
 ## 6. Write
 
-Fill `profile/criteria.md` completely (every section; "no preference" is a valid entry). Copy the pay answers into the config's `offers` block as numbers (`base_floor`, `total_comp_floor`, `total_comp_target`; 0 when they gave none): the offer stage compares offers against them. Set `setup.criteria` to true and rebuild the dashboard.
+Fill `profile/criteria.md` completely (every section; "no preference" is a valid entry). Copy the pay answers into the config's `offers` block as numbers (0 when they gave none): base salary floor → `base_floor`, target base → `base_target`, total compensation floor → `total_comp_floor`, and `total_comp_target` only when they named a total-pay target (a target base never goes there). The offer stage compares offers against them. Set `setup.criteria` to true and rebuild the dashboard.

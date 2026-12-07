@@ -1,0 +1,16 @@
+{
+ "tracker": [
+  {"company": "Scioto Learning", "role": "Instructional Designer", "status": "Applied", "applied_via": "board", "channel": "Cold", "access": "none", "fit": "72", "source": "Indeed", "legit": "Looks real", "date_found_days_ago": 19, "applied_days_ago": 18, "status_date_days_ago": 18, "last_activity_days_ago": 18}
+ ],
+ "generate": {
+  "seed": 12,
+  "groups": [
+   {"count": 28, "companies": ["Tri-County Health", "Lakeview Insurance", "Ardent Learning", "Pathway Corp", "Summitview University", "Granite Mutual", "Elmhurst Software", "Corridor Bank", "Willowbrook Pharma"], "roles": ["Instructional Designer", "Instructional Designer II", "eLearning Instructional Designer"], "applied_via": "board", "source": "Indeed", "status": "Applied", "responded": 0, "responded_status": "Screening", "applied_days_ago": [15, 49], "fit": [62, 78]},
+   {"count": 6, "companies": ["Franklin Children's Learning", "Polaris Medical", "Hocking Valley College"], "roles": ["Instructional Designer"], "applied_via": "employer", "source": "career page", "status": "Applied", "responded": 1, "responded_status": "Screening", "interviews": "recruiter screen", "applied_days_ago": [15, 45], "fit": [70, 84]}
+  ]
+ },
+ "contacts": [
+  {"id": "C001", "name": "Alicia Nguyen", "company": "Brightleaf Learning", "title": "Senior Learning Designer", "linkedin_url": "linkedin.com/in/alicianguyen-example", "email": "alicia.nguyen@example.com", "relationship": "former colleague", "tie": "strong", "how_we_know": "Taught science together at Riverbend High School, 2016-2021", "last_contact_days_ago": 6, "status": "asked", "notes": "Asked last week if she'd chat about Brightleaf"}
+ ],
+ "runs": [{"date_days_ago": 1, "mode": "copilot", "found": "6", "shortlisted": "1", "packages": "1", "applied": "1", "notes_drafted": "0", "notes": ""}]
+}

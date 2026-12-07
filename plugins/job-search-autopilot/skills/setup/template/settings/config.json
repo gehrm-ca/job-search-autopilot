@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "owner": {
     "name": "",
     "first_name": "",
@@ -144,6 +144,7 @@
   },
   "offers": {
     "base_floor": 0,
+    "base_target": 0,
     "total_comp_floor": 0,
     "total_comp_target": 0,
     "equity_discount": {

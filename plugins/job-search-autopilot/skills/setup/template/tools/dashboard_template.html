@@ -490,9 +490,11 @@ svg text { font-family: var(--sans); }
 
   // stats: this week
   var monday = new Date(NOW); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-  var applied = rows.filter(function (r) { return r.applied_date; });
+  var isApp = function (r) { return r.is_app !== undefined ? r.is_app : !!r.applied_date; };
+  var didRespond = function (r) { return r.responded !== undefined ? r.responded : RANK[r.status] >= 5; };
+  var applied = rows.filter(isApp);
   var thisWeek = applied.filter(function (r) { return new Date(r.applied_date + "T00:00:00") >= monday; });
-  var responded = applied.filter(function (r) { return RANK[r.status] >= 5; });
+  var responded = applied.filter(didRespond);
   var active = rows.filter(function (r) { var g = group(r.status); return g === "Applied" || g === "Screening" || g === "Interviewing" || g === "Offer"; });
   var interviewing = rows.filter(function (r) { var g = group(r.status); return g === "Interviewing" || g === "Offer"; });
   var statsEl = document.getElementById("stats");
@@ -733,7 +735,7 @@ svg text { font-family: var(--sans); }
     // 3. response rate by channel
     var chans = ["Cold", "With a person", "Inbound"].map(function (c) {
       var a = appl.filter(function (r) { return channelGroup(r.channel) === c; });
-      var resp = a.filter(function (r) { return RANK[r.status] >= 5; }).length;
+      var resp = a.filter(function (r) { return r.responded !== undefined ? r.responded : RANK[r.status] >= 5; }).length;
       return { label: c, n: a.length, resp: resp, v: a.length ? Math.round(100 * resp / a.length) : 0 };
     });
     chans.forEach(function (c) { c.text = c.n ? c.v + "%  of " + c.n : "none yet"; c.tip = [{ label: "Applications", value: String(c.n) }, { label: "Got a response", value: String(c.resp) }, { label: "Rate", value: c.n ? c.v + "%" : "–" }]; });

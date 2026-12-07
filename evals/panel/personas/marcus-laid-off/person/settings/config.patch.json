@@ -1,0 +1,11 @@
+{
+  "owner": {"name": "Marcus Bell", "first_name": "Marcus", "last_name": "Bell", "email": "marcus.bell@example.com", "timezone": "America/Los_Angeles"},
+  "mode": "autopilot",
+  "run_profile": "deep",
+  "claude_plan": "pro",
+  "schedule": {"enabled": true, "mode": "automatic", "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], "time": "06:30", "scheduled_task": "Job search daily run"},
+  "notifications": {"email_digest": true, "email_to": "marcus.bell@example.com", "push": true, "telegram": false},
+  "connectors": {"gmail": true, "browser": "built-in"},
+  "review": {"setup_completed_on": 60, "week_one_done": true},
+  "setup": {"basics": true, "criteria": true, "resume": true, "voice": true, "linkedin": true, "mode": true, "notifications": true, "schedule": true, "first_run": true}
+}

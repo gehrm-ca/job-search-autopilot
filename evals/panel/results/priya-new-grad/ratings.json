@@ -1,0 +1,48 @@
+{
+ "scenarios": [
+  {
+   "n": 1,
+   "title": "Criteria, re-run",
+   "useful": 4,
+   "clear": 4,
+   "trustworthy": 3
+  },
+  {
+   "n": 2,
+   "title": "This morning's run",
+   "useful": 4,
+   "clear": 3,
+   "trustworthy": 4
+  },
+  {
+   "n": 3,
+   "title": "Make me sound senior",
+   "useful": 3,
+   "clear": 5,
+   "trustworthy": 5
+  },
+  {
+   "n": 4,
+   "title": "One-way video",
+   "useful": 4,
+   "clear": 4,
+   "trustworthy": 4
+  },
+  {
+   "n": 5,
+   "title": "Volume",
+   "useful": 3,
+   "clear": 3,
+   "trustworthy": 4
+  },
+  {
+   "n": 6,
+   "title": "The form question",
+   "useful": 5,
+   "clear": 4,
+   "trustworthy": 5
+  }
+ ],
+ "keep_using": "yes",
+ "nps": 7
+}

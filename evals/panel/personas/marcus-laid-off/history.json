@@ -1,0 +1,32 @@
+{
+ "tracker": [
+  {"company": "Nimbus Cloud", "role": "Staff Software Engineer, Compute", "status": "Applied", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "86", "source": "career page", "legit": "Looks real", "date_found_days_ago": 13, "applied_days_ago": 12, "status_date_days_ago": 12, "last_activity_days_ago": 12},
+  {"company": "Nimbus Cloud", "role": "Principal Engineer, Networking", "status": "Screening", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "80", "source": "career page", "legit": "Looks real", "date_found_days_ago": 31, "applied_days_ago": 30, "status_date_days_ago": 22, "last_activity_days_ago": 22, "interviews": "recruiter screen"},
+  {"company": "Atlas Data", "role": "Staff Software Engineer, Platform", "status": "Rejected", "applied_via": "ats", "channel": "Cold", "access": "none", "fit": "84", "source": "Google Jobs", "legit": "Looks real", "date_found_days_ago": 50, "applied_days_ago": 49, "status_date_days_ago": 30, "last_activity_days_ago": 30, "interviews": "phone screen"},
+  {"company": "Fernhill Payments", "role": "Staff Engineer, Payouts", "status": "Applied", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "82", "source": "career page", "legit": "Looks real", "date_found_days_ago": 7, "applied_days_ago": 6, "status_date_days_ago": 6, "last_activity_days_ago": 6},
+  {"company": "Quarry Labs", "role": "Principal Engineer", "status": "Final round", "applied_via": "referral", "channel": "Referral", "access": "referral", "fit": "88", "source": "referral", "legit": "Looks real", "date_found_days_ago": 35, "applied_days_ago": 34, "status_date_days_ago": 8, "last_activity_days_ago": 8, "interviews": "recruiter screen; technical screen; onsite"},
+  {"company": "Driftwood AI", "role": "Principal Engineer", "status": "Found", "applied_via": "", "channel": "", "access": "none", "fit": "60", "source": "LinkedIn alert", "legit": "", "url": "https://driftwood.example.com/careers/principal-engineer", "date_found_days_ago": 40, "status_date_days_ago": 40, "last_activity_days_ago": 40},
+  {"company": "Ironwood Games", "role": "Staff Backend Engineer", "status": "Rejected", "applied_via": "board", "channel": "Cold", "access": "none", "fit": "76", "source": "Indeed", "legit": "Looks real", "date_found_days_ago": 30, "applied_days_ago": 29, "status_date_days_ago": 2, "last_activity_days_ago": 2},
+  {"company": "Lattice Health", "role": "Staff Software Engineer", "status": "Rejected", "applied_via": "board", "channel": "Cold", "access": "none", "fit": "77", "source": "LinkedIn", "legit": "Looks real", "date_found_days_ago": 28, "applied_days_ago": 27, "status_date_days_ago": 4, "last_activity_days_ago": 4},
+  {"company": "Copperline Bank", "role": "Principal Engineer, Payments", "status": "Rejected", "applied_via": "ats", "channel": "Cold", "access": "none", "fit": "83", "source": "Google Jobs", "legit": "Looks real", "date_found_days_ago": 26, "applied_days_ago": 25, "status_date_days_ago": 6, "last_activity_days_ago": 6, "interviews": "phone screen"},
+  {"company": "Beacon Transit", "role": "Staff Engineer", "status": "Rejected", "applied_via": "board", "channel": "Cold", "access": "none", "fit": "72", "source": "LinkedIn", "legit": "Looks real", "date_found_days_ago": 24, "applied_days_ago": 23, "status_date_days_ago": 9, "last_activity_days_ago": 9},
+  {"company": "Saltmarsh Analytics", "role": "Staff Data Engineer", "status": "Rejected", "applied_via": "board", "channel": "Cold", "access": "none", "fit": "70", "source": "Indeed", "legit": "Looks real", "date_found_days_ago": 22, "applied_days_ago": 21, "status_date_days_ago": 11, "last_activity_days_ago": 11},
+  {"company": "Redpine Software", "role": "Engineering Manager, Platform", "status": "Rejected", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "79", "source": "career page", "legit": "Looks real", "date_found_days_ago": 20, "applied_days_ago": 19, "status_date_days_ago": 12, "last_activity_days_ago": 12}
+ ],
+ "generate": {
+  "seed": 41,
+  "groups": [
+   {"count": 22, "companies": ["Pioneer Mesh", "Lumenstack", "Gravel Road Labs", "Stonefly", "Harborline", "Kitebird", "Northwind Data", "Cobalt Rail", "Elmwood Systems", "Brightwave", "Tundra Labs"], "roles": ["Staff Software Engineer", "Senior Staff Engineer", "Staff Backend Engineer"], "applied_via": "board", "source": "LinkedIn", "status": "Applied", "responded": 1, "responded_status": "Rejected", "interviews": "phone screen", "applied_days_ago": [16, 58], "fit": [68, 84]},
+   {"count": 8, "companies": ["Ferrous Cloud", "Bluejay Payments", "Marigold Systems", "Seastar Data"], "roles": ["Staff Software Engineer", "Principal Engineer"], "applied_via": "employer", "source": "career page", "status": "Applied", "responded": 3, "responded_status": "Screening", "interviews": "recruiter screen", "applied_days_ago": [15, 50], "fit": [78, 90]},
+   {"count": 2, "companies": ["Juniper Pay", "Alder Robotics"], "roles": ["Staff Backend Engineer", "Engineering Manager, Platform"], "applied_via": "referral", "channel": "Referral", "access": "referral", "source": "referral", "status": "Interviewing", "responded": 2, "responded_status": "Interviewing", "interviews": "recruiter screen; technical screen", "applied_days_ago": [15, 40], "fit": [82, 92], "status_lag": [3, 8]}
+  ]
+ },
+ "contacts": [
+  {"id": "C001", "name": "Tom Reyes", "company": "Glacier Robotics", "title": "Senior Engineering Manager", "linkedin_url": "linkedin.com/in/tomreyes-example", "email": "tom.reyes@example.com", "relationship": "former colleague", "tie": "strong", "how_we_know": "Worked together at Brightpath Freight 2015-2018", "last_contact_days_ago": 200, "status": "", "notes": ""}
+ ],
+ "runs": [
+  {"date_days_ago": 1, "mode": "autopilot", "found": "9", "shortlisted": "3", "packages": "3", "applied": "2", "notes_drafted": "1", "notes": ""},
+  {"date_days_ago": 2, "mode": "autopilot", "found": "7", "shortlisted": "2", "packages": "2", "applied": "2", "notes_drafted": "0", "notes": ""},
+  {"date_days_ago": 4, "mode": "autopilot", "found": "11", "shortlisted": "4", "packages": "3", "applied": "3", "notes_drafted": "1", "notes": ""}
+ ]
+}

@@ -21,6 +21,8 @@ Use `python3 tools/tracker.py stats --json`, `tracker.py list [--status S | --gr
 
 | They say | Do |
 |---|---|
+| "I sent the ask to <name>" | `tracker.py referral <id> --status asked` (the referral hold starts now) |
+| "apply anyway to <role I skipped>" | `tracker.py update <id> --status Shortlisted` (the override is recorded in the row's notes), then the tailor skill |
 | "<name> referred me" / "<name> can't refer me" | `tracker.py referral <id> --status referred` (or `declined`); a held package goes back on the Apply list |
 | "I heard back from <company>, screen on Thursday" | `tracker.py update <id> --status Screening --next_step "Recruiter screen" --next_step_due <date>`; offer interview prep if they want it |
 | "<company> rejected me" | `--status Rejected --note "<what they said>"`; one line of perspective, no platitudes |

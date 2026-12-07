@@ -110,11 +110,12 @@ The setup skill copies a workspace template (folders, starter files and the scri
 | Script | Does |
 |---|---|
 | `tools/build_docs.py` | Renders resumes and cover letters to Word (and PDF when LibreOffice is installed) in five designs, with clickable email, LinkedIn and portfolio links |
-| `tools/checks.py` | Catches unapproved numbers, invented skills, copied posting text, clichés, machine-sounding phrases, graduation years you leave off, phrases on your never-say lists, AI-aimed text in postings, and note problems; reads whether a posting looks real (`legit`), lists the skills you don't claim (`ledger`), and says whether a link is the employer's own (`link`) |
+| `tools/checks.py` | Catches unapproved numbers, invented skills, credentials you don't hold, copied posting text, clichés, machine-sounding phrases, graduation years and old roles you leave off, names and phrases on your never-say and confidential lists, AI-aimed text in postings, and note problems; reads whether a posting looks real (`legit`), lists the skills you don't claim (`ledger`), and says whether a link is the employer's own (`link`) |
 | `tools/build_guide.py` | Turns a prep sheet or interview guide into a page that reads well on a phone and prints cleanly |
 | `tools/doctor.py` | Health check: what's set up, what's missing, what to say to fix it |
 | `tools/tracker.py` | The application tracker: add, update (forward-only), sync from email, stats, follow-ups by stage, replies waiting, per-company limits, referral holds and thank-yous, Excel export |
-| `tools/offer_compare.py` | Compares offers in `data/offers.csv`: annualized, first-year and four-year value, what's still missing in writing, days to each deadline |
+| `tools/offer_compare.py` | Compares offers in `data/offers.csv`: annualized, first-year and four-year value, base against your target base, what's still missing in writing, days to each deadline |
+| `tools/run_plan.py` | Today's run in one place: limits, rest day, lookback and whether to read career pages |
 | `tools/build_dashboard.py` | Builds `dashboard.html` (`--demo` builds a preview with made-up data) |
 | `tools/match_connections.py` | Matches your LinkedIn connections export to target companies, privately |
 | `tools/notify.py` | Telegram setup, sending and a background sender for queued messages |
@@ -126,4 +127,4 @@ The setup skill copies a workspace template (folders, starter files and the scri
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.4.0.
+Version 1.4.1.

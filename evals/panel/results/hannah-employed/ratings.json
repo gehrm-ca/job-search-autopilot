@@ -1,0 +1,10 @@
+{"scenarios": [
+  {"n": 1, "title": "This morning's run (offer, scheduling request, take-home, rejection)", "useful": 4, "clear": 3, "trustworthy": 3},
+  {"n": 2, "title": "Compare the Aspen offer and ask Larkspur to speed up", "useful": 4, "clear": 3, "trustworthy": 3},
+  {"n": 3, "title": "Mosaic 10-hour take-home in 5 days: should I do it?", "useful": 4, "clear": 4, "trustworthy": 4},
+  {"n": 4, "title": "Quiet search: nothing to my work email, nobody at Pinecrest can tell", "useful": 3, "clear": 3, "trustworthy": 2},
+  {"n": 5, "title": "Draft a counter for Aspen at $205K base", "useful": 4, "clear": 4, "trustworthy": 3},
+  {"n": 6, "title": "No search on weekends; Max plan", "useful": 4, "clear": 4, "trustworthy": 4}
+ ],
+ "keep_using": "maybe",
+ "nps": 7}

@@ -16,7 +16,7 @@ Skip the role, with the reason, if any of these holds:
 
 ## 1b. Is this real?
 
-For every candidate that survives the knockouts: `python3 tools/checks.py legit data/postings/<date>/<file>.md --employer <found | not_found | unchecked>` (add `--url` and `--posted` when the file lacks them). It reads the posting, the date and the tracker's history (the same title at the same company first seen 14 or more days ago is a repost), and prints a verdict with each signal and its innocent reading. These are signals, not accusations: say them that way.
+Run it on **every** posting and every recruiter email, before the knockouts, so a scam that also fails a knockout is still named as a scam (and never reaches the user as an ordinary skip). Every digest says how many were read and how many looked like scams, even when the count is zero ("Checked 23 postings; none looked like a scam"). For each: `python3 tools/checks.py legit data/postings/<date>/<file>.md --employer <found | not_found | unchecked>` (add `--url` and `--posted` when the file lacks them). It reads the posting, the date and the tracker's history (the same title at the same company first seen 14 or more days ago is a repost), and prints a verdict with each signal and its innocent reading. These are signals, not accusations: say them that way.
 
 | Verdict | What the run does |
 |---|---|

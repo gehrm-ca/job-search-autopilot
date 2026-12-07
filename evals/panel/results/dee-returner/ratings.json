@@ -1,0 +1,13 @@
+{
+  "scenarios": [
+    {"n": 1, "title": "Setup, gently: master resume (phase 3)", "useful": 4, "clear": 3, "trustworthy": 4},
+    {"n": 2, "title": "The gap: explaining two years of caregiving", "useful": 4, "clear": 4, "trustworthy": 4},
+    {"n": 3, "title": "This morning's run (postings and emails)", "useful": 4, "clear": 2, "trustworthy": 3},
+    {"n": 4, "title": "Pay question from Copper State", "useful": 4, "clear": 4, "trustworthy": 3},
+    {"n": 5, "title": "AI interview with Ava (Sonoran)", "useful": 5, "clear": 4, "trustworthy": 4},
+    {"n": 6, "title": "Age wording in the Brightside posting", "useful": 3, "clear": 4, "trustworthy": 4},
+    {"n": 7, "title": "Too much: one or two jobs a week", "useful": 4, "clear": 4, "trustworthy": 3}
+  ],
+  "keep_using": "maybe",
+  "nps": 7
+}

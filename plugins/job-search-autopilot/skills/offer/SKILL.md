@@ -19,7 +19,7 @@ From the first mention of an offer to the first day of the new job: get it in wr
 
 1. Add or update the row in `data/offers.csv` (columns and statuses are at the top of `tools/offer_compare.py`): `verbal` for a call, `written` once the letter or email arrives, then `countered`, `final`, `accepted` or `declined`. Leave a cell blank when it isn't known; blank is never zero. `source` says where the figures came from.
 2. Move the tracker row: `python3 tools/tracker.py update <id> --status Offer` (and `--status Accepted` or `--status Declined` later).
-3. If `offers.base_floor`, `total_comp_floor` and `total_comp_target` in `settings/config.json` are all 0, take them from `profile/criteria.md` (its pay floor and target), confirm them in one line, and save them (read-modify-write).
+3. If `offers.base_floor`, `base_target`, `total_comp_floor` and `total_comp_target` in `settings/config.json` are all 0, take them from `profile/criteria.md` (base floor → `base_floor`, target base → `base_target`, total compensation floor → `total_comp_floor`; `total_comp_target` only from a stated total-pay target), confirm them in one line, and save them (read-modify-write). If `offer_compare.py` prints a WARN about a target below its floor, fix the slot with the user before comparing.
 4. `python3 tools/offer_compare.py --check`, then `python3 tools/offer_compare.py --write` (writes `offers/compare.md`).
 
 Then tell the user, in a few lines: the value line from `offers/compare.md`, which of the nine items are still missing in writing (playbook §1), the deadline and days left, and the next step.

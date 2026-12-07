@@ -1,0 +1,8 @@
+{
+ "tracker": [
+  {"company": "Pecan Street Analytics", "role": "Junior Data Analyst", "status": "Applied", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "78", "source": "career page", "legit": "Looks real", "url": "https://pecanstreet.example.com/careers/junior-data-analyst", "date_found_days_ago": 11, "applied_days_ago": 10, "status_date_days_ago": 10, "last_activity_days_ago": 10},
+  {"company": "Mesquite Labs", "role": "Analytics Associate", "status": "Applied", "applied_via": "linkedin", "channel": "Cold", "access": "none", "fit": "70", "source": "LinkedIn alert", "legit": "Looks real", "date_found_days_ago": 21, "applied_days_ago": 20, "status_date_days_ago": 20, "last_activity_days_ago": 20},
+  {"company": "Brazos Bank", "role": "Reporting Analyst", "status": "Applied", "applied_via": "ats", "channel": "Cold", "access": "none", "fit": "74", "source": "Google Jobs", "legit": "Looks real", "date_found_days_ago": 9, "applied_days_ago": 8, "status_date_days_ago": 8, "last_activity_days_ago": 8}
+ ],
+ "runs": [{"date_days_ago": 3, "mode": "copilot", "found": "5", "shortlisted": "1", "packages": "1", "applied": "0", "notes_drafted": "0", "notes": ""}]
+}

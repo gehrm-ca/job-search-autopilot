@@ -22,7 +22,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, TRACKER, RUNLOG, load_config, save_config, read_csv, today  # noqa: E402
+from common import is_application, responded as is_responded, ROOT, TRACKER, RUNLOG, load_config, save_config, read_csv, today  # noqa: E402
 
 ACTIVE = ("Screening", "Interviewing", "Final round", "Offer", "Accepted")
 APPLIED = ("Applied",) + ACTIVE + ("Rejected", "Ghosted", "Withdrawn", "Declined")
@@ -77,8 +77,8 @@ def reason_key(note):
 def summarize(since, cfg, rows, runs, edits):
     runs_in = [r for r in runs if (_date(r.get("date")) or dt.date.min) >= since]
     found = [r for r in rows if (_date(r.get("date_found")) or dt.date.min) >= since]
-    applied = [r for r in rows if (_date(r.get("applied_date")) or dt.date.min) >= since]
-    responded = [r for r in applied if r.get("status") in ACTIVE or r.get("status") == "Rejected"]
+    applied = [r for r in rows if is_application(r) and (_date(r.get("applied_date")) or dt.date.min) >= since]
+    responded = [r for r in applied if is_responded(r)]
     skipped = [r for r in found if r.get("status") == "Skipped"]
     shortlisted = [r for r in found if r.get("status") not in ("Found", "Skipped")]
     waiting = [r for r in rows if r.get("status") in WAITING]

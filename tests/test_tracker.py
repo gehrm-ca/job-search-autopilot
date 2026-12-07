@@ -72,11 +72,17 @@ def test_referral_hold_release_and_thanks(ws):
     ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
     lid, hid = _id(ws, "Lumen Pay"), _id(ws, "Harbor Health")
     ws.run("tracker", "hold", lid, "--referrer", "Priya Shah", check=0)
-    ws.run("tracker", "hold", hid, "--referrer", "Sam Ortiz", "--days", "0", check=0)
+    holds = {h["id"]: h for h in json.loads(ws.run("tracker", "holds", "--json", check=0).stdout)}
+    assert holds[lid]["state"] == "hold" and "drafted but not sent" in holds[lid]["why"], "a drafted ask holds with no clock"
+    assert {r["id"]: r for r in rows(ws)}[lid]["hold_until"] == ""
+    ws.run("tracker", "referral", lid, "--status", "asked", check=0)       # the user sent it: the clock starts now
+    assert {r["id"]: r for r in rows(ws)}[lid]["hold_until"] > ""
+    ws.run("tracker", "hold", hid, "--referrer", "Sam Ortiz", "--days", "0", "--sent", check=0)
     holds = {h["id"]: h for h in json.loads(ws.run("tracker", "holds", "--json", check=0).stdout)}
     assert holds[lid]["state"] == "hold" and "Priya Shah" in holds[lid]["why"]
     assert holds[hid]["state"] == "release", "a hold that has run out goes back to Apply"
-    assert json.loads(ws.run("tracker", "stats", "--json").stdout)["referrals"] == {"asked": 2, "referred": 0, "holding": 1}
+    assert holds[hid]["autopilot"] is False, "the user applies a referral row"
+    assert json.loads(ws.run("tracker", "stats", "--json").stdout)["referrals"] == {"drafted": 0, "asked": 2, "referred": 0, "holding": 1}
 
     ws.run("tracker", "referral", lid, "--status", "referred", check=0)
     row = {r["id"]: r for r in rows(ws)}[lid]
@@ -84,9 +90,12 @@ def test_referral_hold_release_and_thanks(ws):
     assert {h["id"]: h for h in json.loads(ws.run("tracker", "holds", "--json").stdout)}[lid]["state"] == "release"
     assert ws.run("tracker", "referral", lid, "--status", "maybe").returncode != 0
 
+    out = ws.run("tracker", "thanks", check=0).stdout
+    assert "thank Priya Shah" in out and "the referral went in" in out, "thank the referrer when the referral goes in"
+    ws.run("tracker", "update", lid, "--referrer_thanked", "referral:2026-12-10", check=0)
     assert "no referrer thank-yous due" in ws.run("tracker", "thanks", check=0).stdout
     ws.run("tracker", "update", lid, "--status", "Rejected", check=0)
-    assert "thank Priya Shah" in ws.run("tracker", "thanks", check=0).stdout
+    assert "ended Rejected" in ws.run("tracker", "thanks", check=0).stdout, "and again at the outcome"
     ws.run("tracker", "update", lid, "--referrer_thanked", "2026-12-10", check=0)
     assert "no referrer thank-yous due" in ws.run("tracker", "thanks", check=0).stdout
 
@@ -95,7 +104,7 @@ def test_hold_days_come_from_the_config(ws):
     ws.set_config(referral_first={"hold_days": 5})
     ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
     lid = _id(ws, "Lumen Pay")
-    ws.run("tracker", "hold", lid, "--referrer", "Priya Shah", check=0)
+    ws.run("tracker", "hold", lid, "--referrer", "Priya Shah", "--sent", check=0)
     import datetime as dt
     assert {r["id"]: r for r in rows(ws)}[lid]["hold_until"] == (dt.date.today() + dt.timedelta(days=5)).isoformat()
 

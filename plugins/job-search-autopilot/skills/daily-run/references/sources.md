@@ -16,7 +16,7 @@ An alert card is a lead, not a posting: open the employer's own posting (its car
 
 Skip: newsletters, "jobs you may be interested in" digests with no matching titles, gig and AI-training platforms, pay-to-apply or pay-to-intro schemes, and recruiter messages that hide the client's name and ask for personal data first.
 
-Before counting an unsolicited recruiter email as **inbound**, check it: `python3 tools/checks.py legit - --company "<company>" --role "<role>"` with the email body on standard input. "Possible scam" (a chat-app interview, a check to deposit, a fee, a free email address, a request for an SSN or bank details): it is not a lead. Put it in the digest's "Looks like a scam" line, with: don't reply with personal details, and report it at reportfraud.ftc.gov (US) if they want. Never log it as an application event.
+Before counting an unsolicited recruiter email as **inbound**, check it: `python3 tools/checks.py legit - --company "<company>" --role "<role>"` with the whole message on standard input, headers included (From, Reply-To, the sender's address: a free email address or a reply-to that differs from the sender is a signal the body alone hides). "Possible scam" (a chat-app interview, a check to deposit, a fee, a free email address, a request for an SSN or bank details): it is not a lead. Put it in the digest's "Looks like a scam" line, with: don't reply with personal details, and report it at reportfraud.ftc.gov (US) if they want. Never log it as an application event.
 
 ## 2. Target company career pages (`sources.career_pages`)
 

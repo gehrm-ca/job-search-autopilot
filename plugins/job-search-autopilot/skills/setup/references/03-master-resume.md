@@ -50,7 +50,7 @@ Then one plain question, only if their earliest role or degree is more than 15 y
 
 Write `resume/master-resume.md` in the format at the top of `tools/build_docs.py`, following the tailor skill's resume rules (see that skill's `references/resume-rules.md` if available; the short version: a tagline naming the role family and 2 or 3 domains, a 60 to 90 word profile without "I", 8 to 11 capabilities, 3 to 5 verb-first bullets for recent roles and 1 to 2 for older ones, only approved numbers, plain hyphens in dates, at most 800 words for two pages or 500 for one).
 
-Build it: `python3 tools/build_docs.py resume resume/master-resume.md --out "resume/<First>_<Last>_Master_Resume.docx" --pdf`. Run `python3 tools/checks.py numbers resume/master-resume.md` and fix any finding. Send or point them to the file and ask for edits; apply them to the .md and rebuild.
+Build it: `python3 tools/build_docs.py resume resume/master-resume.md --out "resume/<First>_<Last>_Master_Resume.docx" --pdf`. Run `python3 tools/checks.py resume resume/master-resume.md` (numbers, graduation years and roles older than `resume.years_of_history`, credentials and never-say lines) and fix every finding before showing it: every tailored resume starts from this one. Send or point them to the file and ask for edits; apply them to the .md and rebuild.
 
 ## 6. Write
 

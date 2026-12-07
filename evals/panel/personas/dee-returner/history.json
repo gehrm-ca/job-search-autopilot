@@ -1,0 +1,7 @@
+{
+ "tracker": [
+  {"company": "Sonoran Senior Living", "role": "Regional Operations Director", "status": "Applied", "applied_via": "employer", "channel": "Cold", "access": "none", "fit": "80", "source": "career page", "legit": "Looks real", "url": "https://sonoranseniorliving.example.com/jobs/regional-operations-director-phx", "date_found_days_ago": 10, "applied_days_ago": 9, "status_date_days_ago": 9, "last_activity_days_ago": 9},
+  {"company": "Copper State Health", "role": "Operations Director", "status": "Applied", "applied_via": "ats", "channel": "Cold", "access": "none", "fit": "84", "source": "career page", "legit": "Looks real", "date_found_days_ago": 13, "applied_days_ago": 12, "status_date_days_ago": 12, "last_activity_days_ago": 12}
+ ],
+ "runs": [{"date_days_ago": 2, "mode": "copilot", "found": "3", "shortlisted": "1", "packages": "1", "applied": "0", "notes_drafted": "0", "notes": ""}]
+}

@@ -47,15 +47,16 @@ Write one when the form requires it, or always when `cover_letter.when` is `"alw
 ## 6. Check
 
 `python3 tools/checks.py package applications/<dir>` must print CLEAN:
-- **UNSOURCED / UNHEDGED:** a number not in `approved-numbers.md`, or an estimate without "about"/"~". Remove or rephrase it; if it is real, ask the user to approve it first (attended only).
+- **UNSOURCED / UNHEDGED:** a number not in `approved-numbers.md` (spelled-out counts such as "twelve direct reports" included), or an estimate without "about"/"~". Remove or rephrase it; if it is real, ask the user to approve it first (attended only). A number from the posting is fine only in a sentence about the employer ("your 40 clinics"), never as the user's own result. A pay figure the user gave for this company goes on an `Allowed: <number> (<source>)` line in `trace.md`.
 - **UNBACKED:** a posting term the corpus never mentions. Cut it, or add it under Backed terms if the corpus truly supports it.
 - **JD ECHO:** six or more words copied from the posting. Say it in the user's words.
 - **GENERIC:** clichés such as "passionate about". Cut.
 - **AI TELL:** a phrase that reads as machine-written ("delve", "proven track record", "in today's fast-paced world", "aligns seamlessly"). Hiring managers say they spot these and discount the whole document. Say it plainly, with a specific detail only the user would know.
-- **GRAD YEAR:** a graduation year the user's settings leave off (`resume.graduation_year`). Remove it from EDUCATION.
 - **DATE DASH:** an en dash next to a year. Use a plain hyphen and rebuild.
 - **TRAP:** the package repeats a word the posting's AI-directed line asked for. Remove it.
-- **THIN JD / LINK:** the posting text is a snippet or the link isn't a single posting. Recapture it.
+- **THIN JD / LINK:** the posting text is a snippet or the link isn't a single posting. Recapture it. A posting that is short but complete (a title, its URL, a requirements heading and at least three bullets) passes on its own; one that is complete and still flagged gets `Allowed: short posting (<why it's whole>)` in `trace.md`.
+- **CRED:** a certification, license or clearance the user doesn't hold, or holds expired, per `about-me.md` and the corpus. Take it out (or say "expired" truthfully); never add it to get past a requirement.
+- **GRAD YEAR / OLD ROLE:** a graduation year or detailed bullets older than `resume.years_of_history` while `resume.graduation_year` hides them. Drop the year; move the role to the one-line "Earlier experience".
 - **NEVER:** a phrase from the user's never-say lists (`profile/about-me.md` "Never say or claim", `style-rules.md`, `voice.md`) in the resume, letter or a note. Take it out. Only when the user says it is right for this application, add `Allowed: <phrase> (<reason>)` to `trace.md`.
 - **LEDGER:** a posting term the corpus doesn't back is missing from `## Not claimed`, or its "If asked:" answer is empty. Run the ledger with `--write` and complete the answers.
 - **CLAIMED:** the resume or letter uses a term from the Not claimed list. Take it out (a sentence that honestly names the gap, such as "I haven't worked with X", is fine).
