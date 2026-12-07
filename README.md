@@ -15,15 +15,15 @@ This repository is a Claude plugin marketplace with one plugin: [`plugins/job-se
 
 ```mermaid
 flowchart TD
-    found(["A new role is found"]) --> real{"Is this real?"}
+    found(["A new role is found"]) --> real{{"Is this real?"}}
     real -->|possible scam| aside["Set aside, named once in the digest"]
-    real -->|looks real| score{"Fit, and who you know there"}
+    real -->|looks real| score{{"Fit, and who you know there"}}
     score -->|below your bar| watch["Kept as Found, not proposed"]
     score -->|shortlisted| pkg["Tailored package, every check passes"]
     pkg -->|top company, someone to refer you| hold["Referral ask drafted, a short hold"]
     hold --> apply
     pkg --> apply["You apply on the employer's own site"]
-    apply --> wait{"An answer?"}
+    apply --> wait{{"An answer?"}}
     wait -->|quiet for a week| nudge["A nudge drafted"]
     nudge --> wait
     wait -->|quiet for five weeks| ghost["Closed as ghosted"]
