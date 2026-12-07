@@ -60,3 +60,70 @@ def test_log_run_and_backup(ws):
     log = ws.path("data/run-log.csv").read_text().strip().splitlines()
     assert len(log) == 2 and ",6," in log[1]
     assert list(ws.path("data/backups").glob("tracker.*.csv")) or True
+
+
+# ---------- 1.3: referral first ----------
+
+def _id(ws, company):
+    return next(r for r in rows(ws) if r["company"] == company)["id"]
+
+
+def test_referral_hold_release_and_thanks(ws):
+    ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
+    lid, hid = _id(ws, "Lumen Pay"), _id(ws, "Harbor Health")
+    ws.run("tracker", "hold", lid, "--referrer", "Priya Shah", check=0)
+    ws.run("tracker", "hold", hid, "--referrer", "Sam Ortiz", "--days", "0", check=0)
+    holds = {h["id"]: h for h in json.loads(ws.run("tracker", "holds", "--json", check=0).stdout)}
+    assert holds[lid]["state"] == "hold" and "Priya Shah" in holds[lid]["why"]
+    assert holds[hid]["state"] == "release", "a hold that has run out goes back to Apply"
+    assert json.loads(ws.run("tracker", "stats", "--json").stdout)["referrals"] == {"asked": 2, "referred": 0, "holding": 1}
+
+    ws.run("tracker", "referral", lid, "--status", "referred", check=0)
+    row = {r["id"]: r for r in rows(ws)}[lid]
+    assert row["channel"] == "Referral" and row["access"] == "referral" and not row["hold_until"]
+    assert {h["id"]: h for h in json.loads(ws.run("tracker", "holds", "--json").stdout)}[lid]["state"] == "release"
+    assert ws.run("tracker", "referral", lid, "--status", "maybe").returncode != 0
+
+    assert "no referrer thank-yous due" in ws.run("tracker", "thanks", check=0).stdout
+    ws.run("tracker", "update", lid, "--status", "Rejected", check=0)
+    assert "thank Priya Shah" in ws.run("tracker", "thanks", check=0).stdout
+    ws.run("tracker", "update", lid, "--referrer_thanked", "2026-12-10", check=0)
+    assert "no referrer thank-yous due" in ws.run("tracker", "thanks", check=0).stdout
+
+
+def test_hold_days_come_from_the_config(ws):
+    ws.set_config(referral_first={"hold_days": 5})
+    ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
+    lid = _id(ws, "Lumen Pay")
+    ws.run("tracker", "hold", lid, "--referrer", "Priya Shah", check=0)
+    import datetime as dt
+    assert {r["id"]: r for r in rows(ws)}[lid]["hold_until"] == (dt.date.today() + dt.timedelta(days=5)).isoformat()
+
+
+def test_applied_via_and_legit_in_stats(ws):
+    ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
+    lid, hid = _id(ws, "Lumen Pay"), _id(ws, "Harbor Health")
+    ws.run("tracker", "update", lid, "--status", "Applied", "--applied_via", "employer", check=0)
+    ws.run("tracker", "update", hid, "--status", "Applied", "--applied_via", "board", "--legit", "Unclear", check=0)
+    st = json.loads(ws.run("tracker", "stats", "--json", check=0).stdout)
+    assert st["by_via"] == {"employer": {"applied": 1, "responded": 0}, "board": {"applied": 1, "responded": 0}}
+    assert st["legit"]["Unclear"] == 1
+
+
+def test_matches_carry_legit_and_employer_url(ws, tmp_path):
+    m = tmp_path / "m.json"
+    m.write_text(json.dumps([{"company": "Brightloom Robotics", "role": "Senior Product Manager, Growth",
+                              "url": "https://www.linkedin.com/jobs/view/4012345678", "legit": "Likely ghost",
+                              "employer_url": "https://careers.brightloom.example.com/jobs/88231", "status": "Found"}]))
+    ws.run("tracker", "add-json", m, check=0)
+    r = rows(ws)[0]
+    assert r["legit"] == "Likely ghost" and r["employer_url"].endswith("/88231")
+
+
+def test_old_tracker_files_gain_the_new_columns(ws):
+    ws.path("data/tracker.csv").write_text(
+        "id,company,role,status,date_found,notes\nJ0001,Lumen Pay,Senior Product Manager,Found,2026-11-01,from 1.2\n")
+    ws.run("tracker", "update", "J0001", "--note", "touched", check=0)
+    header = ws.path("data/tracker.csv").read_text().splitlines()[0].split(",")
+    assert {"legit", "employer_url", "applied_via", "referrer", "hold_until"} <= set(header)
+    assert rows(ws)[0]["company"] == "Lumen Pay"

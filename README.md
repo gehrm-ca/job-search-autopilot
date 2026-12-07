@@ -1,6 +1,6 @@
 # Job Search Autopilot
 
-A daily job search that runs itself in Claude. After a one-hour setup conversation, Claude finds roles that fit every morning, tailors a resume and cover letter for each strong match from the user's own career story, drafts notes to people who can help, tracks every application from email, preps them for interviews, and sends a short digest. Co-pilot (the user clicks Submit) or autopilot (Claude submits the strongest matches on simple forms, within limits).
+A daily job search that runs itself in Claude. After a one-hour setup conversation, Claude finds roles that fit every morning, confirms them on the employer's own site and screens out likely ghost jobs and scams, tailors a resume and cover letter for each strong match from the user's own career story (listing any asked-for skills the user doesn't claim), drafts notes to people who can help (referral first at top companies), tracks every application from email, preps them for interviews, helps compare and negotiate offers, and sends a short digest. Co-pilot (the user clicks Submit) or autopilot (Claude submits the strongest matches on simple employer forms, within limits; never on LinkedIn).
 
 This repository is a Claude plugin marketplace with one plugin: [`plugins/job-search-autopilot`](plugins/job-search-autopilot). Its [README](plugins/job-search-autopilot/README.md) is the user guide.
 
@@ -24,8 +24,8 @@ In Claude Code: `/plugin install job-search-autopilot --marketplace gehrm-ca/job
 | Path | What it is |
 |---|---|
 | `.claude-plugin/marketplace.json` | The marketplace listing |
-| `plugins/job-search-autopilot/` | The plugin: skills (setup, daily-run, tailor, apply, outreach, interview-prep, dashboard, review, feedback) and the workspace template with its Python tools |
-| `tests/` | The release test set: a made-up person, five sample postings, a clean and a deliberately broken package, and the automated tests |
+| `plugins/job-search-autopilot/` | The plugin: skills (setup, daily-run, tailor, apply, outreach, interview-prep, offer, dashboard, review, feedback) and the workspace template with its Python tools |
+| `tests/` | The release test set: a made-up person, seven sample postings (including a likely ghost job and a scam), a clean and a deliberately broken package, and the automated tests |
 | `RELEASE-EVAL.md` | The end-to-end check Claude runs on the test set before a release |
 | `scripts/` | Build the zip, check versions, make a test sandbox, and the privacy scrub |
 | `docs/` | The printable setup guide (PDF) |

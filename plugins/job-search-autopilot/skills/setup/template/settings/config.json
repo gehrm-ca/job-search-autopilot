@@ -1,5 +1,5 @@
 {
-  "version": "1.2.1",
+  "version": "1.3.0",
   "owner": {
     "name": "",
     "first_name": "",
@@ -16,8 +16,7 @@
       "lever",
       "ashby",
       "workable",
-      "smartrecruiters",
-      "linkedin-easy-apply"
+      "smartrecruiters"
     ],
     "submit_cover_letter_when_optional": false
   },
@@ -69,6 +68,13 @@
     "propose_fit_cold": 75,
     "max_posting_age_days": 7
   },
+  "referral_first": {
+    "enabled": true,
+    "tiers": [
+      1
+    ],
+    "hold_days": 2
+  },
   "sources": {
     "gmail_alerts": true,
     "career_pages": true,
@@ -107,6 +113,19 @@
   "cover_letter": {
     "when": "required-only",
     "max_words": 250
+  },
+  "offers": {
+    "base_floor": 0,
+    "total_comp_floor": 0,
+    "total_comp_target": 0,
+    "equity_discount": {
+      "public_rsu": 1.0,
+      "late_private": 0.6,
+      "mid_private": 0.4,
+      "early_private": 0.2,
+      "options": 0.2,
+      "none": 0.0
+    }
   },
   "connectors": {
     "gmail": false,

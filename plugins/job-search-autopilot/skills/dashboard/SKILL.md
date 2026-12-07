@@ -21,12 +21,13 @@ Use `python3 tools/tracker.py stats --json`, `tracker.py list [--status S | --gr
 
 | They say | Do |
 |---|---|
+| "<name> referred me" / "<name> can't refer me" | `tracker.py referral <id> --status referred` (or `declined`); a held package goes back on the Apply list |
 | "I heard back from <company>, screen on Thursday" | `tracker.py update <id> --status Screening --next_step "Recruiter screen" --next_step_due <date>`; offer interview prep if they want it |
 | "<company> rejected me" | `--status Rejected --note "<what they said>"`; one line of perspective, no platitudes |
 | "I applied to <company> myself" | `tracker.py add --company ... --role ... --url ... --status Applied --channel <how>` |
 | "Withdraw / not interested in <company>" | `--status Withdrawn` or `--status Skipped`, with the reason as a note (it feeds the weekly criteria review) |
 | "Mark <company> as ghosted" | `--status Ghosted` |
-| "I got an offer from <company>" | `--status Offer`; ask for the offer details, save them in `data/offers/`, and offer a side-by-side with their criteria |
+| "I got an offer from <company>" | follow the **offer** skill: `--status Offer`, the row in `data/offers.csv`, and the comparison in `offers/compare.md` |
 
 Find the id with `tracker.py list` or `tracker.py seen --company ... --role ...`. If several rows match, ask which. To move a stage backwards (a correction), add `--force`.
 

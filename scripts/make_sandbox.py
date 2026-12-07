@@ -5,7 +5,7 @@
 
 The folder gets the workspace template (as setup copies it), the test person's profile, resume and
 settings (tests/fixtures/person, with settings/config.patch.json merged into the template config),
-and optionally the five sample postings in inbox/postings/ and the two golden packages in applications/.
+and optionally the seven sample postings in inbox/postings/ and the two golden packages in applications/.
 Used by the automated tests and by RELEASE-EVAL.md. Standard library only.
 """
 import json

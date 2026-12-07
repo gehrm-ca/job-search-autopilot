@@ -64,7 +64,8 @@ def find_guide(company):
 
 def derive_today(rows):
     """Fallback when the daily run has not written data/today.json."""
-    ready = [r for r in rows if r.get("status") in ("Package ready", "Ready to submit", "Shortlisted")]
+    ready = [r for r in rows if r.get("status") in ("Package ready", "Ready to submit", "Shortlisted")
+             and not (r.get("referral_status") == "asked" and (r.get("hold_until") or "") > dt.date.today().isoformat())]
     ready.sort(key=lambda r: -float(r.get("score") or r.get("fit") or 0))
     apply = [{"id": r["id"], "company": r["company"], "role": r["role"], "fit": r.get("fit", ""),
               "access": r.get("access", ""), "url": r.get("url", ""), "package": r.get("package", ""),

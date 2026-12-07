@@ -9,7 +9,8 @@ Keeps one accurate record of every application and where it stands, built from e
 3. Movement: `(interview OR "phone screen" OR "next steps" OR schedule OR availability OR calendly OR goodtime OR "invitation:" OR "take-home" OR assessment OR "speak with you") -category:promotions -from:me`
 4. Outcomes: `(unfortunately OR "not moving forward" OR "move forward with other" OR "other candidates" OR "not been selected" OR "no longer under consideration" OR "position has been filled" OR offer) -from:me`
 5. Their side: `in:sent (interview OR resume OR application OR role OR position OR availability)`
-6. Each live process by name: for every tracker row in Screening, Interviewing or Final round, search `"<company>"` so nothing in a thread is missed.
+6. Each live process by name: for every tracker row in Screening, Interviewing, Final round or Offer, search `"<company>"` so nothing in a thread is missed.
+7. Referrals: for every row with `referral_status` asked, search the referrer's name and the company: a "referred you" notice or their reply settles it (`python3 tools/tracker.py referral <id> --status referred | declined`).
 
 ## Read before you log
 
@@ -24,14 +25,14 @@ Search results show only part of a thread. Open every candidate thread in full b
 | A recruiter or hiring manager invites, schedules or holds a first call | Screening |
 | A case, take-home, panel or interview round is scheduled | Interviewing |
 | Final round, onsite, or "last step" | Final round |
-| An offer, verbal or written | Offer |
+| An offer, verbal or written | Offer (then the offer skill records the figures in `data/offers.csv`) |
 | A rejection or "not moving forward" | Rejected |
 | The requisition was cancelled or filled | Closed |
 | They withdrew (their sent mail) | Withdrawn |
 
 A reschedule keeps the stage; put the new time in `next_step` and `interview_note`.
 
-Never log job alerts, newsletters, webinars, course marketing, surveys or "complete your profile" nudges.
+Never log job alerts, newsletters, webinars, course marketing, surveys or "complete your profile" nudges, or a "recruiter" email the "Is this real?" check reads as a possible scam (`references/sources.md`).
 
 ## Events file
 

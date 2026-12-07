@@ -47,7 +47,8 @@ def test_every_skill_has_front_matter():
         assert 50 < len(fm.get("description", "")) <= 1024, f"{d.name}: description length {len(fm.get('description', ''))}"
         assert len(body.split()) < 3000, f"{d.name}: SKILL.md body is {len(body.split())} words"
         names.add(d.name)
-    assert {"setup", "daily-run", "tailor", "apply", "outreach", "interview-prep", "dashboard", "review", "feedback"} <= names
+    assert {"setup", "daily-run", "tailor", "apply", "outreach", "interview-prep", "dashboard", "review", "feedback",
+            "offer"} <= names
 
 
 def test_referenced_files_exist():
@@ -84,3 +85,18 @@ def test_template_config_is_valid_and_has_new_blocks():
     assert all(v is False for v in cfg["setup"].values()), "setup flags must all start false"
     for name, prof in cfg["profiles"].items():
         assert prof["packages_per_run"] > 0, name
+
+
+def test_autopilot_never_submits_on_linkedin():
+    cfg = json.loads((PLUGIN / "skills" / "setup" / "template" / "settings" / "config.json").read_text())
+    assert not [s for s in cfg["autopilot"]["allowed_sites"] if "linkedin" in s.lower()]
+    assert cfg["referral_first"]["enabled"] is True and cfg["referral_first"]["hold_days"] >= 1
+    assert cfg["offers"]["equity_discount"]["public_rsu"] == 1.0
+
+
+def test_tracker_template_matches_the_tool():
+    import sys
+    sys.path.insert(0, str(PLUGIN / "skills" / "setup" / "template" / "tools"))
+    import tracker
+    header = (PLUGIN / "skills" / "setup" / "template" / "data" / "tracker.csv").read_text().splitlines()[0].split(",")
+    assert header == tracker.FIELDS

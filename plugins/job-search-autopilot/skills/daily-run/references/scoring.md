@@ -13,6 +13,19 @@ Skip the role, with the reason, if any of these holds:
 
 **Exception:** when access is `referral` or `inbound`, propose anyway and name the knockout in the role's line, so the user decides.
 
+## 1b. Is this real?
+
+For every candidate that survives the knockouts: `python3 tools/checks.py legit data/postings/<date>/<file>.md --employer <found | not_found | unchecked>` (add `--url` and `--posted` when the file lacks them). It reads the posting, the date and the tracker's history (the same title at the same company first seen 14 or more days ago is a repost), and prints a verdict with each signal and its innocent reading. These are signals, not accusations: say them that way.
+
+| Verdict | What the run does |
+|---|---|
+| Looks real | Score as usual. |
+| Unclear | Score as usual; the role's line in the digest starts "Check first:" with the signal. |
+| Likely ghost | Record as Found, not shortlisted, with the reason, unless access is `inbound`, `referral` or `hm-post` (a person behind it is the best evidence it's real); then shortlist with "Check first:". |
+| Possible scam | Record as Skipped with the reason and put one line under "Looks like a scam" in the digest. Never build a package, apply or reply. |
+
+Record the verdict as `legit` in the matches file.
+
 ## 2. Fit (0 to 100)
 
 List the posting's stated requirements (the "required", "minimum" or "must have" items; if there is no such list, the first 6 to 8 substantive qualifications). For each, check `resume/career-corpus.md`: supported, partly supported, or not. Fit = (supported + half of partly) ÷ total × 100, rounded.
@@ -51,9 +64,10 @@ Order the shortlist by access (the table's order), then fit. Then compute `score
 
 ```json
 {"company": "Cedar Bank", "role": "Senior Product Manager, Payments", "url": "https://...",
+ "employer_url": "https://boards.greenhouse.io/cedarbank/jobs/...", "legit": "Looks real",
  "source": "LinkedIn alert", "location": "Remote (US)", "work_model": "remote", "salary": "$165-195K",
  "date_found": "2026-12-01", "fit": 82, "access": "1st-degree", "score": 88,
  "status": "Shortlisted", "notes": "meets 7 of 8; gaps: card issuing. Access: Priya Shah (1st-degree)."}
 ```
 
-Use `"status": "Skipped"` with the reason in `notes` for knockouts, and `"Found"` for the rest.
+Use `"status": "Skipped"` with the reason in `notes` for knockouts and possible scams, and `"Found"` for the rest.

@@ -43,6 +43,8 @@ From the lanes, write a "Search terms" section at the end of `criteria.md`:
 
 Set `volume.cold_apps_per_week` in the config: exploring 5, about 3 months 10, as soon as possible 15. Explain the reason in one line: cold applications draw replies far less often than applications where someone inside knows their name, so the search caps cold ones and never caps ones with a person.
 
+Referral first: say in one line that for tier 1 companies, when they know someone there, the run drafts a referral ask and holds the application for two days so the referral can land first, then applies either way. Ask ("Referral first"): "Tier 1 only (Recommended)" / "Tier 1 and 2" / "Off". Set `referral_first` (`enabled`, `tiers`) in the config.
+
 ## 6. Write
 
-Fill `profile/criteria.md` completely (every section; "no preference" is a valid entry). Set `setup.criteria` to true and rebuild the dashboard.
+Fill `profile/criteria.md` completely (every section; "no preference" is a valid entry). Copy the pay answers into the config's `offers` block as numbers (`base_floor`, `total_comp_floor`, `total_comp_target`; 0 when they gave none): the offer stage compares offers against them. Set `setup.criteria` to true and rebuild the dashboard.

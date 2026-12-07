@@ -41,3 +41,16 @@ Thank them by name, mention one specific thing from the conversation, add one li
 
 **After a yes** (one or two lines)
 "Thank you, <name>! Here it is." with the package resume attached by the user. Then one personal line or question once they confirm.
+
+**Thank the referrer** (message or email, up to 60 words; when the role has an outcome, either way)
+"Hi <name>, thank you again for referring me for the <title> role at <Company>. <What happened, plainly: 'I made it to the final round, and they went with another candidate' / 'I've accepted the offer'.> I appreciated you putting your name behind me. <An offer to return the favor, or a personal line.> <sign-off>"
+
+**Speed-up note** (email to a recruiter in a live process, up to 90 words; only after a written offer deadline exists)
+Subject: `<role title>: timing`
+"Hi <name>, thank you for the conversations so far on the <title> role. I've received an offer with a decision date of <date>. <Company> is the process I'd most like to finish first, so I wanted to ask whether the next step could happen before then. Any time works on my side. <sign-off>" No other company's name unless asked, no numbers.
+
+**Ask for more time** (email to the recruiter who made the offer, up to 80 words)
+"Hi <name>, thank you again for the offer; I'm excited about the role. I have a final round on <date> that I committed to before your offer arrived, and I'd like to give you a real answer. Could we move the decision date to <date>? <sign-off>"
+
+**Withdrawal** (email to a live process after accepting elsewhere, up to 60 words)
+"Hi <name>, thank you for your time and for the conversations about the <title> role. I've accepted another position, so I'm withdrawing from the process. I enjoyed meeting the team and hope our paths cross again. <sign-off>"

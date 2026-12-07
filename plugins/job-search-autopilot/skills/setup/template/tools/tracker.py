@@ -10,6 +10,10 @@
   python3 tools/tracker.py stats [--json]                               funnel, this week, response rate
   python3 tools/tracker.py followups [--days 7]                         applied rows with no movement
   python3 tools/tracker.py apply-events data/events/YYYY-MM-DD.json [--dry-run]   Gmail status sync
+  python3 tools/tracker.py hold <id> --referrer "Name" [--days N]     referral first: hold the package while the ask is out
+  python3 tools/tracker.py referral <id> --status referred|declined|no-reply    record the answer (ends the hold)
+  python3 tools/tracker.py holds [--json]                               held packages: still holding, or apply now
+  python3 tools/tracker.py thanks [--json]                              referrers to thank now that the role has an outcome
   python3 tools/tracker.py log-run --found N --shortlisted N --packages N --applied N --notes "..."
   python3 tools/tracker.py export-xlsx [out.xlsx]                       needs openpyxl (optional)
 
@@ -20,11 +24,14 @@ import argparse, datetime as dt, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, TRACKER, RUNLOG, read_csv, write_csv, backup, today, now_iso, similar  # noqa: E402
+from common import ROOT, TRACKER, RUNLOG, read_csv, write_csv, backup, today, now_iso, similar, load_config  # noqa: E402
 
 FIELDS = ["id", "company", "role", "location", "work_model", "salary", "source", "url", "date_found",
           "fit", "access", "score", "status", "status_date", "applied_date", "channel", "contact",
-          "next_step", "next_step_due", "last_activity", "interviews", "package", "outcome", "notes", "updated"]
+          "next_step", "next_step_due", "last_activity", "interviews", "package",
+          "legit", "employer_url", "applied_via", "referrer", "referral_status", "referral_date", "hold_until",
+          "referrer_thanked", "outcome", "notes", "updated"]
+REFERRAL_STATUSES = ("asked", "referred", "declined", "no-reply")
 
 # status -> (rank, group). Groups drive the dashboard's pipeline columns.
 STATUSES = {
@@ -142,7 +149,7 @@ def cmd_add_json(a):
         hit = find(rows, it.get("company", ""), it.get("role", ""), it.get("url", ""))
         if hit:
             changed = False
-            for k in ("fit", "access", "score", "salary", "location", "work_model", "package", "contact"):
+            for k in ("fit", "access", "score", "salary", "location", "work_model", "package", "contact", "legit", "employer_url"):
                 if it.get(k) not in (None, "") and str(it[k]) != hit.get(k, ""):
                     hit[k] = str(it[k]); changed = True
             if it.get("status") and advance(hit, it["status"]):
@@ -235,13 +242,21 @@ def stats(rows):
     responded = [r for r in applied if r["status"] in RESPONDED or (r["status"] in CLOSED and "screen" in r.get("notes", "").lower())]
     monday = dt.date.today() - dt.timedelta(days=dt.date.today().weekday())
     this_week = [r for r in applied if r["applied_date"] >= monday.isoformat()]
-    by_channel = {}
+    by_channel, by_via = {}, {}
     for r in applied:
         ch = r.get("channel") or "Cold"
         c = by_channel.setdefault(ch, {"applied": 0, "responded": 0})
         c["applied"] += 1
         c["responded"] += r in responded
+        v = by_via.setdefault(r.get("applied_via") or "not recorded", {"applied": 0, "responded": 0})
+        v["applied"] += 1
+        v["responded"] += r in responded
+    asked = [r for r in rows if r.get("referral_status")]
     return {
+        "by_via": by_via,
+        "referrals": {"asked": len(asked), "referred": sum(1 for r in asked if r["referral_status"] == "referred"),
+                      "holding": sum(1 for r in rows if hold_state(r)[0] == "hold")},
+        "legit": {v: sum(1 for r in rows if r.get("legit") == v) for v in ("Unclear", "Likely ghost", "Possible scam")},
         "total": len(rows), "by_status": by_status, "by_group": by_group,
         "applied": len(applied), "responded": len(responded),
         "response_rate": round(100 * len(responded) / len(applied)) if applied else 0,
@@ -322,6 +337,96 @@ def cmd_apply_events(a):
     return 0
 
 
+def hold_state(r):
+    """('hold', why) while a referral ask holds the package; ('release', why) when it's time to apply; ('', '') otherwise."""
+    if r.get("status") not in ("Shortlisted", "Package ready", "Ready to submit") or not r.get("referral_status"):
+        return "", ""
+    who = r.get("referrer") or "your contact"
+    st, until = r.get("referral_status"), r.get("hold_until") or ""
+    if st == "referred":
+        return "release", f"{who} referred you: apply now and name them as the referral"
+    if st in ("declined", "no-reply"):
+        return "release", f"no referral from {who}: apply anyway"
+    if until and until > today():
+        return "hold", f"referral ask out to {who} since {r.get('referral_date') or '?'}; apply on {until} either way"
+    return "release", f"the hold for {who}'s referral ended {until or 'already'}: apply now (a late referral still helps)"
+
+
+def cmd_hold(a):
+    rows = load()
+    row = find(rows, rid=a.id)
+    if not row:
+        raise SystemExit(f"no row {a.id}")
+    days = a.days if a.days is not None else int(load_config().get("referral_first", {}).get("hold_days", 2))
+    row["referrer"] = a.referrer
+    row["referral_status"], row["referral_date"] = "asked", today()
+    row["hold_until"] = (dt.date.today() + dt.timedelta(days=days)).isoformat()
+    add_note(row, f"referral ask out to {a.referrer}; holding until {row['hold_until']}")
+    row["last_activity"], row["updated"] = today(), now_iso()
+    save(rows)
+    print(f"{row['id']}: {row['company']} | {row['role']} held until {row['hold_until']} (referral ask to {a.referrer})")
+    return 0
+
+
+def cmd_referral(a):
+    rows = load()
+    row = find(rows, rid=a.id)
+    if not row:
+        raise SystemExit(f"no row {a.id}")
+    if a.status not in REFERRAL_STATUSES:
+        raise SystemExit(f"--status must be one of: {', '.join(REFERRAL_STATUSES)}")
+    row["referral_status"] = a.status
+    if a.referrer:
+        row["referrer"] = a.referrer
+    if a.status != "asked":
+        row["hold_until"] = ""
+    if a.status == "referred":
+        row["channel"] = "Referral"
+        if row.get("access") in ("", "none", "cold", "1st-degree", "former-employer"):
+            row["access"] = "referral"
+    add_note(row, f"referral: {a.status}" + (f" ({row.get('referrer')})" if row.get("referrer") else ""))
+    row["last_activity"], row["updated"] = today(), now_iso()
+    save(rows)
+    print(f"{row['id']}: {row['company']} | {row['role']} referral {a.status}")
+    return 0
+
+
+def cmd_holds(a):
+    out = []
+    for r in load():
+        state, why = hold_state(r)
+        if state:
+            out.append({"id": r["id"], "company": r["company"], "role": r["role"], "state": state, "why": why,
+                        "referrer": r.get("referrer", ""), "hold_until": r.get("hold_until", ""), "package": r.get("package", "")})
+    if a.json:
+        print(json.dumps(out, indent=1)); return 0
+    for o in out:
+        print(f"{o['id']}  {o['state'].upper():<8} {o['company']} | {o['role']}: {o['why']}")
+    if not out:
+        print("no referral holds")
+    return 0
+
+
+def cmd_thanks(a):
+    """Referrers whose role has reached an outcome (an offer, a hire, a rejection or a close) and haven't been thanked."""
+    out = []
+    for r in load():
+        if not r.get("referrer") or r.get("referrer_thanked") or r.get("referral_status") not in ("referred", "asked"):
+            continue
+        group = STATUSES.get(r.get("status"), (0, ""))[1]
+        if group in ("Closed", "Offer") and r.get("status") != "Skipped":
+            out.append({"id": r["id"], "company": r["company"], "role": r["role"], "referrer": r["referrer"],
+                        "outcome": r["status"], "referral_status": r["referral_status"]})
+    if a.json:
+        print(json.dumps(out, indent=1)); return 0
+    for o in out:
+        print(f"{o['id']}  thank {o['referrer']}: {o['company']} | {o['role']} ended {o['outcome']}"
+              f" (then: tracker.py update {o['id']} --referrer_thanked {today()})")
+    if not out:
+        print("no referrer thank-yous due")
+    return 0
+
+
 def cmd_log_run(a):
     fields = ["date", "mode", "found", "shortlisted", "packages", "applied", "notes_drafted", "notes"]
     _, rows = read_csv(RUNLOG)
@@ -366,6 +471,10 @@ def main():
     s = sp.add_parser("stats"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("followups"); s.add_argument("--days", type=int, default=7)
     s = sp.add_parser("apply-events"); s.add_argument("file"); s.add_argument("--dry-run", action="store_true")
+    s = sp.add_parser("hold"); s.add_argument("id"); s.add_argument("--referrer", required=True); s.add_argument("--days", type=int)
+    s = sp.add_parser("referral"); s.add_argument("id"); s.add_argument("--status", required=True); s.add_argument("--referrer")
+    s = sp.add_parser("holds"); s.add_argument("--json", action="store_true")
+    s = sp.add_parser("thanks"); s.add_argument("--json", action="store_true")
     s = sp.add_parser("log-run")
     for f in ("found", "shortlisted", "packages", "applied", "notes-drafted"):
         s.add_argument(f"--{f}", default="0")
@@ -376,7 +485,8 @@ def main():
         p.error(f"unrecognized arguments: {' '.join(extra)}")
     fn = {"add": cmd_add, "add-json": cmd_add_json, "seen": cmd_seen, "list": cmd_list, "stats": cmd_stats,
           "followups": cmd_followups, "apply-events": cmd_apply_events, "log-run": cmd_log_run,
-          "export-xlsx": cmd_export_xlsx}
+          "export-xlsx": cmd_export_xlsx, "hold": cmd_hold, "referral": cmd_referral, "holds": cmd_holds,
+          "thanks": cmd_thanks}
     if a.cmd == "update":
         return cmd_update(a, extra)
     return fn[a.cmd](a)

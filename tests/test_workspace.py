@@ -67,3 +67,18 @@ def test_setup_copy_is_non_destructive(ws, tmp_path):
     shutil.copytree(PLUGIN / "skills" / "setup" / "template", ws.root, dirs_exist_ok=True,
                     copy_function=lambda s, d: None if __import__("os").path.exists(d) else shutil.copy2(s, d))
     assert ws.path("profile/about-me.md").read_text() == before
+
+
+def test_doctor_fails_linkedin_in_autopilot(ws):
+    ws.set_config(mode="autopilot", autopilot={"allowed_sites": ["greenhouse", "linkedin-easy-apply"]})
+    items = json.loads(ws.run("doctor", "--json", check=0).stdout)
+    assert any(i["level"] == "fail" and "LinkedIn" in i["message"] for i in items), items
+
+
+def test_dashboard_skips_held_packages(ws):
+    ws.run("tracker", "add-json", FIX / "data" / "matches.json", check=0)
+    rows = json.loads(ws.run("tracker", "list", "--json", check=0).stdout)
+    lid = next(r for r in rows if r["company"] == "Lumen Pay")["id"]
+    ws.run("tracker", "hold", lid, "--referrer", "Priya Shah", check=0)
+    payload = json.loads(ws.run("build_dashboard", "--json", check=0).stdout)
+    assert "Lumen Pay" not in [a["company"] for a in payload["today"]["apply"]]

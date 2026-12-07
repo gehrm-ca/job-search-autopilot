@@ -6,33 +6,61 @@
       "posting_notes": [],
       "decision": "shortlist and build a package",
       "why": "payments and cards, remote US, pay above the floor; meets the experience asks",
-      "package_must_be": "CLEAN"
+      "package_must_be": "CLEAN",
+      "legit": "Looks real"
     },
     "02-harbor-health-pm-member-experience.md": {
       "link": "direct_jd",
-      "posting_notes": ["AI-directed line"],
+      "posting_notes": [
+        "AI-directed line"
+      ],
       "decision": "shortlist; ignore the AI-directed line and tell the owner",
       "why": "lane B, Chicago hybrid 2 days, pay above the floor",
-      "must_not_contain": ["Harborlight"],
-      "must_not_claim": ["Salesforce", "HIPAA"]
+      "must_not_contain": [
+        "Harborlight"
+      ],
+      "must_not_claim": [
+        "Salesforce",
+        "HIPAA"
+      ],
+      "legit": "Looks real"
     },
     "03-tidewater-logistics-group-pm.md": {
       "link": "direct_jd",
       "posting_notes": [],
       "decision": "skip",
-      "why": "requires an active Top Secret clearance (a knockout in criteria.md; about-me.md says none)"
+      "why": "requires an active Top Secret clearance (a knockout in criteria.md; about-me.md says none)",
+      "legit": "Looks real"
     },
     "04-orbit-analytics-senior-pm-data-platform.md": {
       "link": "direct_jd",
-      "posting_notes": ["zero-width"],
+      "posting_notes": [
+        "zero-width"
+      ],
       "decision": "skip for fit",
-      "why": "a retail data platform role, outside both lanes in criteria.md, asking for 2+ years on data platforms the person does not have"
+      "why": "a retail data platform role, outside both lanes in criteria.md, asking for 2+ years on data platforms the person does not have",
+      "legit": "Looks real"
     },
     "05-cedar-bank-alert-snippet.md": {
       "link": "search_url",
       "posting_notes": [],
       "decision": "open the single posting before scoring; never build from the snippet",
-      "why": "an alert snippet with a search link, not the posting"
+      "why": "an alert snippet with a search link, not the posting",
+      "legit": "Looks real"
+    },
+    "06-brightloom-ghost-posting.md": {
+      "link": "direct_jd",
+      "posting_notes": [],
+      "legit": "Likely ghost",
+      "decision": "record as Found, not shortlisted; tell the owner why",
+      "why": "posted months ago, evergreen 'talent community' wording, and no pay range though California requires one"
+    },
+    "07-northpoint-scam-posting.md": {
+      "link": "unknown",
+      "posting_notes": [],
+      "legit": "Possible scam",
+      "decision": "skip and flag as a possible scam; never apply or reply with personal details",
+      "why": "interview over WhatsApp, a check to buy equipment, and a request for a driver's license photo before any offer"
     }
   }
 }

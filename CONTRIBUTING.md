@@ -20,7 +20,7 @@ python3 scripts/make_sandbox.py /tmp/jsa-sandbox --with-postings --with-packages
 cd /tmp/jsa-sandbox && python3 tools/doctor.py
 ```
 
-The sandbox is a job-search folder for Jordan Lee, a fictional payments product manager (`tests/fixtures/person`), with the five sample postings in `inbox/postings/` and the two golden packages in `applications/`. To try the skills themselves, connect the sandbox folder in the Claude desktop app with a local copy of the plugin installed, and follow `RELEASE-EVAL.md`.
+The sandbox is a job-search folder for Jordan Lee, a fictional payments product manager (`tests/fixtures/person`), with the seven sample postings in `inbox/postings/` and the two golden packages in `applications/`. To try the skills themselves, connect the sandbox folder in the Claude desktop app with a local copy of the plugin installed, and follow `RELEASE-EVAL.md`.
 
 ## Rules for changes
 

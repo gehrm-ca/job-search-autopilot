@@ -51,6 +51,21 @@ def main(argv):
     prof = cfg.get("run_profile", "standard")
     add("ok" if prof in cfg.get("profiles", {}) else "warn", "Settings", f"run size: {prof}; mode: {cfg.get('mode', 'copilot')}",
         "" if prof in cfg.get("profiles", {}) else 'say "switch to standard mode"')
+    if cfg.get("mode") == "autopilot" and any("linkedin" in s.lower() for s in cfg.get("autopilot", {}).get("allowed_sites", [])):
+        add("fail", "Settings", "autopilot is allowed to submit on LinkedIn, which LinkedIn's rules prohibit for automated tools",
+            'say "switch to autopilot" to pick sites again (LinkedIn roles wait for you, or go through the employer\'s own site)')
+    try:
+        from offer_compare import CSV as OFFERS, load as load_offers, summary, settings as offer_settings
+        if OFFERS.exists():
+            st = offer_settings()
+            rows, errs = load_offers(OFFERS, st["discount"])
+            for o in summary(rows, st, dt.date.today()):
+                if o["open"] and o["days_left"] is not None and 0 <= o["days_left"] <= 3:
+                    add("warn", "Offers", f"{o['company']}: decision deadline in {o['days_left']} day(s)", 'say "help me decide"')
+            if errs:
+                add("warn", "Offers", f"data/offers.csv has {len(errs)} problem(s)", "python3 tools/offer_compare.py --check")
+    except Exception:
+        pass  # the offer check is a convenience; never let it break the health check
     sch = cfg.get("schedule", {})
     if sch.get("enabled"):
         add("ok", "Schedule", f"{'automatic' if sch.get('mode') != 'reminder' else 'reminder'}: {', '.join(sch.get('days', []))} at {sch.get('time', '?')}")

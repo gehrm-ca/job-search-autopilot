@@ -7,9 +7,9 @@ Goal: the user chooses how much Claude does without asking, and understands exac
 Say it plainly:
 
 - **Co-pilot.** Every run, Claude finds roles, scores them, builds a tailored resume (and a cover letter when needed) for the best ones, and drafts notes to people who can help. The digest lists them. They reply "apply to 1 and 3" (or open a package and apply themselves). Claude fills in the application and stops at the Submit button for them to click.
-- **Autopilot.** Same, and during the daily run Claude also submits the strongest matches on its own: only on simple application forms, only up to a daily limit, and only when every question can be answered from `profile/about-me.md`. Everything else waits in the digest as "Ready to submit", and one reply ("submit all") clears it.
+- **Autopilot.** Same, and during the daily run Claude also submits the strongest matches on its own: only on simple application forms on the employer's own site, only up to a daily limit, only for postings that look real, and only when every question can be answered from `profile/about-me.md`. Everything else waits in the digest as "Ready to submit", and one reply ("submit all") clears it.
 
-What stays the same in both: notes and emails to people are always drafts they send themselves (their name and relationships are on the line, and LinkedIn penalizes automated messaging); Claude never creates accounts on job sites, types passwords, solves CAPTCHAs, takes assessments, or makes up an answer.
+What stays the same in both: notes and emails to people are always drafts they send themselves (their name and relationships are on the line, and LinkedIn penalizes automated messaging); Claude applies on the employer's own site where it can, and never fills in LinkedIn Easy Apply (LinkedIn's rules prohibit automated tools there; LinkedIn-only roles come with answers ready for them to paste); Claude never creates accounts on job sites, types passwords, solves CAPTCHAs, takes assessments, or makes up an answer.
 
 Honest limits of autopilot, said once: it needs the computer awake with the Claude desktop app open and a browser connected when the run happens; and Claude's own safety checks may still pause before some submissions, in which case those wait as "Ready to submit" rather than being lost.
 
@@ -20,7 +20,7 @@ Ask with a card ("Mode"): "Co-pilot (Recommended to start)" / "Autopilot". Sugge
 One card:
 1. **Daily limit** ("Daily limit"): "1 a day" / "3 a day (Recommended)" / "5 a day".
 2. **Bar to auto-submit** ("Minimum fit"): "Fit 85+ only" / "Fit 75+ (Recommended)" / "Fit 70+".
-3. **Which forms** ("Sites", multi-select): "Greenhouse, Lever and Ashby (Recommended)" / "LinkedIn Easy Apply" / "Workable and SmartRecruiters". Workday and other sites that need an account always wait for them.
+3. **Which forms** ("Sites", multi-select): "Greenhouse, Lever and Ashby (Recommended)" / "Workable and SmartRecruiters". Workday and other sites that need an account always wait for them, and LinkedIn is never on the list.
 4. **Optional cover letters** ("Optional letters"): "Skip when optional (Recommended)" / "Always include one".
 
 Then check `profile/about-me.md`: any field still "ask me" means forms with that question will wait. Offer to fill the gaps now.

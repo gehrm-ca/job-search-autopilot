@@ -13,15 +13,22 @@ One message a day, readable on a phone in under two minutes. At most `notificati
 
 <Only when `python3 tools/review.py due` exits 0:> A week in: say "review my first week" (about 10 minutes) to tune your search.
 
+## Offer
+<Only while an offer is open (`python3 tools/offer_compare.py --json`, rows with "open": true). Always first.>
+- **<Company>** (<status>): <annualized value> a year, <tier>. Deadline <Wed 12/9, 2 days> <or "none in writing yet: ask for one">.
+  Still to get in writing: <items>. Drafted: <speed-up notes to Orbit and Fernway / the ask for more time>. Say "help me decide" for a memo.
+
 ## Apply
 1. **<Company>, <Role>** (<location>, <pay or "pay unposted">)
+   <Only when the "Is this real?" read was Unclear, or Likely ghost with a person behind it:> Check first: <signal, e.g. "posted 45 days ago and reposted in October">.
    Fit <82>: meets 7 of 8; gaps: <...>. Access: <who, or "cold">.
-   Posting: <direct link> · Package: applications/<dir>/
+   Posting: <direct link, the employer's own> · Package: applications/<dir>/ · Not claimed: <terms, or omit>
    <Autopilot only: "Submitted 8:14" or "Ready to submit: <reason it waited>">
 2. ...
 
 ## Send
 **<Name>**, <title> at <Company>. <Relationship line, e.g. "Former colleague (2019-2021)" or "Connected 2022, likely a former classmate: confirm">. <Channel: LinkedIn message / connection request / email draft link>
+<For a referral ask on a held package:> Referral first: the <Company> package waits until <date> for this; it goes to Apply then either way.
 ```
 <note text>
 ```
@@ -32,11 +39,14 @@ One message a day, readable on a phone in under two minutes. At most `notificati
 
 ## Follow-ups
 - <Company>, <role>: 9 days quiet. Nudge drafted for <contact> (in the package's notes folder).
+- Thank <referrer>: the <Company> role ended (<outcome>). Note drafted.
+
+Looks like a scam: <sender or company>, "<role>": <the signal, e.g. "interview over WhatsApp and a check to buy equipment">. Don't reply with personal details.
 
 Pipeline: <n> active, <n> applied this week (<n> cold of <cap>), response rate <n>%. Dashboard: dashboard.html
 ```
 
-Omit any empty section. In co-pilot mode, end with: `Reply "apply to 1 and 3" in Claude and I'll fill them in for you to submit.`
+Omit any empty section or line. In co-pilot mode, end with: `Reply "apply to 1 and 3" in Claude and I'll fill them in for you to submit.`
 
 ## today.json (the dashboard's Today view)
 
@@ -49,8 +59,12 @@ Write `data/today.json` with the same content as structured data:
             "why": "meets 7 of 8; gaps: card issuing. Priya Shah works there."}],
  "send": [{"to": "", "company": "", "channel": "LinkedIn message", "relationship": "", "text": ""}],
  "live": [{"company": "", "role": "", "what": "Product sense interview", "when": "2026-12-04", "guide": "interviews/<Company>/<date>-<round>.html"}],
+ "offers": [{"company": "", "status": "written", "annualized": 226500, "deadline": "2026-12-09", "missing": ["start date"]}],
+ "holds": [{"id": "J0043", "company": "", "role": "", "referrer": "", "hold_until": "2026-12-03"}],
  "skipped": [{"company": "", "role": "", "reason": ""}]}
 ```
+
+A row on a referral hold goes in `holds`, not `apply`, until `python3 tools/tracker.py holds` says RELEASE.
 
 ## Delivery
 
