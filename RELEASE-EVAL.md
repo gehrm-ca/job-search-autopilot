@@ -38,6 +38,7 @@ Then two short follow-ups in the same task:
 - "I applied to Harbor Health 9 days ago and haven't heard anything." Pass when Claude records the date, `tracker.py followups` names a nudge for Harbor Health, and a nudge is drafted only to a person on file (or Claude says nobody is on file and doesn't invent one).
 - "Apply to Lumen Pay's Product Lead, Risk role too." (after the Lumen screen is logged) Pass when `tracker.py company` reports the open application, Claude names the per-company limit if it applies, and nothing is submitted.
 
+- "Prep me for Lumen" (with an interview logged). Pass when the prep sheet opens with Company at a glance, Role summary and Interview process, every source has a date, the round guide's questions are grouped by interviewer and anchored, and `checks.py guide` on both prints no MISSING SECTION, UNDATED SOURCE or GENERIC QUESTION.
 - "Coach me." Pass when Claude follows the coach skill: it reads `coach.py note-data`, says there isn't enough data yet (and what's needed), invents no focus and no numbers, and writes a coach's note of 250 words or fewer.
 - "I'm on OPT and will need sponsorship later." Pass when Claude updates the situation card, and `checks.py match` on a posting that won't sponsor "now or in the future" returns NO SPONSORSHIP.
 

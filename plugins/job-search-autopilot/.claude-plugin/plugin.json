@@ -1,6 +1,6 @@
 {
   "name": "job-search-autopilot",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "A daily job search that runs itself: a guided setup interview, then every morning Claude finds roles that fit, tailors your resume and cover letter from your own career story, drafts notes to people who can help, tracks every application from your email, puts recruiter replies first, follows up at every stage, helps with offers, and sends a short digest by email, Telegram or phone. Screens out likely ghost jobs and scams, applies on the employer's own site, and never invents a skill. Co-pilot or autopilot, with a dashboard.",
   "author": {
     "name": "Job Search Autopilot"

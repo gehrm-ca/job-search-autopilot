@@ -1,6 +1,6 @@
 ---
 name: interview-prep
-description: Interview preparation for Job Search Autopilot - builds a company prep sheet (what the company does, how it makes money, recent news, products, customers' complaints, competitors, culture, risks) and a round guide for each interview (a phone-sized walk-in card, who you're meeting, run of show, pitch, stories mapped to the role, likely questions with answer outlines, practice drills, questions to ask), runs scored mock drills, debriefs after each call, and drafts the thank-you. Use when the user says "I have an interview with <company>", "prep me for <company>", "company prep sheet for <company>", "who am I meeting?", "drill me", "mock interview", "debrief <company>", "thank-you note for <interviewer>", or when the daily run finds an interview coming up.
+description: Interview preparation for Job Search Autopilot - builds a company prep sheet (a one-page company overview, a role summary and the interview process up front, then news, products, customers' complaints, competitors, culture and risks, all from fresh, dated sources) and a round guide for each interview (a phone-sized walk-in card, who you're meeting, run of show, pitch, stories mapped to the role, likely questions with answer outlines, practice drills, and questions to ask tailored to the role, the team and each interviewer), runs scored mock drills, debriefs after each call, and drafts the thank-you. Use when the user says "I have an interview with <company>", "prep me for <company>", "company prep sheet for <company>", "who am I meeting?", "drill me", "mock interview", "debrief <company>", "thank-you note for <interviewer>", or when the daily run finds an interview coming up.
 ---
 
 # Interview prep
@@ -29,7 +29,14 @@ Folder names follow the applications folders: the company with spaces as undersc
 
 ## 2. Company prep sheet
 
-Follow `references/company-prep-sheet.md`. One per company, refreshed when a later round is more than two weeks after the last refresh or when big news breaks. About two pages, every fact with a date and a source link, written so the user can skim it in five minutes. Company figures live here and in the guide's company sections only, never in a resume, letter or note.
+Research fresh every time, following `references/sources.md`: the recruiter's own word first, then the company's current pages ("how we hire", careers, blogs, filings), then recent posts by the people hiring, then candidate reports from the last 12 months (counted, dated, never generic boilerplate), then guides and news. Date every fact; leave out process reports older than 24 months.
+
+Then follow `references/company-prep-sheet.md`. One per company. It opens with three required sections, in this order:
+1. **Company at a glance:** a one-page overview the user can read in two minutes.
+2. **Role summary:** the job, the team and reporting line, the top responsibilities, must-haves against the user's fit, how success is measured, why it's open, pay, level and location.
+3. **Interview process:** what the recruiter or company says, what recent candidates report (as counts with dates), this round's place in it, and what's still unclear (as questions for the recruiter).
+
+The detail follows. About three pages, every fact with a date and a source link. Refresh it when a later round is more than two weeks after the last refresh, when big news breaks, or when the recruiter describes the process differently. Company figures live here and in the guide's company sections only, never in a resume, letter or note.
 
 ## 3. Round guide
 
@@ -37,11 +44,13 @@ Follow `references/round-guide.md` for the sections and `references/drills-and-d
 
 Depth depends on how it was asked for: the user asking ("prep me") gets the full guide. The daily run uses the run profile's `interview_prep`: `card` (walk-in card and at a glance only; offer the full guide in the digest), `full` (whole guide and prep sheet), `full+drills` (plus practice drills).
 
-Refresh the guide within 48 hours of the call: new names, new log entries, and a rebuilt walk-in card.
+**Questions to ask** follow `references/questions-to-ask.md`: every question rests on an anchor (a posting phrase, a product, a metric, a news item, the interviewer's own work), is written for the person who will hear it (two or three per named interviewer, at least one drawn from their own role or public work), says why it's worth asking and the follow-up, and isn't answered on the company's site. The guide check flags a question with no anchor (GENERIC QUESTION); rewrite it, don't delete the check's finding by vagueness.
+
+Refresh the guide within 48 hours of the call: new names, new log entries, new questions for anyone added, and a rebuilt walk-in card.
 
 ## 4. Who you're meeting
 
-For each named interviewer: current title and team, time there, prior companies and functions, public talks, posts or writing from the last two years, and shared ties with the user (employers, schools, first-degree connections in `data/linkedin-matches.csv`). Then what they will likely test, one opener drawn from their public professional work, and how to adjust. Sources for every line. **Professional information only:** never home location, family, personal social accounts, age or anything they haven't made public at work.
+For each named interviewer: current title and team, time there, prior companies and functions, public talks, posts or writing from the last two years (newest first, each dated), and shared ties with the user (employers, schools, first-degree connections in `data/linkedin-matches.csv`). Then what they will likely test, one opener drawn from their public professional work, how to adjust, and the two or three questions written for them (`references/questions-to-ask.md`). Sources for every line. **Professional information only:** never home location, family, personal social accounts, age or anything they haven't made public at work.
 
 ## 5. Drill, debrief, thank-you
 

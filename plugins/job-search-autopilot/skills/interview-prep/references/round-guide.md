@@ -52,7 +52,7 @@ From `drills-and-debrief.md` for this round (full+drills, or when asked). Each: 
 The lines in the resume they received that an interviewer is most likely to probe, with the true detail behind each (from `trace.md` and the corpus).
 
 ## Questions to ask
-4 to 6, specific to this team and round (from the prep sheet's opportunities and risks), each with why it's worth asking. Mark the two for the walk-in card.
+Grouped by who will hear them (follow `references/questions-to-ask.md`): two or three per named interviewer, four to six for the round, plus the closing question. Each one is written the way the user will say it, anchor first ("The posting says the team is rebuilding the dispute flow this year. Six months in, what would tell you that's on track?"), followed by a line on why to ask it and the follow-up. At least one per interviewer draws on their own role or public work. None is answered on the company's site. Mark the two for the walk-in card.
 
 ## Watch-outs
 Rules for this call, sore points, anything the user said they don't want to discuss (from `profile/about-me.md`).

@@ -2,6 +2,14 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.5.1 (2026-12-08)
+
+From candidate feedback that the questions to ask were too generic.
+
+- **Questions to ask, tailored.** A new reference (`interview-prep/references/questions-to-ask.md`) distills the widely used "best questions to ask" lists into patterns for each person in the room: recruiter, hiring manager, peer, skip-level or founder, cross-functional partner, direct reports, panel. Every question now rests on an anchor (a posting phrase, a product, a metric, a news item, the interviewer's own work), is written for the person who'll hear it (two or three per named interviewer), and says why it's worth asking and the follow-up. The guide check flags a question with no anchor (GENERIC QUESTION).
+- **Fresh, dated sources.** A new research ladder (`interview-prep/references/sources.md`): the recruiter's own word, then the company's current pages ("how we hire", careers, blogs, filings), then recent posts by the people hiring, then candidate reports from the last 12 months (counted and dated, generic boilerplate left out), then guides and news. Process reports older than 24 months are left out.
+- **The company prep sheet** now opens with a one-page company overview, a role summary (the job, the team and reporting line, responsibilities, must-haves against the user's fit, how success is measured, why it's open, pay and location) and the interview process (what the recruiter or company says, what recent candidates report, this round's place in it, what's unclear). The guide check flags a sheet missing them, undated sources, and process reports older than two years.
+
 ## 1.5.0 (2026-12-07)
 
 Built from the user panel's "Next" list and the Coach idea; the requirements are in the project's 1.5 requirements doc, and every requirement ID has a test.

@@ -1499,6 +1499,113 @@ def check_guide(path: Path, approved, estimates):
         f.append(f"  NEVER      {ph!r} is on your never-say list ({src}): ...{ctx}...")
     for m in re.finditer(r"<(?:name|company|role|date|time|link|tbd)[^<>]{0,20}>|\bTODO\b|\bTBD\b", text, re.I):
         f.append(f"  PLACEHOLDER {m.group(0)!r} left in the guide")
+    posting = read_text(guide_posting(path)) if guide_posting(path) else ""
+    f.extend(check_questions(text, posting))
+    if is_prep_sheet(path, text):
+        f.extend(check_prep_sheet(text))
+    return f
+
+
+# ---------- questions to ask, and the company prep sheet (1.5.1) ----------
+QUESTIONS_HEAD_RE = re.compile(r"^(#{2,4})\s+.*\bquestions to ask\b.*$", re.I | re.M)
+NOT_A_QUESTION_RE = re.compile(r"^\s*(?:[-*•]|\d+[.)])?\s*\**\s*(?:why|follow[- ]?up|if they|listen for|then|green flag|red flag)\b", re.I)
+CLOSING_Q_RE = re.compile(r"anything (?:in|about) my (?:background|experience)|concerns? about (?:my|me)\b|gives? you pause|hesitations?", re.I)
+STOP_WORDS = {"the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "at", "by", "from", "is", "are", "be", "this",
+              "that", "it", "its", "as", "you", "your", "we", "our", "will", "would", "can", "what", "how", "who", "when",
+              "which", "why", "do", "does", "did", "have", "has", "team", "role", "work", "working", "company", "job",
+              "position", "people", "person", "candidate", "candidates", "time", "year", "years", "day", "days", "new"}
+SPEAKER_WORDS = {"I", "I'm", "I'd", "I've", "I'll", "OK"}
+
+
+def _bigrams(text: str) -> set:
+    ws = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9+#/-]+", text)]
+    ws = [w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w for w in ws]   # flows = flow
+    return {f"{a} {b}" for a, b in zip(ws, ws[1:]) if a not in STOP_WORDS and b not in STOP_WORDS and len(a) > 2 and len(b) > 2}
+
+
+def anchored(q: str, posting: str = "", posting_bigrams=None) -> bool:
+    """A question rests on something specific: a name (a capitalized word after the first), a number, a quoted
+    phrase, or a phrase from the posting."""
+    body = re.sub(r"^\W+", "", q)
+    for m in re.finditer(r"[A-Za-z][A-Za-z0-9'’&.-]*", body):
+        w = m.group(0)
+        if m.start() == 0 or w in SPEAKER_WORDS or not w[0].isupper():
+            continue
+        if re.search(r"[.!?:]\s*[\"“'‘(]?$", body[:m.start()]):
+            continue                                    # a new sentence starts with a capital anyway
+        return True
+    if re.search(r"\d", body) or re.search(r"[\"“][^\"”]{3,}[\"”]", body):
+        return True
+    pb = posting_bigrams if posting_bigrams is not None else _bigrams(posting)
+    return bool(pb & _bigrams(body))
+
+
+def question_lines(text: str):
+    """(section title, line) for each question in a 'Questions to ask' section."""
+    out = []
+    heads = list(QUESTIONS_HEAD_RE.finditer(text))
+    for h in heads:
+        level = len(h.group(1))
+        rest = text[h.end():]
+        stop = re.search(r"^#{1,%d}\s" % level, rest, re.M)
+        body = rest[:stop.start()] if stop else rest
+        for line in body.splitlines():
+            if "?" not in line or NOT_A_QUESTION_RE.match(line):
+                continue
+            for q in re.findall(r"[^?]*\?", line):
+                q = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", q.strip(" |*-•\t\"“”")).strip(" *")
+                if len(q.split()) >= 3:
+                    out.append(q)
+    return out
+
+
+def check_questions(text: str, posting: str = "") -> list:
+    pb = _bigrams(posting)
+    f = []
+    for q in question_lines(text):
+        if CLOSING_Q_RE.search(q) or anchored(q, posting_bigrams=pb):
+            continue
+        f.append(f"  GENERIC QUESTION {q[:90]!r}: anchor it to something specific (a posting phrase, a product, "
+                 "a metric, a news item, the interviewer's own work) or replace it")
+    return f
+
+
+def is_prep_sheet(path: Path, text: str) -> bool:
+    return path.name.startswith("company-prep") or bool(re.search(r"^#\s.*company prep sheet", text, re.I | re.M))
+
+
+PREP_SECTIONS = (("Company at a glance", r"company at a glance|one[- ]page (?:company )?overview"),
+                 ("Role summary", r"role summary|the role\b"),
+                 ("Interview process", r"interview process|how they hire"),
+                 ("Sources", r"sources"))
+
+
+def check_prep_sheet(text: str) -> list:
+    f = []
+    heads = [h.strip() for h in re.findall(r"^##\s+(.+)$", text, re.M)]
+    for name, rx in PREP_SECTIONS:
+        if not any(re.match(rx, h, re.I) for h in heads):
+            f.append(f"  MISSING SECTION  {name!r}: every prep sheet opens with the company overview, the role summary "
+                     "and the interview process, and ends with dated sources")
+    m = re.search(r"^##\s+Sources\b.*$", text, re.M | re.I)
+    if m:
+        body = text[m.end():]
+        stop = re.search(r"^##\s", body, re.M)
+        body = body[:stop.start()] if stop else body
+        undated = [l.strip() for l in body.splitlines()
+                   if re.match(r"\s*(?:[-*•]|\d+[.)])\s+\S", l) and not re.search(r"\b20\d\d\b", l)]
+        if undated:
+            f.append(f"  UNDATED SOURCE {len(undated)} source(s) without a date, e.g. {undated[0][:70]!r}: add when it "
+                     "was published or updated")
+    m = re.search(r"^##\s+Interview process\b.*$", text, re.M | re.I)
+    if m:
+        body = text[m.end():]
+        stop = re.search(r"^##\s", body, re.M)
+        body = body[:stop.start()] if stop else body
+        old = sorted({y for y in re.findall(r"\b(20\d\d)\b", body) if int(y) < dt.date.today().year - 2})
+        if old:
+            f.append(f"  STALE REPORT  the interview process cites {', '.join(old)}: processes change; use the last "
+                     "12 to 24 months, or say it's old")
     return f
 
 

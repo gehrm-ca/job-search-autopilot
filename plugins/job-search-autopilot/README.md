@@ -9,7 +9,7 @@ A job search that runs itself every morning, built on Claude. After a one-hour s
 - **drafts notes** in your voice to people who can get your application read; at your top companies it asks for the referral first and holds the application two days so the referral can land,
 - **tracks every application** from your email (receipts, screens, interviews, rejections), puts **recruiter messages that need your reply** first with a reply drafted, and keeps every application moving with **follow-ups matched to its stage** (a nudge after applying, a check-in after an interview, closing the ones that went quiet, an optional feedback ask after a no),
 - **keeps you from over-applying**: at most two open applications per company, never the same role twice, and a pause after a no,
-- **prepares you for interviews**: a company prep sheet and a guide for each round, with a phone-sized walk-in card, mock drills and a debrief after the call, and preparation for the format (AI interviewers, one-way video, in person, take-homes),
+- **prepares you for interviews**: a company prep sheet that opens with a one-page company overview, the role summary and the interview process (from the recruiter, the company's own pages and recent candidate reports, all dated), a guide for each round with questions to ask written for each person you'll meet, with a phone-sized walk-in card, mock drills and a debrief after the call, and preparation for the format (AI interviewers, one-way video, in person, take-homes),
 - **helps with offers**: what to get in writing, a side-by-side comparison against your pay floor, notes asking other companies to speed up, one counter, and the wrap-up notes after you accept,
 - **sends you a short digest** by email draft, Telegram or phone notification, and keeps a **dashboard** up to date,
 - **keeps the pace sustainable** with weekly targets you set (a ceiling, not a quota) and a real light week after a run of no's (half the applications, the same care for interviews), and **learns each month what's working** in your own results (where you applied, who got you in, fit, speed) and suggests changes for you to approve,
@@ -132,4 +132,4 @@ The setup skill copies a workspace template (folders, starter files and the scri
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.5.0.
+Version 1.5.1.
