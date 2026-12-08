@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One role, start to finish</title>
+<!-- Source of docs/img/one-role-light.png and -dark.png (python3 guide/render_diagrams.py). Open with ?dark for the dark version.
+     Same tokens as how-it-works.html. Columns line up across the three bands: drafts above a stage, the stage, where it can stop. -->
+<style>
+@font-face { font-family: "InterLocal"; src: url("../fonts/Inter-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "InterLocal"; src: url("../fonts/Inter-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "InterLocal"; src: url("../fonts/Inter-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "InterLocal"; src: url("../fonts/Inter-Bold.ttf"); font-weight: 700; }
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --ink: #172033; --ink-2: #566175; --ink-3: #8790a0; --rule: #dde2e9;
+  --claude: #18325c; --claude-2: #2b5fb3; --claude-soft: #e8eef8; --link: #b9c9e6; --stop: #b7bfcb;
+  --you-bg: #fff4da; --you-edge: #ecc56f; --you-ink: #6e4a00; --you-dot: #e0ad3c;
+  --serif: "Bitstream Charter", "Charter", Georgia, serif;
+  --sans: "InterLocal", "Inter", system-ui, sans-serif;
+  --pad: 22px; --gap: 14px; --dot: 30px;
+}
+body.dark {
+  --bg: #0d1117; --surface: #161b22; --ink: #e6edf3; --ink-2: #a3aebd; --ink-3: #7d8796; --rule: #2d333b;
+  --claude: #9cbcf5; --claude-2: #6f9be6; --claude-soft: #1b2638; --link: #34496b; --stop: #4a525e;
+  --you-bg: #2a2212; --you-edge: #7a5a1c; --you-ink: #f0c873; --you-dot: #f0c873;
+}
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; background: var(--bg); color: var(--ink); font: 400 15px/1.4 var(--sans); padding: 40px 44px 38px; }
+header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; }
+h1 { font: 400 34px/1.1 var(--serif); letter-spacing: -0.01em; }
+.key { display: flex; gap: 18px; font-size: 14px; color: var(--ink-2); }
+.key span { display: inline-flex; align-items: center; gap: 7px; }
+.key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.key .c i { background: var(--claude); }
+.key .y i { background: var(--you-bg); border: 1.5px solid var(--you-edge); }
+
+.band { display: grid; grid-template-columns: repeat(7, 1fr); column-gap: var(--gap); padding: 0 calc(var(--pad) + 1px); }
+.lane-label { padding-right: 8px; }
+.drafts .lane-label { align-self: end; padding-bottom: 2px; }
+.stops .lane-label { align-self: start; padding-top: 9px; }
+.lane-label h2 { font: 600 15px/1.25 var(--sans); color: var(--ink-2); }
+.lane-label p { font-size: 13.5px; color: var(--ink-3); margin-top: 3px; }
+
+/* drafts, above the stage they belong to */
+.drafts { align-items: end; }
+.stack { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.stack::after { content: ""; position: absolute; left: calc(var(--dot) / 2 + 12px); bottom: -19px; height: 18px; border-left: 2px solid var(--link); }
+.draft { background: var(--claude-soft); border-radius: 8px; padding: 9px 12px 10px; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+.draft b, .stop b { display: block; color: var(--ink); font-weight: 600; font-size: 13.5px; margin-bottom: 1px; }
+
+/* the stages */
+.panel { margin: 18px 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px var(--pad) 16px; }
+.panel .band { padding: 0; }
+.st { position: relative; }
+.st:not(:last-child)::after { content: ""; position: absolute; top: calc(var(--dot) / 2 - 1px); left: calc(var(--dot) + 6px); right: calc(-1 * var(--gap) + 6px); height: 2px; background: var(--link); }
+.st:not(:first-child)::before { content: ""; position: absolute; top: calc(var(--dot) / 2 - 5px); left: -5px; border: 6px solid transparent; border-left: 8px solid var(--link); border-right: 0; top: calc(var(--dot) / 2 - 6px); left: -8px; }
+.dot { width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--claude); color: var(--bg); font: 600 14px/30px var(--sans); text-align: center; margin-bottom: 11px; }
+.st.you .dot { background: var(--you-dot); color: #2a1d00; }
+.st b { display: block; font-weight: 600; font-size: 15.5px; line-height: 1.25; }
+.st span { display: block; color: var(--ink-2); font-size: 13.8px; line-height: 1.35; margin-top: 3px; }
+.st.you span { color: var(--you-ink); }
+
+/* where a role can stop, below the stage it leaves from */
+.stops { align-items: start; }
+.stop { position: relative; border: 1.5px dashed var(--stop); border-radius: 8px; padding: 9px 12px 10px; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+.stop::before { content: ""; position: absolute; left: calc(var(--dot) / 2 + 10.5px); top: -20px; height: 18px; border-left: 2px dashed var(--stop); }
+</style>
+</head>
+<body>
+<header>
+  <h1>One role, start to finish</h1>
+  <div class="key"><span class="c"><i></i>Claude does</span><span class="y"><i></i>You decide</span></div>
+</header>
+
+<div class="band drafts">
+  <div class="lane-label" style="grid-column: 1 / span 2"><h2>Drafted for you to send</h2><p>Claude never sends them</p></div>
+  <div class="stack" style="grid-column: 3"><div class="draft"><b>A referral ask</b>when someone can refer you; a short hold first</div></div>
+  <div class="stack" style="grid-column: 5"><div class="draft"><b>A nudge</b>after a quiet week</div><div class="draft"><b>A reply</b>when a recruiter writes; first in the digest</div></div>
+  <div class="stack" style="grid-column: 6"><div class="draft"><b>A check-in</b>if it goes quiet after a round</div></div>
+  <div class="stack" style="grid-column: 7"><div class="draft"><b>A counter</b>with your offers side by side</div></div>
+</div>
+
+<div class="panel">
+  <div class="band">
+    <div class="st"><div class="dot">1</div><b>Found</b><span>and confirmed on the employer’s own site</span></div>
+    <div class="st"><div class="dot">2</div><b>Scored</b><span>fit, and who you know there</span></div>
+    <div class="st"><div class="dot">3</div><b>Tailored</b><span>resume and cover letter; every check passes</span></div>
+    <div class="st you"><div class="dot">4</div><b>You apply</b><span>on the employer’s own site</span></div>
+    <div class="st"><div class="dot">5</div><b>Waiting</b><span>your inbox is synced every morning</span></div>
+    <div class="st you"><div class="dot">6</div><b>Interviews</b><span>a prep guide and walk-in card each round</span></div>
+    <div class="st you"><div class="dot">7</div><b>An offer</b><span>you weigh it and decide</span></div>
+  </div>
+</div>
+
+<div class="band stops">
+  <div class="stop" style="grid-column: 1"><b>A possible scam</b>set aside, named once in the digest</div>
+  <div class="stop" style="grid-column: 2"><b>Below your bar</b>kept as Found, not proposed</div>
+  <div class="lane-label" style="grid-column: 3 / span 2; padding-left: 4px"><h2>Where a role can stop</h2><p>nothing is deleted; the tracker keeps it</p></div>
+  <div class="stop" style="grid-column: 5"><b>Five quiet weeks</b>closed as ghosted</div>
+  <div class="stop" style="grid-column: 6"><b>A no</b>an optional feedback request</div>
+</div>
+<script>if (location.search.indexOf("dark") >= 0) document.body.classList.add("dark");</script>
+</body>
+</html>

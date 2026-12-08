@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the README diagrams to PNG, light and dark: docs/img/how-it-works-light.png and -dark.png.
+"""Render the README diagrams to PNG, light and dark: docs/img/how-it-works-{light,dark}.png and one-role-{light,dark}.png.
 
   python3 guide/render_diagrams.py
 
@@ -31,7 +31,7 @@ async def main():
         b = await p.chromium.launch(executable_path=os.environ.get("CHROME") or None,
                                     args=["--no-sandbox", "--allow-file-access-from-files"])
         pg = await b.new_page(viewport={"width": 1200, "height": 300}, device_scale_factor=2)
-        for name in ("how-it-works",):
+        for name in ("how-it-works", "one-role"):
             for theme in ("light", "dark"):
                 await pg.goto((HERE / "diagrams" / f"{name}.html").as_uri() + ("?dark" if theme == "dark" else ""))
                 await pg.evaluate("document.fonts.ready")

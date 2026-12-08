@@ -13,25 +13,10 @@ This repository is a Claude plugin marketplace with one plugin: [`plugins/job-se
 
 ### One role, start to finish
 
-```mermaid
-flowchart TD
-    found(["A new role is found"]) --> real{{"Is this real?"}}
-    real -->|possible scam| aside["Set aside, named once in the digest"]
-    real -->|looks real| score{{"Fit, and who you know there"}}
-    score -->|below your bar| watch["Kept as Found, not proposed"]
-    score -->|shortlisted| pkg["Tailored package, every check passes"]
-    pkg -->|top company, someone to refer you| hold["Referral ask drafted, a short hold"]
-    hold --> apply
-    pkg --> apply["You apply on the employer's own site"]
-    apply --> wait{{"An answer?"}}
-    wait -->|quiet for a week| nudge["A nudge drafted"]
-    nudge --> wait
-    wait -->|quiet for five weeks| ghost["Closed as ghosted"]
-    wait -->|a recruiter writes| reply["Reply drafted, first in the digest"]
-    reply --> rounds["Interviews: a prep guide each round, a check-in when it goes quiet"]
-    rounds -->|an offer| offer["Offers compared side by side, a counter drafted"]
-    rounds -->|a no| feedback["An optional note asking for feedback"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/one-role-dark.png">
+  <img alt="One role, start to finish. Seven stages: 1 Found, and confirmed on the employer's own site; 2 Scored for fit and who you know there; 3 Tailored, a resume and cover letter that pass every check; 4 You apply on the employer's own site; 5 Waiting, with your inbox synced every morning; 6 Interviews, with a prep guide and walk-in card each round; 7 An offer, which you weigh and decide. Drafted for you to send (Claude never sends them): a referral ask with a short hold when someone can refer you, a nudge after a quiet week, a reply when a recruiter writes, a check-in if it goes quiet after a round, and a counter with your offers side by side. Where a role can stop (the tracker keeps it): a possible scam is set aside and named once in the digest; below your bar, it's kept as Found and not proposed; after five quiet weeks it's closed as ghosted; after a no, an optional feedback request." src="docs/img/one-role-light.png">
+</picture>
 
 ### What you see each morning
 
