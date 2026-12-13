@@ -9,6 +9,10 @@
   python3 tools/coach.py check [--json]           running experiments: the result so far, with its sample size
   python3 tools/coach.py end <id> --decision keep|undo   end it; undo puts the setting back
   python3 tools/coach.py due | done               is this month's note due? / mark it written
+  python3 tools/coach.py debriefs [--days 7] [--json]   interviews in the last week with no debrief logged (1.6.0)
+  python3 tools/coach.py quick-debrief "<Company>" --read 1-5 [--question "..."] [--setup "..."] [--date D] [--round R]
+                                                  the 60-second debrief: logs it, ticks the schedule, and adds the
+                                                  setup that would have helped to interviews/frameworks.md
 
 Every number in a coach's note comes from here, never from the model. Rates use only rows old enough to have
 moved (coach.mature_days), one definition of an application and a response (common.py), and inbound rows apart.
@@ -35,6 +39,7 @@ EXP_FIELDS = ["id", "stage", "lever", "change", "setting", "old_value", "new_val
               "check_on", "metric", "baseline", "baseline_n", "result", "result_n", "decision", "ended"]
 BENCH = Path(__file__).resolve().parent / "coach_benchmarks.json"
 LOG = ROOT / "interviews" / "interview-log.md"
+FRAMEWORKS = ROOT / "interviews" / "frameworks.md"
 
 STAGES = ["finding", "applying", "hearing_back", "screens", "interviews", "offer"]
 NAMES = {"finding": "Finding", "applying": "Applying", "hearing_back": "Hearing back", "screens": "Screens",
@@ -78,7 +83,8 @@ LEVERS = {
     "interviews": [
         {"id": "weakest-dimension", "label": "Drills on your weakest rubric score", "setting": "", "prepare": "drills aimed at it", "you": "two drill sessions a week"},
         {"id": "story-bank", "label": "Stories mapped to each role", "setting": "", "prepare": "a story map in each guide", "you": ""},
-        {"id": "debrief", "label": "A debrief within an hour of every call", "setting": "", "prepare": "", "you": "say 'debrief <company>'"},
+        {"id": "debrief", "label": "A debrief after every call (the 60-second one counts)", "setting": "", "prepare": "the three questions in the next digest", "you": "answer them, or say 'debrief <company>'"},
+        {"id": "setup-first", "label": "Set it up first: the grid, the ladder or the How line before the answer", "setting": "", "prepare": "the round's setups in each guide, scored in drills", "you": "lay them down in the first two minutes"},
     ],
     "offer": [
         {"id": "nine-items", "label": "Get all nine items in writing before deciding", "setting": "", "prepare": "the ask", "you": "send it"},
@@ -301,6 +307,100 @@ def interview_evidence(path: Path = LOG, last: int = 3) -> dict:
             "lowest": DIM_NAMES[low], "lowest_score": avg[low]}
 
 
+# ---------------------------------------------------------------- debriefs (1.6.0)
+GUIDE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(.+)\.md$")
+ENTRY_RE = re.compile(r"^###\s+(\d{4}-\d{2}-\d{2})\s*·\s*([^·\n]+?)\s*·\s*([^·\n]*?)\s*·\s*([^·\n]+?)\s*$", re.M)
+
+
+def _key(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def logged_debriefs(path: Path = LOG) -> list:
+    """(date, company key) for every interview debrief and quick debrief in the log (drills don't count)."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return [(m.group(1), _key(m.group(2))) for m in ENTRY_RE.finditer(text)
+            if re.search(r"\binterview\b|\bquick debrief\b", m.group(4), re.I)]
+
+
+def debriefs_due(today=None, days: int = 7, path: Path = LOG) -> list:
+    """Interviews with a round guide dated in the last `days` days (before today) and no debrief logged since."""
+    today = today or dt.date.today()
+    root = ROOT / "interviews"
+    if not root.exists():
+        return []
+    done = logged_debriefs(path)
+    out = []
+    for d in sorted(x for x in root.iterdir() if x.is_dir()):
+        for g in sorted(d.glob("*.md")):
+            m = GUIDE_RE.match(g.name)
+            if not m:
+                continue
+            try:
+                when = dt.date.fromisoformat(m.group(1))
+            except ValueError:
+                continue
+            if not (today - dt.timedelta(days=days) <= when < today):
+                continue
+            if any(k == _key(d.name) and dd >= m.group(1) for dd, k in done):
+                continue
+            out.append({"company": d.name.replace("_", " "), "date": m.group(1), "round": m.group(2).replace("-", " "),
+                        "guide": str(g.relative_to(ROOT)), "days_ago": (today - when).days})
+    return out
+
+
+def quick_debrief(company: str, read: int, question: str = "", setup: str = "", date: str = "", rnd: str = "",
+                  today=None, path: Path = LOG, frameworks: Path = FRAMEWORKS) -> dict:
+    """Log the 60-second debrief: how it went (1 to 5), the question that threw them, the setup that would have
+    helped. Ticks the Schedule row and adds the setup to the user's frameworks file, to be sharpened into steps."""
+    today = today or dt.date.today()
+    if not 1 <= read <= 5:
+        raise ValueError("--read is 1 to 5")
+    if not date or not rnd:
+        due = [x for x in debriefs_due(today, 14, path) if _key(x["company"]) == _key(company)]
+        if due:
+            date, rnd = date or due[-1]["date"], rnd or due[-1]["round"]
+    date = date or (today - dt.timedelta(days=1)).isoformat()
+    rnd = rnd or "interview"
+    head = f"### {date} · {company} · {rnd} · quick debrief"
+    body = [f"Your read: {read} of 5"]
+    if question:
+        body.append(f'The question that threw you: "{question.strip(chr(34))}"')
+    if setup:
+        body.append(f"The setup that would have helped: {setup}")
+    entry = head + "\n" + " · ".join(body) + "\n"
+    text = path.read_text(encoding="utf-8") if path.exists() else "# Interview log\n\n## Entries (newest first)\n"
+    m = re.search(r"^## Entries.*$", text, re.M)
+    if m:
+        rest = text[m.end():].lstrip("\n")
+        text = text[:m.end()] + "\n\n" + entry + ("\n" + rest if rest.strip() else "")
+    else:
+        text = text.rstrip("\n") + "\n\n## Entries (newest first)\n\n" + entry
+    ticked = False
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+        if len(cells) >= 6 and cells[0].startswith(date) and _key(cells[1]) == _key(company) and not cells[-1]:
+            cells[-1] = f"quick {today.isoformat()}"
+            lines[i] = "| " + " | ".join(cells) + " |"
+            ticked = True
+    text = "\n".join(lines) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    added = False
+    if setup and frameworks.exists():
+        ft = frameworks.read_text(encoding="utf-8")
+        stub = f"### From {company}, {rnd} ({date})\nWhen: the kind of question it fits (to fill in)\n{setup}\n"
+        m = re.search(r"^## Yours.*$", ft, re.M)
+        ft = (ft[:m.end()] + "\n\n" + stub + ft[m.end():]) if m else (ft.rstrip("\n") + "\n\n## Yours (newest first)\n\n" + stub)
+        frameworks.write_text(ft, encoding="utf-8")
+        added = True
+    return {"entry": head, "schedule_ticked": ticked, "framework_added": added, "offer_full_debrief": read <= 2}
+
+
 # ---------------------------------------------------------------- experiments
 def load_experiments():
     _, rows = read_csv(EXPERIMENTS)
@@ -447,7 +547,7 @@ def note_data(cfg=None, rows=None, today=None) -> dict:
     b = bottleneck(rows, cfg, today)
     out = {"month": today.strftime("%Y-%m"), "funnel_30": funnel(rows, cfg, today, 30), "funnel_90": funnel(rows, cfg, today, 90),
            "funnel_all": funnel(rows, cfg, today), "bottleneck": b, "experiments": check(rows, cfg, today),
-           "interview_evidence": interview_evidence(), "max_words": 250}
+           "interview_evidence": interview_evidence(), "debriefs_due": debriefs_due(today), "max_words": 250}
     try:
         from review import pace
         _, runs = read_csv(ROOT / "data" / "run-log.csv")
@@ -537,6 +637,33 @@ def main(argv):
         due, why = is_due()
         print(why)
         return 0 if due else 1
+    if cmd == "debriefs":
+        o = _opts(args, {"--days": "7"})
+        due = debriefs_due(days=int(o["--days"]))
+        if js:
+            print(json.dumps(due, indent=1)); return 0
+        for d in due:
+            ago = "yesterday" if d["days_ago"] == 1 else f"{d['days_ago']} days ago"
+            print(f"{d['company']}: {d['round']} on {d['date']} ({ago}), no debrief yet")
+        if not due:
+            print("every recent interview has a debrief")
+        return 0
+    if cmd == "quick-debrief":
+        if not args or args[0].startswith("--"):
+            print('usage: coach.py quick-debrief "<Company>" --read 1-5 [--question "..."] [--setup "..."]'); return 2
+        o = _opts(args[1:], {"--read": "", "--question": "", "--setup": "", "--date": "", "--round": ""})
+        try:
+            res = quick_debrief(args[0], int(o["--read"] or 0), o["--question"], o["--setup"], o["--date"], o["--round"])
+        except ValueError as e:
+            print(e); return 2
+        print("logged:", res["entry"][4:])
+        if res["schedule_ticked"]:
+            print("schedule row ticked")
+        if res["framework_added"]:
+            print("setup added to interviews/frameworks.md (sharpen it into steps)")
+        if res["offer_full_debrief"]:
+            print("a 1 or 2: offer the full debrief ('debrief <company>') while it's fresh")
+        return 0
     if cmd == "done":
         cfg = load_config()
         cfg.setdefault("coach", {})["last_note"] = dt.date.today().isoformat()

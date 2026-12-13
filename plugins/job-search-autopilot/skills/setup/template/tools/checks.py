@@ -29,7 +29,10 @@
   python3 tools/checks.py never <file | dir> [...]              phrases on your never-say lists (about-me.md "Never say or
                                                                 claim", style-rules.md and voice.md "Never say")
   python3 tools/checks.py guide <interviews/.../guide.md>       an interview guide: your numbers in the card, pitch and
-                                                                stories; never-say phrases; placeholders
+                                                                stories; never-say phrases; placeholders; GENERIC
+                                                                QUESTION; a prep sheet's sections and dated sources;
+                                                                a case, product or behavioral round's "Set it up
+                                                                first"; FRAMEWORK NAMED in what you'll say (1.6.0)
   python3 tools/checks.py match <posting.md | dir> [--company C] [--json]
                                                                 the posting against your situation (settings "situation"
                                                                 and profile/match-exclude.txt): knockouts (no sponsorship,
@@ -1503,18 +1506,30 @@ def check_guide(path: Path, approved, estimates):
     f.extend(check_questions(text, posting))
     if is_prep_sheet(path, text):
         f.extend(check_prep_sheet(text))
+    f.extend(check_setups(path, text))
     return f
 
 
 # ---------- questions to ask, and the company prep sheet (1.5.1) ----------
 QUESTIONS_HEAD_RE = re.compile(r"^(#{2,4})\s+.*\bquestions to ask\b.*$", re.I | re.M)
-NOT_A_QUESTION_RE = re.compile(r"^\s*(?:[-*•]|\d+[.)])?\s*\**\s*(?:why|follow[- ]?up|if they|listen for|then|green flag|red flag)\b", re.I)
+NOT_A_QUESTION_RE = re.compile(r"^\s*(?:[-*•]|\d+[.)])?\s*\**\s*(?:why|follow[- ]?up|if (?:they|she|he)|listen for|then|green flag|"
+                               r"red flag|strategic purpose|best for|purpose)\b", re.I)
 CLOSING_Q_RE = re.compile(r"anything (?:in|about) my (?:background|experience)|concerns? about (?:my|me)\b|gives? you pause|hesitations?", re.I)
 STOP_WORDS = {"the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "at", "by", "from", "is", "are", "be", "this",
               "that", "it", "its", "as", "you", "your", "we", "our", "will", "would", "can", "what", "how", "who", "when",
               "which", "why", "do", "does", "did", "have", "has", "team", "role", "work", "working", "company", "job",
               "position", "people", "person", "candidate", "candidates", "time", "year", "years", "day", "days", "new"}
 SPEAKER_WORDS = {"I", "I'm", "I'd", "I've", "I'll", "OK"}
+# 1.6.0: a time span ("the first 90 days") is not something specific, and a phrase every interview shares proves nothing
+TIME_SPAN_RE = re.compile(r"\b(?:first |next |last )?\d+(?:/\d+)*\s*(?:-\s*)?(?:days?|weeks?|months?|years?|minutes?|hours?)\b|"
+                          r"\b30[/-]60[/-]90\b", re.I)
+GENERIC_BIGRAMS = {"next step", "full process", "rest process", "success look", "look like", "biggest challenge", "typical day",
+                   "team culture", "first month", "recent call", "got wrong", "what changed", "first 90", "hiring manager",
+                   "product manager", "program manager", "make someone", "someone great", "great seat", "hard feedback",
+                   "most often", "expect decide"}
+# where a question's anchor can come from: the guide's and prep sheet's research, not the user's own stories
+ANCHOR_SECTIONS = (r"company at a glance|company in brief|role summary|interview process|who you're meeting|at a glance|"
+                   r"the business|recent news|products and customers|competitors|risks|use it in this round")
 
 
 def _bigrams(text: str) -> set:
@@ -1534,10 +1549,20 @@ def anchored(q: str, posting: str = "", posting_bigrams=None) -> bool:
         if re.search(r"[.!?:]\s*[\"“'‘(]?$", body[:m.start()]):
             continue                                    # a new sentence starts with a capital anyway
         return True
-    if re.search(r"\d", body) or re.search(r"[\"“][^\"”]{3,}[\"”]", body):
+    if re.search(r"\d", TIME_SPAN_RE.sub("", body)) or re.search(r"[\"“][^\"”]{3,}[\"”]", body):
         return True
     pb = posting_bigrams if posting_bigrams is not None else _bigrams(posting)
-    return bool(pb & _bigrams(body))
+    return bool((pb & _bigrams(body)) - GENERIC_BIGRAMS)
+
+
+def anchor_text(text: str) -> str:
+    """The research sections of a guide or prep sheet, with their subsections: where an anchor can come from."""
+    out = []
+    for m in re.finditer(r"^(#{2,4})\s+(?:%s).*$" % ANCHOR_SECTIONS, text, re.M | re.I):
+        rest = text[m.end():]
+        stop = re.search(r"^#{1,%d}\s" % len(m.group(1)), rest, re.M)
+        out.append(rest[:stop.start()] if stop else rest)
+    return "\n".join(out)
 
 
 def question_lines(text: str):
@@ -1550,23 +1575,58 @@ def question_lines(text: str):
         stop = re.search(r"^#{1,%d}\s" % level, rest, re.M)
         body = rest[:stop.start()] if stop else rest
         for line in body.splitlines():
-            if "?" not in line or NOT_A_QUESTION_RE.match(line):
-                continue
-            for q in re.findall(r"[^?]*\?", line):
-                q = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", q.strip(" |*-•\t\"“”")).strip(" *")
-                if len(q.split()) >= 3:
-                    out.append(q)
+            cells = [c for c in line.split("|") if "?" in c] if line.lstrip().startswith("|") else [line]
+            for cell in cells:                          # a table: only the cells that hold a question
+                if "?" not in cell or NOT_A_QUESTION_RE.match(cell):
+                    continue
+                for q in re.findall(r"[^?]*\?", cell):
+                    q = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", q.strip(" |*-•\t\"“”")).strip(" *")
+                    q = re.sub(r"^(?:Question|Q\d*)\s*:\s*", "", q, flags=re.I).strip(" \"“”")
+                    if NOT_A_QUESTION_RE.match(q):
+                        continue                        # a follow-up ("Then: ...") goes with the question before it
+                    if len(q.split()) >= 3:
+                        out.append(q)
     return out
 
 
 def check_questions(text: str, posting: str = "") -> list:
-    pb = _bigrams(posting)
+    pb = _bigrams(posting) | _bigrams(anchor_text(text))
     f = []
     for q in question_lines(text):
         if CLOSING_Q_RE.search(q) or anchored(q, posting_bigrams=pb):
             continue
         f.append(f"  GENERIC QUESTION {q[:90]!r}: anchor it to something specific (a posting phrase, a product, "
                  "a metric, a news item, the interviewer's own work) or replace it")
+    return f
+
+
+# ---------- setups (1.6.0): the rounds that need one, and no framework names in what the user will say ----------
+ROUND_FILE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-(.+)\.md$")
+SETUP_ROUNDS = ("case", "analytics", "product-sense", "product", "design", "behavioral")
+FRAMEWORK_NAMES_RE = re.compile(r"\b(?:RICE|CIRCLES|MECE|STAR|SHARE|SAIL|GAME|AARRR|HEART|SWOT|CARL|Kano)\b(?:\s+(?:method|framework|model))?")
+SAID_SECTIONS = re.compile(r"^(walk-in card|the 60-second pitch|60-second pitch|pitch|stories|likely questions|practice drills)", re.I)
+
+
+def check_setups(path: Path, text: str) -> list:
+    f = []
+    m = ROUND_FILE_RE.match(path.name)
+    rnd = m.group(1).lower() if m else ""
+    if rnd and any(rnd == r or rnd.startswith(r + "-") for r in SETUP_ROUNDS) \
+            and not re.search(r"^##\s+Set it up first\b", text, re.M | re.I):
+        f.append(f"  MISSING SECTION  'Set it up first': a {rnd.replace('-', ' ')} round needs its setup worked on "
+                 "this company's likely prompt (interview-prep references/frameworks.md)")
+    for sec in re.split(r"^##\s+", text, flags=re.M)[1:]:
+        title = sec.splitlines()[0].strip()
+        if not SAID_SECTIONS.match(title):
+            continue
+        for line in sec.splitlines()[1:]:
+            if REMINDER_RE.search(line):
+                continue
+            hit = FRAMEWORK_NAMES_RE.search(line) or re.search(r"[\"“][^\"”]*\b(?:my|this|the|a) framework\b[^\"”]*[\"”]", line, re.I)
+            if hit:
+                f.append(f"  FRAMEWORK NAMED [{title[:24]}] {hit.group(0)!r}: use the setup, don't name it; say the "
+                         "thinking in plain words")
+                break
     return f
 
 

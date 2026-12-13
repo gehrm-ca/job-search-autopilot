@@ -28,6 +28,8 @@ Follow `references/app-sync.md`: read Gmail for application receipts, recruiter 
 
 Deadline-bound invites come first, whatever the date: a one-way video, an assessment or an AI-interviewer link with a completion window gets its prep in this run (the interview-prep skill and its formats reference). Then, for every tracker row in Screening, Interviewing or Final round with an interview in the next 3 days (`next_step_due`, or a time found in step 1) and no guide yet in `interviews/`, follow the **interview-prep** skill at the profile's depth (`interview_prep`): `card` builds the walk-in card and at-a-glance only, `full` the whole round guide with a company prep sheet, `full+drills` adds practice drills. Link each guide in the digest's Coming up and in `data/today.json` (`live[].guide`). Interviews are worth more than new applications: if the run is short on budget, do this before step 4.
 
+Debriefs: `python3 tools/coach.py debriefs --json` lists interviews from the last week with no debrief logged. Each gets one line at the top of the digest's Coming up asking the three quick-debrief questions (the interview-prep skill). Ask only while `days_ago` is 1 or 2 (the morning after, and once more the next day), then drop it.
+
 ## Step 1c: offers
 
 If Step 1 found an offer, or the tracker has a row in Offer, follow the **offer** skill: record it in `data/offers.csv`, run `python3 tools/offer_compare.py --write`, and draft the speed-up notes once a written deadline exists. The digest opens with the Offer section until every offer is accepted or declined. While an offer is open, suggest the light run profile in one line ("say 'switch to light mode'"); never change it unasked.

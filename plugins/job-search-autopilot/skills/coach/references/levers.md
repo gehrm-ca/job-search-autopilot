@@ -46,7 +46,8 @@ Huntr's 2026 reports link replies with tailored resumes, employer career sites a
 |---|---|---|---|
 | `weakest-dimension` | Drills aimed at the lowest rubric dimension from the debriefs | Two sessions a week | 30 minutes each |
 | `story-bank` | A story map in each guide | Nothing | None |
-| `debrief` | A scored debrief | Says "debrief <company>" within an hour | 10 minutes |
+| `debrief` | A scored debrief, or the three quick questions in the next digest | Answers them, or says "debrief <company>" | 1 to 10 minutes |
+| `setup-first` | The round's setups in each guide (segment grid, depth ladder, How line), scored first in drills | Lays the setup down in the first two minutes | 20 minutes a round |
 
 ## Offer (offers at or above target)
 

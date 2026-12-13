@@ -2,6 +2,16 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.6.0 (2026-12-13)
+
+Set it up first: the frameworks that make an interview answer easy, a debrief short enough to happen, and a stricter question check. From real interview debriefs (the missed case answers lacked a default setup, and most debriefs never happened) and a review of popular PM interview frameworks.
+
+- **Frameworks, used not named.** A new reference (`interview-prep/references/frameworks.md`) and a file in every job-search folder (`interviews/frameworks.md`) that grows. The starting set: a segment grid for cases with more than one kind of customer, an answer line in the unit they asked for, a live spreadsheet layout, root-cause branches for a metric drop (MECE, used silently), the depth ladder for product answers (the obvious point, why, why this product, so what; credited to Alex Rechevskiy), a tech sketch for "a product you led", an enabler and one screen for discovery prompts, the cut line for prioritization (RICE as a rough scale, never the answer), a How line before each behavioral story and a learning line after it (the "how" and "learning" steps of SHARE and SAIL), and a plan for hiring-manager meet-and-greets.
+- **In guides and drills.** Case, product and behavioral round guides get a "Set it up first" section worked on the company's likely prompt, and the walk-in card a Set up first line. Drills score the setup first (no setup caps Structure at 3) and tag how deep each product answer went (stopping at level 2 caps Relevance at 3). Stories in the story bank carry a How line and a learning line. Every debrief and drill ends with "What setup, laid down in the first two minutes, would have made this easy?", and the answer goes into the frameworks file.
+- **A 60-second debrief.** The morning after an interview with no debrief logged, the digest asks three questions: how it went (1 to 5), the question that threw you, and the setup that would have helped. `tools/coach.py debriefs` finds them; `coach.py quick-debrief` logs the answers, ticks the schedule and adds the setup to the frameworks file. A 1 or 2 gets one offer of the full debrief. The Coach gains a `setup-first` lever.
+- **A stricter question check.** "What does success look like in the first 90 days?" no longer passes: a time span isn't an anchor, and phrases every interview shares don't count. Facts from the guide's own research sections (who you're meeting, the company overview) do. Follow-up lines and table cells are read on their own. New in `checks.py guide`: MISSING SECTION 'Set it up first' for case, product and behavioral rounds, and FRAMEWORK NAMED when an acronym or "my framework" turns up in something the user will say.
+- Tests 213 → 219.
+
 ## 1.5.1 (2026-12-08)
 
 From candidate feedback that the questions to ask were too generic.

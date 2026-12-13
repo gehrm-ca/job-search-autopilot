@@ -58,6 +58,7 @@ Skipped 11: 6 outside your lanes, 3 below your pay floor, 2 older than 30 days. 
 <Only when it lists any:> Worth a second look: <Company, Role> (<tier 1 / you know someone there / a strong match>), skipped for <reason>. Say "why did you skip <company>?" for the details.
 
 ## Coming up
+- Debrief: Harbor Health yesterday. Three quick answers: how it went (1 to 5), the question that threw you, the setup that would have made it easier.
 - <Thu Dec 4, 10:00> Orbit Analytics, product sense interview. Prep guide: interviews/Orbit_Analytics/<date>-product-sense.html
 - Reply from <name> at <company>: <one-line summary>. Suggested reply below.
 

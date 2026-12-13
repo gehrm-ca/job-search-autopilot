@@ -1,6 +1,6 @@
 ---
 name: interview-prep
-description: Interview preparation for Job Search Autopilot - builds a company prep sheet (a one-page company overview, a role summary and the interview process up front, then news, products, customers' complaints, competitors, culture and risks, all from fresh, dated sources) and a round guide for each interview (a phone-sized walk-in card, who you're meeting, run of show, pitch, stories mapped to the role, likely questions with answer outlines, practice drills, and questions to ask tailored to the role, the team and each interviewer), runs scored mock drills, debriefs after each call, and drafts the thank-you. Use when the user says "I have an interview with <company>", "prep me for <company>", "company prep sheet for <company>", "who am I meeting?", "drill me", "mock interview", "debrief <company>", "thank-you note for <interviewer>", or when the daily run finds an interview coming up.
+description: Interview preparation for Job Search Autopilot - builds a company prep sheet (a one-page overview, role summary and interview process up front, from fresh, dated sources) and a round guide for each interview (walk-in card, who you're meeting, pitch, stories, likely questions, the setups the round needs such as a segment grid, the depth ladder or a How line, drills, and questions to ask tailored to the role, the team and each interviewer), runs scored mock drills, debriefs after each call (a 60-second version counts), and drafts the thank-you. Use when the user says "I have an interview with <company>", "prep me for <company>", "who am I meeting?", "drill me", "mock interview", "debrief <company>", "quick debrief", answers the digest's three debrief questions, asks for a thank-you note, or when the daily run finds an interview coming up.
 ---
 
 # Interview prep
@@ -13,6 +13,7 @@ Prep turns a booked call into a plan: know the company, know the people, have th
 interviews/
   interview-log.md                 schedule, debriefs, drill scores, patterns (read it before every guide and drill)
   story-bank.md                    8 to 12 reusable stories, built once from the corpus
+  frameworks.md                    setups to lay down before answering: the starting set, plus the user's own from debriefs
   <Company>/
     company-prep.md  (+ .html)     the company prep sheet
     <YYYY-MM-DD>-<round>.md (+ .html)   one guide per round
@@ -46,6 +47,8 @@ Depth depends on how it was asked for: the user asking ("prep me") gets the full
 
 **Questions to ask** follow `references/questions-to-ask.md`: every question rests on an anchor (a posting phrase, a product, a metric, a news item, the interviewer's own work), is written for the person who will hear it (two or three per named interviewer, at least one drawn from their own role or public work), says why it's worth asking and the follow-up, and isn't answered on the company's site. The guide check flags a question with no anchor (GENERIC QUESTION); rewrite it, don't delete the check's finding by vagueness.
 
+**Set it up first.** Name the one or two setups the round needs from `references/frameworks.md` (its table by round type), plus any of the user's own under "Yours" in `interviews/frameworks.md` that came from a round like this one. Work each on a likely prompt from this company in the guide's "Set it up first" section, and put one line on the walk-in card. Recruiter screens need none. Setups are used, never named: answer outlines and the pitch don't say "framework" or an acronym (the guide check flags FRAMEWORK NAMED).
+
 Refresh the guide within 48 hours of the call: new names, new log entries, new questions for anyone added, and a rebuilt walk-in card.
 
 ## 4. Who you're meeting
@@ -55,8 +58,9 @@ For each named interviewer: current title and team, time there, prior companies 
 ## 5. Drill, debrief, thank-you
 
 - **Deadline-bound invites** (a one-way video, an assessment, an AI-interviewer link with a window) are prepped the day they arrive, not three days before: the window is the deadline.
-- **"drill me"** (or "mock interview"): run the drills live, one prompt at a time, score with the rubric, log the session. See `references/drills-and-debrief.md`.
-- **"debrief <company>"**, ideally within an hour of the call: the user tells it from memory; score, rewrite the weakest answer, name one fix, log it, update the tracker (`python3 tools/tracker.py update <id> --status <stage> --next_step "..." --next_step_due <date>`).
+- **"drill me"** (or "mock interview"): run the drills live, one prompt at a time, score the setup first and then the answer with the rubric, log the session. See `references/drills-and-debrief.md`.
+- **"debrief <company>"**, ideally within an hour of the call: the user tells it from memory; score, rewrite the weakest answer, name one fix, ask the debrief question ("What setup, laid down in the first two minutes, would have made this easy?") and write the answer into `interviews/frameworks.md`, log it, update the tracker (`python3 tools/tracker.py update <id> --status <stage> --next_step "..." --next_step_due <date>`).
+- **Quick debrief**, for when the full one won't happen: three answers, usually replying to the digest the morning after: how it went (1 to 5), the question that threw them, and the setup that would have helped. Log it with `python3 tools/coach.py quick-debrief "<Company>" --read N --question "..." --setup "..."`; then turn the setup into three to five steps in `interviews/frameworks.md`. A 1 or 2 gets an offer of the full debrief; never more than one ask.
 - **Thank-you:** same day, by email, following the outreach skill's thank-you shape, with one specific thing from the conversation. A draft the user sends.
 
 ## Rules
