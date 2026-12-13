@@ -28,6 +28,14 @@ def test_scrub_catches_a_planted_term(tmp_path, monkeypatch):
     assert "zebra crossing" in hits and "5550100199" in hits, hits
 
 
+def test_no_hint_of_whose_data_a_field_test_used():
+    """The repo is public: field tests on real data say "82 real job postings", never whose."""
+    rx = re.compile(r"maintainer'?s?\s+(?:own|real|saved|\d)|\bhis own (?:system|search|resume|drafts)|\bhis packages\b", re.I)
+    bad = [f"{p.relative_to(REPO)}: {m.group(0)}" for p in files(REPO)
+           for m in rx.finditer(p.read_text(encoding="utf-8", errors="ignore"))]
+    assert not bad, bad
+
+
 def test_only_example_emails_and_phones():
     bad = []
     for p in files(PLUGIN) + files(REPO / "tests" / "fixtures"):
