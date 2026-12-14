@@ -83,6 +83,8 @@ On Fridays and the first run of each month, also do `references/weekly.md` (Frid
 
 **The Coach.** If `python3 tools/coach.py due` exits 0 (the first run of a month), follow the **coach** skill's sections 1, 2 and 4: write the coach's note and put its one line in the digest; propose the month's experiment in that line and start it only on a yes. When `coach.py check` shows an experiment past its check date, ask in the digest whether to keep or undo it.
 
+Quick-start setup: while `python3 tools/quickstart.py next --json` returns a step, it goes last in Coming up (one a day). On "skip", run `python3 tools/quickstart.py skip <key>`.
+
 Week one: if `python3 tools/review.py due` exits 0, the digest's first line after the headline is "A week in: say 'review my first week' (about 10 minutes) to tune your search." Keep it there each run until the review is done.
 
 End with the digest's headline and first lines as the final message: a scheduled task's phone notification shows it.

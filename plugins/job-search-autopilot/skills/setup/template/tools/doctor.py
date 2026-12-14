@@ -48,6 +48,15 @@ def main(argv):
     todo = [k for k, done in setup.items() if not done and k not in ("interview_ready",)]   # a checklist, not a phase
     add("ok" if not todo else "warn", "Setup", "all setup steps done" if not todo else f"setup steps not done yet: {', '.join(todo)}",
         "" if not todo else 'say "continue setup"')
+    try:                                   # 1.7: after a ten-minute start, the rest of setup is short daily steps
+        from quickstart import remaining
+        left = remaining(cfg)
+        if left:
+            add("info", "Setup", f"{len(left)} short step(s) left after the quick start, about "
+                f"{sum(x['minutes'] for x in left)} minutes: " + "; ".join(x["do"] for x in left),
+                f'say "continue setup" for the next one ({left[0]["minutes"]} minutes)')
+    except Exception:
+        pass
     prof = cfg.get("run_profile", "standard")
     add("ok" if prof in cfg.get("profiles", {}) else "warn", "Settings", f"run size: {prof}; mode: {cfg.get('mode', 'copilot')}",
         "" if prof in cfg.get("profiles", {}) else 'say "switch to standard mode"')

@@ -247,6 +247,12 @@
     "first_run": false,
     "interview_ready": false
   },
+  "quick_start": {
+    "on": false,
+    "started_at": "",
+    "first_package_at": "",
+    "skipped": {}
+  },
   "review": {
     "setup_completed_on": "",
     "week_one_done": false,

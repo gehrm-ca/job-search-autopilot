@@ -271,3 +271,78 @@ def test_the_skills_use_the_map():
     run = (SKILLS / "daily-run" / "SKILL.md").read_text()
     assert "## Step 1d: asks to people you know" in run and "cold_today" in run
     assert "paths.py build" in (SKILLS / "setup" / "references" / "05-linkedin.md").read_text()
+
+
+# ---------------------------------------------------------------- START: the ten-minute start
+PERSONAS = FIX / "personas"
+
+
+@pytest.mark.parametrize("who", ["riley-chen", "morgan-patel", "sam-rivera"])
+def test_resume_numbers_become_approved_in_one_confirmation(blank_ws, who):
+    inputs = json.loads((PERSONAS / "inputs.json").read_text())[who]
+    resume = PERSONAS / f"{who}.md"
+    listed = json.loads(blank_ws.run("quickstart", "numbers", resume, "--json", check=0).stdout)
+    assert 4 <= len(listed) <= 6 and all(x["numbers"] for x in listed)
+    assert not any("@" in x["phrase"] or "555" in x["phrase"] for x in listed)     # the contact line is no claim
+    est = ",".join(map(str, inputs["estimates"])) or "0"
+    blank_ws.run("quickstart", "approve", resume, "--all", "--estimate", est, check=0)
+    canon = blank_ws.path("resume/approved-numbers.md").read_text()
+    assert canon.count("| Q") == len(listed) and canon.count("| estimate |") == len(inputs["estimates"])
+    p = blank_ws.run("checks", "numbers", resume)
+    assert p.returncode == 0 and "CLEAN" in p.stdout, p.stdout
+
+
+def test_only_the_confirmed_numbers_are_approved(blank_ws):
+    resume = PERSONAS / "morgan-patel.md"
+    blank_ws.run("quickstart", "approve", resume, "--ids", "1,2", check=0)
+    p = blank_ws.run("checks", "numbers", resume)
+    assert p.returncode == 1 and "24%" in p.stdout                     # turnover wasn't confirmed: still flagged
+
+
+def test_the_rest_of_setup_arrives_one_short_step_a_day(blank_ws, monkeypatch):
+    monkeypatch.setenv("JSA_TODAY", TODAY)
+    assert "Setup is done" in blank_ws.run("quickstart", "next", check=0).stdout     # the full interview: nothing here
+    blank_ws.set_config(quick_start={"on": True})
+    steps = json.loads(blank_ws.run("quickstart", "status", "--json", check=0).stdout)
+    assert steps[0]["key"] == "linkedin_export" and all(s["minutes"] <= 5 for s in steps) and len(steps) == 10
+    nxt = blank_ws.run("quickstart", "next", check=0).stdout
+    assert nxt.startswith("Setup, 3 minutes:") and '"skip"' in nxt
+    blank_ws.run("quickstart", "skip", "linkedin_export", check=0)
+    assert json.loads(blank_ws.run("quickstart", "next", "--json", check=0).stdout)["key"] == "network"
+    monkeypatch.setenv("JSA_TODAY", "2026-12-15")                       # a skipped step waits behind the others
+    assert json.loads(blank_ws.run("quickstart", "next", "--json", check=0).stdout)["key"] == "network"
+    blank_ws.set_config(setup={"schedule": True})
+    assert "schedule" not in [s["key"] for s in json.loads(blank_ws.run("quickstart", "status", "--json", check=0).stdout)]
+    doc = blank_ws.run("doctor", check=0).stdout
+    assert "short step(s) left after the quick start" in doc
+    assert blank_ws.run("quickstart", "skip", "nap").returncode == 2
+
+
+def test_the_clock_times_the_start(blank_ws):
+    blank_ws.set_config(quick_start={"on": True, "started_at": "2026-12-14T09:00:00"})
+    blank_ws.set_config(quick_start={"first_package_at": "2026-12-14T09:08:30"})
+    assert "9 minutes to the first package" in blank_ws.run("quickstart", "clock", "show", check=0).stdout
+    blank_ws.run("quickstart", "clock", "package", check=0)                 # the first package time is kept
+    assert blank_ws.config()["quick_start"]["first_package_at"] == "2026-12-14T09:08:30"
+
+
+def test_the_ten_minute_start_is_the_default_for_new_users_only():
+    setup = (SKILLS / "setup" / "SKILL.md").read_text()
+    assert "New users start with the ten-minute start" in setup and "never see the short path" in setup
+    assert "Upgrading to 1.7.0" in setup and "`quick_start.on` stays false" in setup
+    quick = (SKILLS / "setup" / "references" / "00-quick-start.md").read_text()
+    for need in ("Five inputs", "suggest some", "quickstart.py numbers", "CLEAN", "paths.py best", "nothing is scheduled",
+                 "show me with sample data"):
+        assert need.lower() in quick.lower(), need
+    cfg = json.loads((PLUGIN / "skills" / "setup" / "template" / "settings" / "config.json").read_text())
+    assert cfg["quick_start"] == {"on": False, "started_at": "", "first_package_at": "", "skipped": {}}
+    digest = (SKILLS / "daily-run" / "references" / "digest.md").read_text()
+    assert "quickstart.py next" in digest
+
+
+def test_sample_data_opens_in_under_a_minute(blank_ws):
+    import time
+    t = time.time()
+    blank_ws.run("build_dashboard", "--demo", check=0)
+    assert time.time() - t < 60 and blank_ws.path("dashboard-demo.html").exists()
+    assert "Conversations started" in blank_ws.path("dashboard-demo.html").read_text()

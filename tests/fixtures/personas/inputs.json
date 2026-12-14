@@ -1,0 +1,10 @@
+{
+  "_note": "Made-up personas for the ten-minute start (1.7.0). The five inputs each gives, and the numbers each confirms.",
+  "riley-chen": {"role": "Senior data analyst on a retail or e-commerce team", "companies": ["Juniper Retail", "Kestrel Outfitters", "suggest some"],
+                 "location": "Denver or remote", "must_have": "base pay of at least $95K", "estimates": [2]},
+  "morgan-patel": {"role": "Clinical operations manager, moving from nursing into health operations", "companies": ["Northline Health", "Harbor Health", "Cedar Care"],
+                   "location": "Columbus, hybrid", "must_have": "no night shifts", "estimates": []},
+  "sam-rivera": {"role": "Staff backend engineer, games or real-time systems", "companies": ["Orbit Analytics", "Ember Arcade", "Lumen Pay"],
+                 "location": "Remote (US)", "must_have": "fully remote", "estimates": [2],
+                 "quiet_search": {"enabled": true, "current_employer": "Brightforge Games"}}
+}
