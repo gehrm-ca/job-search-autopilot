@@ -500,6 +500,8 @@ svg text { font-family: var(--sans); }
   var interviewing = rows.filter(function (r) { var g = group(r.status); return g === "Interviewing" || g === "Offer"; });
   var statsEl = document.getElementById("stats");
   function stat(v, l, d) { statsEl.appendChild(h("div", { class: "stat" }, h("span", { class: "l", text: l }), h("span", { class: "v", text: String(v) }), d ? h("span", { class: "d", text: d }) : null)); }
+  var CV = D.conversations;
+  if (CV && CV.week) stat(CV.week.total, "Conversations started this week", CV.week.asks_answered + " answered ask" + (CV.week.asks_answered === 1 ? "" : "s") + ", " + CV.week.employer_replies + " employer repl" + (CV.week.employer_replies === 1 ? "y" : "ies") + (CV.tier1_paths ? "; a way in at " + CV.tier1_paths.with_path + " of " + CV.tier1_paths.companies + " top companies" : ""));
   stat(thisWeek.length, "Applications this week", cap_ ? "Cold limit " + cap_ + " a week; with a person, no limit" : "");
   stat(applied.length ? Math.round(100 * responded.length / applied.length) + "%" : "–", "Response rate", applied.length ? responded.length + " of " + applied.length + " applications got a reply" : "No applications yet");
   stat(active.length, "Active processes", "");

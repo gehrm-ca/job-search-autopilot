@@ -22,7 +22,7 @@ SETUP_PHASES = [
     ("criteria", "Roles, companies and deal-breakers", "update my job criteria"),
     ("resume", "Master resume and career story bank", "work on my master resume"),
     ("voice", "Writing voice from your samples", "update my writing voice"),
-    ("linkedin", "LinkedIn profile, job alerts and connections", "set up my LinkedIn"),
+    ("linkedin", "LinkedIn, job alerts and your network map", "set up my LinkedIn"),
     ("mode", "Co-pilot or autopilot", "change my automation mode"),
     ("notifications", "Email, Telegram and phone alerts", "change my notifications"),
     ("schedule", "Daily run scheduled", "schedule my daily job search"),
@@ -111,7 +111,17 @@ def payload():
         "digests": [{"name": p.stem, "path": f"digests/{p.name}"} for p in digests],
         "followups": next_steps(rows),
         "coach": coach_summary(rows),
+        "conversations": conversations_summary(),
     }
+
+
+def conversations_summary():
+    """The leading measure (1.7): conversations started this week, and tier-1 companies with a way in (tools/paths.py)."""
+    try:
+        from coach import conversations_started
+        return conversations_started() or None
+    except Exception:
+        return None
 
 
 def coach_summary(rows):
@@ -214,6 +224,9 @@ def demo_payload():
             "live": [{"company": "Orbit Analytics", "role": "Group Product Manager", "what": "Hiring manager interview", "when": (today + dt.timedelta(days=2)).isoformat(),
                       "guide": "interviews/Orbit_Analytics/hiring-manager.html"}]},
         "digests": [],
+        "conversations": {"week": {"days": 7, "asks_answered": 2, "employer_replies": 1, "total": 3, "asks_sent": 5},
+                          "month": {"days": 30, "asks_answered": 6, "employer_replies": 3, "total": 9, "asks_sent": 17},
+                          "tier1_paths": {"companies": 6, "with_path": 4, "warm": 3}},
     }
     return p
 

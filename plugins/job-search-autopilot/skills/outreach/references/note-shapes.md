@@ -2,6 +2,40 @@
 
 Starting points, not scripts: write each in the user's voice (`profile/voice.md`) and sign-off. `<...>` marks what to fill; none may be left in.
 
+## Asks to people you know (the day's asks, `paths.py asks`)
+
+Each is under 120 words, opens with the relationship (something true and specific, from the path's `why` or the thread), and makes one ask. Check with `python3 tools/checks.py note <file> --channel <channel> --kind refer|intro|catchup|reconnect`.
+
+**Refer** (someone at the company, warm tie)
+"Hi <name>, <a specific shared memory or what they've done lately>. I'm applying for the <title> role on <team>: <posting link>. Would you be open to referring me? Here's a short blurb you can paste:
+<Full name>, <current title> at <current company>.
+<One line: the story that matches the role, at most one approved number.>
+<One line: how they know the user ("We worked together at <employer> from <year> to <year>").>
+No worries at all if the timing doesn't work. <sign-off>"
+The blurb is three lines they can paste into a referral form without editing.
+
+**Intro** (someone who knows people there; written to be forwarded)
+"Hi <name>, <relationship line>. You mentioned you know people at <Company>. Would you be willing to introduce me to someone on <team>? Here's a paragraph you can forward as is:
+<Full name> is a <title> at <company> who <the matching story, at most one approved number>. <First name> is interested in <Company>'s <title> role and would value 15 minutes with someone on the <team> team.
+Thanks either way, <sign-off>"
+The forwardable paragraph is in the third person and stands on its own.
+
+**15-minute catch-up** (a weaker tie at the company: connected only, alumni)
+"Hi <name>, <how they're connected: "we connected back in 2021", "fellow Lakeshore State grad">, and I've followed <their team's work>. I'm a <title> in <field> and curious how your team <one specific question>. Would you have 15 minutes in the next couple of weeks? Glad to work around your calendar. <sign-off>"
+No ask in the first message: no role, no referral, no resume. The role comes up on the call, and a referral ask comes after it, if it fits.
+
+**Reconnect** (a real tie not contacted in a year; `paths.py revive`)
+"Hi <name>, <a specific reason they came to mind>. <One line of news or a question about them.> <sign-off>"
+No ask at all, not even for time. The point is that the next note isn't the first in a year.
+
+**Nudge on an ask** (one only, `paths.py nudges`, same thread)
+"Hi <name>, floating this back up in case it got buried. No pressure either way. <sign-off>"
+
+**Thank-you on an ask** (whatever the outcome, within a day of the answer)
+Thank them for the specific thing (the referral, the intro, their time, or simply replying), say what happens next if anything, and offer to return the favor. Then `paths.py ask <id> --thanked`.
+
+## Other notes
+
 **Referral ask, close tie** (message, up to 400 characters)
 "Hi <name>, <specific relationship opener: 'great to see you leading the data team at X since we left Y'>! I'm applying for the <title> role at <Company>: <link>. Would you be open to referring me, or passing my name to the hiring manager? No worries at all if not. <sign-off>"
 

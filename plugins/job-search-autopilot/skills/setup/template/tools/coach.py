@@ -68,6 +68,7 @@ LEVERS = {
         {"id": "apply-session", "label": "A 20-minute apply slot on run days", "setting": "", "prepare": "the Apply list first in the digest", "you": "block the time"},
     ],
     "hearing_back": [
+        {"id": "more-asks", "label": "More asks, fewer cold applications", "setting": "access.cold_per_day=1", "prepare": "the day's asks, warm paths first", "you": "send the asks"},
         {"id": "referral-first", "label": "Referral first for tier 1 and 2", "setting": "referral_first.tiers=[1,2]", "prepare": "referral asks", "you": "send the asks"},
         {"id": "hiring-manager-note", "label": "A short note to the hiring manager with each application", "setting": "", "prepare": "the notes", "you": "send them"},
         {"id": "employer-site", "label": "Apply on the employer's own site, not a board", "setting": "", "prepare": "employer links", "you": ""},
@@ -560,7 +561,21 @@ def note_data(cfg=None, rows=None, today=None) -> dict:
         out["insights"] = analyse(rows).get("suggestions", [])
     except Exception:
         out["insights"] = []
+    out["conversations"] = conversations_started()
     return out
+
+
+def conversations_started() -> dict:
+    """The leading measure (1.7): replies, intros and calls started, last 7 and 30 days (tools/paths.py)."""
+    try:
+        from paths import conversations, coverage, NETWORK
+        out = {"week": conversations(7), "month": conversations(30)}
+        if NETWORK.exists():
+            c = coverage(1)
+            out["tier1_paths"] = {"companies": c["companies"], "with_path": c["with_path"], "warm": c["warm"]}
+        return out
+    except Exception:
+        return {}
 
 
 def is_due(cfg=None, today=None):

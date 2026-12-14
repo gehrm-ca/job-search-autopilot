@@ -1,6 +1,6 @@
 # Phase 5: LinkedIn (about 15 minutes, plus a download that arrives later)
 
-Goal: a profile recruiters find for the right titles, job alerts flowing into Gmail for the daily run, and their connections matched to target companies.
+Goal: a profile recruiters find for the right titles, job alerts flowing into Gmail for the daily run, and a map of who can get them into each target company.
 
 Ground rule: Claude only reads LinkedIn and drafts text. It never posts, sends messages, connects, follows or edits the profile itself unless the user explicitly asks for that one action. LinkedIn restricts accounts that look automated, so every LinkedIn read stays slow and within the run's page budget.
 
@@ -39,6 +39,10 @@ Their own network is the biggest lever: roles where someone inside knows them ge
 4. Ask about the strongest ties at the top companies: "How do you know <name>?" Record close ties in `data/contacts.csv` (`tie`: close / acquaintance / stranger; `how_we_know`).
 
 Don't wait for the download to finish setup; mark this step pending and move on.
+
+## 3b. The network map (about 5 minutes)
+
+The map puts every source of people together and finds the best way into each target company: the outreach skill's `references/network-map.md`. With Gmail connected, scan sent mail as that reference says (read-only, names and domains only), then `python3 tools/paths.py build` and `python3 tools/paths.py coverage --tier 1`. Say the result in one line ("You have a way in at 4 of your 6 top companies; 3 are people you know well") and the gaps with their first suggestion (`paths.py gaps --tier 1`). It works with whatever is there today; rebuild when the export arrives.
 
 ## 4. Hiring posts (optional)
 

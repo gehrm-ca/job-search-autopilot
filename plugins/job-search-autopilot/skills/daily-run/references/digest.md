@@ -2,7 +2,7 @@
 
 One message a day, readable on a phone in under two minutes. At most `notifications.digest_max_words` (default 400) words above the drafts, outside code blocks and links. Drafted notes and replies go under a `## Drafts` heading at the end, in code blocks so they copy cleanly; nothing below that heading counts toward the limit.
 
-**One order, always:** Offer, Reply today, Interviews coming up, Apply, Submitted (autopilot), Send, Follow up, Skipped, Coming up, Drafts. Leave out any section with nothing in it.
+**One order, always:** Offer, Reply today, Interviews coming up, Ask, Apply, Submitted (autopilot), Send, Follow up, Skipped, Coming up, Drafts. Leave out any section with nothing in it. The order is the day's order: answer people, ask people you know, then apply (roles with a path first, cold ones last).
 
 **Plain style** (`notifications.digest_style` is `plain`): no internal terms. Say "a strong match (84)" not "Fit 84", "you know someone there" or "nobody there yet" not "Access", "skills you don't claim" not "Not claimed", "your applications" not "pipeline". Under Send, add one line on how to send each note ("Copy it, open LinkedIn, click Message on her profile, paste"). `python3 tools/checks.py digest` flags internal terms in plain style.
 
@@ -11,7 +11,9 @@ One message a day, readable on a phone in under two minutes. At most `notificati
 ```
 # Job search, <Weekday, Mon D>
 
-<One sentence: what needs them today. E.g. "Three roles to apply to, two notes to send, and a screen with Orbit on Thursday.">
+<One sentence: what needs them today. E.g. "Two asks to send, three roles to apply to, and a screen with Orbit on Thursday.">
+
+<Always, even at zero (`python3 tools/paths.py conversations --json`):> Conversations started this week: <total> (<asks_answered> answered asks, <employer_replies> employer replies). <At zero: "None yet: the asks below are the fastest way to change that.">
 
 <Only if something was skipped or assumed:> What I couldn't do: <one line each>
 
@@ -33,7 +35,14 @@ One message a day, readable on a phone in under two minutes. At most `notificati
 <the drafted reply>
 ```
 
+## Ask
+<The day's asks (`python3 tools/paths.py asks --json`, up to `run_plan.py`'s `asks`), each drafted under Drafts.>
+- **<Name>** at <Company> for the <Role> role: <kind: a referral / an intro / a 15-minute catch-up>. Why them: <the path's why, e.g. "worked together at Northgate Bank, 2017 to 2020; last emailed June 2026">. <For a held package:> The <Company> package waits for this until <date>, then goes to Apply either way.
+<Then, when due: nudges (`paths.py nudges`, one each, never two) and this week's reconnect notes (`paths.py revive`, no ask).>
+<When a tier-1 company has no path (`paths.py gaps --tier 1`), one line:> No one you know at <Company> yet: <its first suggestion>.
+
 ## Apply
+<Roles with a path first, then cold ones, at most `cold_today` cold, and only when no warmer role is ready.>
 1. **<Company>, <Role>** (<location>, <pay or "pay unposted">)
    <Only when the "Is this real?" read was Unclear, or Likely ghost with a person behind it:> Check first: <signal, e.g. "posted 45 days ago and reposted in October">.
    Fit <82>: meets 7 of 8; gaps: <...>. Access: <who, or "cold">.

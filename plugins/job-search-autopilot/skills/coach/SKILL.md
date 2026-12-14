@@ -11,7 +11,7 @@ The dashboard shows what happened; the Coach says what to change next. It works 
 
 In the job-search folder:
 
-- `python3 tools/coach.py note-data` (JSON): the funnel for 30 and 90 days and all time, the bottleneck with its reason and levers, any running experiment and its result so far, the lowest interview rubric dimension from the last three debriefs, the week's pace, and patterns from insights.
+- `python3 tools/coach.py note-data` (JSON): the funnel for 30 and 90 days and all time, the bottleneck with its reason and levers, any running experiment and its result so far, the lowest interview rubric dimension from the last three debriefs, the week's pace, patterns from insights, and `conversations` (conversations started in the last 7 and 30 days, and how many tier-1 companies have a path).
 - If the user asked about one stage ("why no offers?"), still read the whole funnel: the stage they name may not be the one that leaks most. Say so kindly when that's the case.
 
 ## 2. Decide what to say
@@ -19,6 +19,7 @@ In the job-search folder:
 - **A bottleneck** (`bottleneck.bottleneck` is set): that stage is this month's focus. Use its `why` line as given (the rate, the sample, what it's compared with and where that reference comes from).
 - **No bottleneck yet**: say what's missing in one line (`why`), and what would help the numbers grow (usually: keep applying at the weekly pace). Don't invent a focus.
 - **An experiment is running**: report it first. Its `verdict` is the result; "too early to say" stays "too early to say". At or after its check date, ask: keep the change or undo it (`python3 tools/coach.py end <id> --decision keep|undo`).
+- **Conversations first**: conversations started is the leading measure; the funnel stages lag it by weeks. When it is flat for two weeks and hearing back is the leak, the lever is `more-asks`.
 - **Pace**: after a run of no's (`pace` says so), the suggestion is a light week (`python3 tools/review.py light-week start`), never more volume.
 - **Interviews**: when the bottleneck is screens or interviews and `interview_evidence` has a lowest dimension, the drill targets that dimension (interview-prep skill, "drill me").
 
@@ -37,6 +38,7 @@ Pick the lever from the bottleneck's `levers` that fits the user best (see `refe
 ```
 # Coach's note, <Month YYYY>
 
+Conversations started: <conversations.month.total> in 30 days (<asks_answered> answered asks, <employer_replies> employer replies). <When tier1_paths is set:> A way in at <with_path> of <companies> top companies.
 What's working: <one or two lines, with numbers and their sample sizes>
 Where it leaks: <the bottleneck's why line, or "not enough yet: ...">
 This month's experiment: <the lever, what changes, the check date> (or the running one's result)

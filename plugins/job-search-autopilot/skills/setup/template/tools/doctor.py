@@ -11,7 +11,7 @@ import datetime as dt, importlib.util, json, re, shutil, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, load_config, read_csv  # noqa: E402
+from common import ROOT, load_config, read_csv, today  # noqa: E402
 
 results = []
 
@@ -124,6 +124,21 @@ def main(argv):
         code, line = match_connections.status()
         add("warn" if code else "info", "LinkedIn", line.replace("LinkedIn: ", ""),
             'drop Connections.csv in inbox, say "process my inbox"' if code else "")
+    except Exception:
+        pass
+    try:                                   # 1.7: the network map (tools/paths.py)
+        import paths
+        if not paths.NETWORK.exists():
+            add("warn", "Network", "no network map yet: the daily run can't put asks before applications",
+                'say "build my network map"')
+        else:
+            meta = json.loads(paths.NETMETA.read_text()) if paths.NETMETA.exists() else {}
+            age = paths.days_ago(meta.get("built", ""), today()) if meta else None
+            c = paths.coverage(1)
+            add("warn" if age is not None and age > 14 else "ok", "Network",
+                f"{meta.get('people', '?')} people; a way in at {c['with_path']} of {c['companies']} tier-1 companies "
+                f"({c['warm']} warm)" + (f"; built {age} days ago" if age is not None and age > 7 else ""),
+                'say "build my network map"' if age is not None and age > 14 else "")
     except Exception:
         pass
     voice = text("profile/voice.md") or ""

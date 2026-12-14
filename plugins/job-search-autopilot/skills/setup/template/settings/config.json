@@ -122,6 +122,19 @@
     ],
     "hold_days": 2
   },
+  "access": {
+    "asks_per_day": 3,
+    "cold_per_day": 2,
+    "revive_per_week": 2,
+    "nudge_days": 5,
+    "sources": [
+      "linkedin",
+      "email",
+      "corpus",
+      "schools",
+      "named"
+    ]
+  },
   "followups": {
     "applied_days": 7,
     "applied_last_days": 21,

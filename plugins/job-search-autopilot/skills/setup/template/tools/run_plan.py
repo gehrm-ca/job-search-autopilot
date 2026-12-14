@@ -118,13 +118,21 @@ def plan(cfg=None, runs=None, today=None, stats=None):
         if stats is None:
             from tracker import load, stats as tstats
             stats = tstats(load())
-        cap = int((cfg.get("volume") or {}).get("cold_apps_per_week") or 0)
-        if light:
-            cap = cap // 2                                    # a light week halves the cap, not the interview prep
+        cap = int((cfg.get("volume") or {}).get("cold_apps_per_week") or 0)    # 0: no weekly cap
         if cap:
+            if light:
+                cap = cap // 2                                # a light week halves the cap, not the interview prep
             out["cold_room"] = max(0, cap - int(stats.get("cold_this_week", 0)) - int(stats.get("cold_ready", 0)))
     except Exception:
         pass
+    # the access engine (1.7): asks to people you know come before applications; cold ones are capped per day
+    acc = dict({"asks_per_day": 3, "cold_per_day": 2}, **(cfg.get("access") or {}))
+    out["asks"] = 0 if rest else int(acc["asks_per_day"])          # a light week keeps the asks
+    cold_day = int(acc["cold_per_day"])
+    out["cold_today"] = 0 if rest else min(cold_day, out["cold_room"]) if "cold_room" in out else cold_day
+    out["order"] = ["replies and interviews", f"up to {out['asks']} ask(s) to people you know",
+                    "applications with a path, after the ask", f"up to {out['cold_today']} cold application(s), "
+                    "only when nothing warmer is ready"]
     return out
 
 
@@ -141,6 +149,8 @@ def main(argv):
               + (f"; room for {p['cold_room']} more cold application(s) this week" if "cold_room" in p else ""))
         print(f"Career pages: {'yes, tier ' + ' and '.join(map(str, p['career_page_tiers'])) if p['career_pages'] else 'no'} "
               f"({p['career_pages_why']})")
+    if not p["rest_day"]:
+        print("Order: " + "; then ".join(p["order"]))
     if p["light_week"]:
         print(f"Light week until {p['light_week_until']}: half the cap, no new LinkedIn pages; interview prep as usual")
     if p["light_week_ended"]:

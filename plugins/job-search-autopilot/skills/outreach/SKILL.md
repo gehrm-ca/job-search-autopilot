@@ -1,46 +1,47 @@
 ---
 name: outreach
-description: Drafts networking notes, referral asks, recruiter and hiring-manager messages, follow-ups, thank-yous, speed-up notes when an offer arrives, and withdrawal notes in the user's own voice for Job Search Autopilot, starting from how the user actually knows each person. Notes are always drafts the user sends; nothing is sent automatically. Use when the user says "draft a note to <name>", "who do I know at <company>?", "ask <name> for a referral", "follow up with <recruiter>", "write a thank-you to <interviewer>", "reply to <name>", "reply to the recruiter", "ask for feedback", or when the daily run drafts notes for packaged roles, replies and follow-ups.
+description: Maps who can get the user into each target company (LinkedIn export, sent email, former employers, schools, people they name) and drafts referral, intro, catch-up and reconnect asks, recruiter and hiring-manager messages, follow-ups, thank-yous, speed-up and withdrawal notes in the user's own voice for Job Search Autopilot. Notes are always drafts the user sends; nothing is sent automatically. Use when the user says "who do I know at <company>?", "build my network map", "who's my best way in", "ask <name> for a referral", "draft a note to <name>", "follow up with <recruiter>", "write a thank-you to <interviewer>", "reply to <name>", "ask for feedback", "Owen's a close friend", or when the daily run drafts the day's asks and notes.
 ---
 
 # Outreach
 
-Applications with a person behind them get answers far more often than cold ones, so these notes matter more than any resume tweak. Every note is a draft: the user sends it, from their own account.
+Applications with a person behind them get answers far more often than cold ones, so the asks matter more than any resume tweak. Every note is a draft: the user sends it, from their own account.
 
-## 1. Who to write to (per role)
+## 1. The network map
 
-In this order, at most three people per role, and never invent a person, title or link:
-1. Close ties at the company (`data/contacts.csv`, `tie` = close).
-2. First-degree connections there (`data/linkedin-matches.csv`).
-3. The hiring manager, only when the posting names them or the user's own browsing found them; label "likely" with the evidence when inferred from public pages.
-4. The recruiter named on the posting or in an email thread.
+Build it once in setup and rebuild weekly: `python3 tools/paths.py build`, from the sources in `references/network-map.md` (LinkedIn export, a read-only scan of sent Gmail, the corpus's employers and schools, `data/contacts.csv`). When the export has names only, follow that reference's "Names-only exports" steps. When the user corrects a tie or a company in a word ("Owen's a close friend", "Pia left for Harbor Health"), run `paths.py tie "<Name>" <tie>` or `paths.py where "<Name>" "<Company>"`.
 
-## 2. The relationship read (before any draft)
+## 2. Who to write to (per role)
 
-At most three lookups per person:
-1. `data/contacts.csv`: if the person is there with `how_we_know`, use it.
-2. An existing thread (Gmail; LinkedIn messages if a browser can read them): the history and the register to continue in.
-3. `Connected On` in `linkedin-matches.csv` against the user's employment dates in the corpus: a connection made while both worked at the same company is "likely a former colleague at <employer>: confirm".
-4. Their profile's experience and education against the user's: shared employer or school.
+Run `python3 tools/paths.py best "<Company>" --role "<title>" --json`. It ranks the ways in: a person there with the strongest warm tie (refer), someone who can introduce (intro), alumni and connections there (catch-up), then the recruiter. Show the `why` with each ask so the user can check it. With no path, say so and offer its suggestions. Never invent a person, title or link. The hiring manager is a path only when the posting names them or the user's own browsing found them; label "likely" with the evidence when inferred.
 
-Write a `Relationship:` line for every note: what was found and whether it is confirmed or inferred. New people go into `contacts.csv` with `tie` (close, acquaintance or stranger) and the evidence.
+## 3. The relationship read (before any draft)
 
-## 3. Write the note
+At most three lookups per person: the path's `why`; an existing thread (Gmail; LinkedIn messages if a browser can read them) for the history and the register; their profile against the user's for a shared employer or school. Write a `Relationship:` line for every note: what was found and whether it is confirmed or inferred. New people go into `contacts.csv` with `tie` and `how_we_know`.
 
-Follow `references/note-shapes.md` for the shape that fits, `profile/voice.md` for how the user sounds, and `profile/style-rules.md` for learned rules (they win over defaults). The essentials:
-- The opener names the relationship specifically.
-- One idea, one direct ask, an easy out, the user's sign-off.
-- Proof by tie: close ties get no proof point; acquaintances get one plain-words story without a number; strangers get one story with at most one approved number.
+## 4. Write the note
+
+Follow `references/note-shapes.md` for the shape that fits (asks first: refer, intro, catch-up, reconnect), `profile/voice.md` for how the user sounds, and `profile/style-rules.md` for learned rules (they win over defaults). The essentials:
+- The opener names the relationship specifically; the ask comes after it.
+- One idea, one direct ask, an easy out, the user's sign-off. A catch-up asks only for time; a reconnect asks for nothing.
+- Proof by tie: close ties and colleagues get no proof point beyond the referral blurb; acquaintances get one plain-words story without a number; strangers get one story with at most one approved number.
 - It could not have been sent to anyone else: it names the company, the role or team, and (for anyone not close) one credential that connects to their work.
+- The proof page link (`profile/proof/`) goes in notes to people who know the user, never in a first note to a stranger.
 - No day words ("today", "Monday"); no attachments promised unless attached.
 - Recruiters get fit and logistics; hiring managers get relevance and impact. Never the same note to both.
 
-## 4. Check and save
+## 5. Check and save
 
-Save each note as `applications/<dir>/notes/<nn>-<first-last>-<channel>.txt` (channel: connection, message, inmail, email). For emails, the first line is `Subject: ...`. Run `python3 tools/checks.py note <file> --channel <channel>` and fix every finding. Limits: connection request 300 characters (aim for 200), message 600 (aim for 400), email 150 words (cold email 100).
+Save each note as `applications/<dir>/notes/<nn>-<first-last>-<channel>.txt` (channel: connection, message, inmail, email; asks with no role go in `outreach/`). For emails, the first line is `Subject: ...`. Run `python3 tools/checks.py note <file> --channel <channel>`, adding `--kind refer|intro|catchup|reconnect` for an ask, and fix every finding. Limits: an ask 120 words; connection request 300 characters (aim for 200), message 600 (aim for 400), email 150 words (cold email 100).
+
+Record each ask: `python3 tools/paths.py asked "<Name>" --company "<Company>" --kind <kind> [--role-id <id>]`. A refer or intro ask tied to a role also holds that role's package (the referral-first hold) until the ask is sent and answered.
 
 If Gmail is connected and the channel is email, a Gmail draft may be created for the user to send; never send it.
 
-## 5. After they send
+## 6. After they send
 
-When the run (or the user) shows a note was sent: mark it in `contacts.csv` (`last_contact`, `status`). A referral ask drafted for a package the user hasn't applied to yet holds that package: `python3 tools/tracker.py hold <id> --referrer "<name>"` records it as drafted (no clock yet). When the user says they sent it: `python3 tools/tracker.py referral <id> --status asked` starts the hold (the daily run releases it when the person answers or the hold ends). If the sent text differs from the draft, log both in `feedback/edits.md` with a pattern tag. One nudge at most, after 5 business days with no reply; then move on. After an interview the daily run's `followups` names the next note (check-in, last note, or an optional feedback ask after a no).
+- Sent: `python3 tools/paths.py ask <ask id> --status sent` (this starts the role's hold). Mark `contacts.csv` (`last_contact`, `status`).
+- An answer: `--status replied`, `intro`, `referred` or `declined`; a reply, an intro and a referral each count as a conversation started. Then a thank-you, whatever the outcome (`--thanked` once drafted).
+- No answer: `paths.py nudges` lists asks quiet for `access.nudge_days` business days. One nudge (`--nudged`), never two; after that, `--status no-reply` and the role is applied to anyway.
+- If the sent text differs from the draft, log both in `feedback/edits.md` with a pattern tag.
+- After an interview the daily run's `followups` names the next note (check-in, last note, or an optional feedback ask after a no).

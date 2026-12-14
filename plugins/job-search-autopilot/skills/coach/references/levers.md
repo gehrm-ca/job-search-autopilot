@@ -23,6 +23,7 @@ Each lever has an id (used with `coach.py propose --lever`), what the system can
 
 | Lever | The system | The person | Cost |
 |---|---|---|---|
+| `more-asks` | Drafts the day's asks to people the user knows first and lowers cold applications to one a day | Sends the asks | Ten minutes a day |
 | `referral-first` | Holds tier 1 and 2 packages for a referral ask | Sends the asks | A few notes a week |
 | `hiring-manager-note` | Drafts a short note to the hiring manager | Sends it | Five minutes each |
 | `employer-site` | Finds the employer's own posting | Applies there | None |

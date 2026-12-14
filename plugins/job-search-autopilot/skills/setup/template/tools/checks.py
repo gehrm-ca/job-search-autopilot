@@ -23,8 +23,12 @@
                                                                 + PADDED (detail the corpus doesn't hold for that role)
                                                                 + LEARNING + ACRONYM
   python3 tools/checks.py note <file.txt> --channel connection|message|inmail|email|comment|answer
+                                [--kind refer|intro|catchup|reconnect]
                                                                 length, placeholders, stale day words, doubled text,
-                                                                banned phrases, unapproved numbers, promised attachments
+                                                                banned phrases, unapproved numbers, promised attachments;
+                                                                an ask (--kind): 120 words, relationship before the ask,
+                                                                the posting link in a referral ask, no ask in a catch-up
+                                                                or reconnect note
   python3 tools/checks.py digest <digests/YYYY-MM-DD.md>        word limit outside code blocks and links
   python3 tools/checks.py never <file | dir> [...]              phrases on your never-say lists (about-me.md "Never say or
                                                                 claim", style-rules.md and voice.md "Never say")
@@ -1669,9 +1673,9 @@ def check_prep_sheet(text: str) -> list:
     return f
 
 
-def check_note(path, channel, approved, estimates):
+def check_note(path, channel, approved, estimates, kind=""):
     text = read_text(path).strip()
-    f = []
+    f = check_ask(text, kind) if kind in ASK_KINDS else []
     unit, lim = LIMITS.get(channel, ("chars", 600))
     n = len(text) if unit == "chars" else len(text.split())
     if n > lim:
@@ -1706,6 +1710,43 @@ def check_note(path, channel, approved, estimates):
     pkg = Path(path).parent.parent if Path(path).parent.name == "notes" else Path(path).parent
     f.extend(check_numbers(path, approved, estimates, skip_time=True, extra=allowed_numbers(pkg)))
     f.extend(x.replace(f"[{Path(path).name}]  ", "") for x in check_credentials([Path(path)]))
+    return f
+
+
+# ---------- 1.7: asks to people you know (paths.py) ----------
+ASK_KINDS = ("refer", "intro", "catchup", "reconnect")
+ASK_WORDS_RE = re.compile(r"\b(?:refer(?:ral|red)?|introduc\w*|put in a (?:good )?word|pass (?:along|on) my|forward my|"
+                          r"my (?:resume|cv)|hiring manager|apply(?:ing)?|application|open (?:role|position)|job)\b", re.I)
+MEET_RE = re.compile(r"\b(?:\d+|fifteen|twenty|thirty)[- ]minutes?\b|\b(?:a )?(?:quick )?(?:call|chat|zoom|meeting)\b", re.I)
+
+
+def check_ask(text: str, kind: str) -> list:
+    """An ask to someone the user knows (ACCESS-6): short, relationship first, one clear ask of the right kind."""
+    f = []
+    words = text.split()
+    body = re.sub(r"(?im)^subject:.*$", "", text)
+    if len(words) > 120:
+        f.append(f"  LENGTH     {len(words)} words (an ask to someone you know stays under 120)")
+    opening = re.sub(r"^\s*(?:hi|hello|hey|dear)\b[^,\n]*[,!]?", "", body.strip(), flags=re.I)
+    first = " ".join(opening.split()[:20])
+    if kind in ("refer", "intro") and ASK_WORDS_RE.search(first):
+        f.append(f"  ASK FIRST  the ask comes in the first sentence: open with the relationship, then ask")
+    if kind == "refer":
+        if not re.search(r"https?://", text):
+            f.append("  NO LINK    a referral ask carries the posting link so they can refer you in one step")
+        if not re.search(r"\brefer\w*", text, re.I):
+            f.append("  NO ASK     say plainly that you're asking for a referral")
+    if kind == "intro" and not re.search(r"\bintroduc\w*|\bconnect (?:me|us)\b|\bput (?:me|us) in touch\b", text, re.I):
+        f.append("  NO ASK     say plainly whom you'd like to meet, so the note can be forwarded as is")
+    if kind in ("catchup", "reconnect"):
+        for m in ASK_WORDS_RE.finditer(body):
+            f.append(f"  ASK        {m.group(0)!r}: a {'catch-up' if kind == 'catchup' else 'reconnect'} note asks for nothing; "
+                     "the job comes up in the conversation")
+            break
+    if kind == "reconnect":
+        for m in MEET_RE.finditer(body):
+            f.append(f"  ASK        {m.group(0)!r}: a reconnect note doesn't ask for time either")
+            break
     return f
 
 
@@ -2043,6 +2084,9 @@ def main(argv):
         print(__doc__); return 2
     mode, targets = argv[1], argv[2:]
     channel, targets = take_flag(targets, "--channel", "message")
+    kind, targets = take_flag(targets, "--kind", "")
+    if kind and kind not in ASK_KINDS:
+        print(f"--kind must be one of: {', '.join(ASK_KINDS)}"); return 2
     rc = 0
     if mode == "link":
         for u in targets:
@@ -2170,7 +2214,7 @@ def main(argv):
         if mode == "package":
             findings = check_package(p, approved, estimates)
         elif mode == "note":
-            findings = check_note(p, channel, approved, estimates)
+            findings = check_note(p, channel, approved, estimates, kind)
         elif mode == "guide":
             findings = check_guide(p, approved, estimates)
         elif mode == "resume":

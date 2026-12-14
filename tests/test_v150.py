@@ -456,7 +456,7 @@ DOC_RULES = [
     ("SIT-8", "tailor/references/federal.md", "hours per week"),
     ("SIT-8", "tailor/references/veterans.md", "Starter acronym list"),
     ("HON-3", "tailor/references/resume-rules.md", "## Length that fits the career"),
-    ("DIG-1", "daily-run/references/digest.md", "Offer, Reply today, Interviews coming up, Apply, Submitted (autopilot), Send, Follow up, Skipped, Coming up, Drafts"),
+    ("DIG-1", "daily-run/references/digest.md", "Offer, Reply today, Interviews coming up, Ask, Apply, Submitted (autopilot), Send, Follow up, Skipped, Coming up, Drafts"),
     ("DIG-6", "daily-run/references/digest.md", "## The closing line"),
     ("FUP-3", "dashboard/SKILL.md", "ask which one by role or id"),
     ("AUTO-1", "apply/SKILL.md", "submitted.md"),

@@ -1,0 +1,7 @@
+id,name,company,title,linkedin_url,email,relationship,tie,how_we_know,last_contact,status,notes
+C001,Dana Whitfield,Lumen Pay,Director of Product,https://www.linkedin.com/in/dana-whitfield-example,,former colleague,,"worked together at Northgate Bank, 2017 to 2020",2026-06-02,,
+C002,Owen Castillo,Lumen Pay,Senior Engineer,https://www.linkedin.com/in/owen-castillo-example,,alumni,,"Lakeshore State University alumni, never met",,,
+C003,Miles Okafor,Juniper Freight,Operations Lead,https://www.linkedin.com/in/miles-okafor-example,,friend,close,friends since Brightwater Lending,2026-11-20,,knows people at Orbit Analytics
+C004,Iris Navarro,Copperline Systems,Product Manager,https://www.linkedin.com/in/iris-navarro-example,,former colleague,,worked together at Northgate Bank,2025-01-15,,
+C005,Ezra Vale,Pinecrest Insurance,VP Product,,,former manager,close,my manager at Northgate Bank,2026-10-01,,
+C006,Wren Sato,,,,,met once,stranger,conference panel,,,

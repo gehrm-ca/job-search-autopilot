@@ -42,7 +42,7 @@ Read the reference file for a phase when you start it.
 | 2 | Criteria (`criteria`) | `profile/criteria.md`, `profile/target-companies.csv`, search terms | `references/02-criteria.md` |
 | 3 | Master resume (`resume`) | `resume/career-corpus.md`, `resume/approved-numbers.md`, `resume/master-resume.md` + .docx | `references/03-master-resume.md` |
 | 4 | Voice (`voice`) | `profile/voice.md` from writing samples, calibrated | `references/04-voice.md` |
-| 5 | LinkedIn (`linkedin`) | profile edits, job alerts into Gmail, connections matched | `references/05-linkedin.md` |
+| 5 | LinkedIn and your network (`linkedin`) | profile edits, job alerts into Gmail, the network map (`data/network.csv`) | `references/05-linkedin.md` |
 | 6 | Mode (`mode`) | co-pilot or autopilot, limits | `references/06-mode.md` |
 | 7 | Notifications (`notifications`) | email, Telegram and phone alerts tested | `references/07-notifications.md` |
 | 8 | Schedule and first run (`schedule`, `first_run`) | scheduled daily run, first matches, dashboard | `references/08-schedule-and-first-run.md` |
