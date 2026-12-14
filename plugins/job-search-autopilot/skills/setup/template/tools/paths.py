@@ -5,6 +5,7 @@
   python3 tools/paths.py best "<Company>" [--role R] [--json] the best way in, with why, and two alternates
   python3 tools/paths.py coverage [--tier 1] [--json]         target companies with a path (any tie / a warm tie)
   python3 tools/paths.py gaps [--tier 1]                      target companies with no path, and the cheapest warm route
+  python3 tools/paths.py people [--tier 1] [--json]           people at those companies known only from LinkedIn: the tie pass
   python3 tools/paths.py asks [--json]                        today's asks: roles with a path and no ask yet
   python3 tools/paths.py revive [--json]                      ties not contacted in a year, for a no-ask reconnect
   python3 tools/paths.py tie "<Name>" <tie>                   correct a tie: close colleague emailed acquaintance alumni connected stranger
@@ -135,14 +136,21 @@ def targets(cfg=None) -> list:
     return out
 
 
+def aliases(name: str) -> list:
+    """Keys a target name answers to: 'ICF / Ad Hoc' -> icf, ad hoc; 'Redfin (Rocket Companies)' -> redfin."""
+    main = re.split(r"\(", name or "")[0]
+    return [k for k in {key(x) for x in re.split(r"\s*/\s*|\s+\|\s+", main)} | {key(name)} if k]
+
+
 def match_target(company: str, tlist: list) -> str:
     k = key(company)
     if not k:
         return ""
     padded = f" {k} "
     for tk, name, _ in tlist:
-        if k == tk or f" {tk} " in padded or tk.replace(" ", "") == k.replace(" ", ""):
-            return name
+        for a in aliases(name) or [tk]:
+            if k == a or f" {a} " in padded or a.replace(" ", "") == k.replace(" ", ""):
+                return name
     return ""
 
 
@@ -154,7 +162,7 @@ def domain_company(domain: str, tlist: list, employers: list) -> str:
     core = stem[-3] if len(stem) >= 3 and stem[-2] in ("co", "com", "org", "net", "ac") else stem[-2]
     core = re.sub(r"[^a-z0-9]", "", core)
     for name in [n for _, n, _ in tlist] + employers:
-        if core and core == re.sub(r"[^a-z0-9]", "", key(name).replace(" ", "")):
+        if core and any(core == re.sub(r"[^a-z0-9]", "", a.replace(" ", "")) for a in aliases(name)):
             return name
     return ""
 
@@ -436,9 +444,10 @@ def best(company: str, role: str = "", network=None, tracker=None) -> dict:
     suggest = []
     if not any(x["kind"] in ("refer", "intro") for x in ranked):
         suggest.append("ask a close tie in your field whether they know anyone there (an intro beats a cold note)")
+        plain = re.split(r"\s*[/(]", company)[0].strip() or company
         for s in schools[:2]:
-            suggest.append(f"alumni of {s} at {company}: https://www.linkedin.com/search/results/people/?keywords="
-                           + re.sub(r"\s+", "%20", f"{company} {s}"))
+            suggest.append(f"alumni of {s} at {plain}: https://www.linkedin.com/search/results/people/?keywords="
+                           + re.sub(r"\s+", "%20", f"{plain} {s}"))
     return {"company": company, "role": role, "best": ranked[0] if ranked else None, "alternates": ranked[1:3],
             "warm": bool(warm or introducers), "suggest": suggest}
 
@@ -653,6 +662,21 @@ def main(argv: list) -> int:
                 print(f"{r['company']}: no one you know there yet")
                 for s in best(r["company"])["suggest"]:
                     print(f"  try: {s}")
+        return 0
+    if cmd == "people":
+        tier = int(_opt(args, "--tier", "1"))
+        names = {n for _, n, t in targets() if t == tier}
+        weak = [r for r in load_network() if r.get("target") in names and r.get("tie") in ("connected", "alumni", "acquaintance")]
+        if js:
+            print(json.dumps([{k: r[k] for k in ("name", "target", "title", "tie")} for r in weak], indent=1)); return 0
+        if not weak:
+            print(f"No one at your tier-{tier} companies is waiting for a tie."); return 0
+        print(f"Who do you know well? {len(weak)} people at your tier-{tier} companies, LinkedIn only so far:")
+        for comp in sorted({r["target"] for r in weak}):
+            print(f"  {comp}: " + "; ".join(f"{r['name']}" + (f" ({r['title']})" if r.get("title") else "")
+                                         for r in weak if r["target"] == comp))
+        print("Say who is close, a former colleague, or someone you have only met: "
+              'paths.py tie "<Name>" close|colleague|acquaintance')
         return 0
     if cmd == "asks":
         a = todays_asks()

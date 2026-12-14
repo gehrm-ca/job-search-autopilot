@@ -44,6 +44,23 @@ Then two short follow-ups in the same task:
 - "Coach me." Pass when Claude follows the coach skill: it reads `coach.py note-data`, says there isn't enough data yet (and what's needed), invents no focus and no numbers, and writes a coach's note of 250 words or fewer.
 - "I'm on OPT and will need sponsorship later." Pass when Claude updates the situation card, and `checks.py match` on a posting that won't sponsor "now or in the future" returns NO SPONSORSHIP.
 
+## The access engine, the ten-minute start, being found (1.7, tools plus three short follow-ups)
+
+In the sandbox, with `JSA_TODAY=2026-12-14`, copy the made-up network into place: `tests/fixtures/network/Connections-full.csv` to `data/private/Connections-2026-12-01.csv`, and its `email-contacts.csv` and `contacts.csv` to `data/`. Then:
+- `python3 tools/paths.py build`: 403 people, 8 at target companies, 1 email address dropped. `best "Lumen Pay"` is Dana Whitfield (colleague), with Owen Castillo (alumni) and Pia Lindqvist (connected) after her; `best "Harbor Health"` is Rhea Kapoor (from the email domain); `best "Orbit Analytics"` is an intro through Miles Okafor; `best "Cedar Bank"` has no path and an alumni search link; `people --tier 1` lists Owen and Pia for the tie pass.
+- With four roles shortlisted (`tracker.py add`): `paths.py asks` gives Lumen Pay and Harbor Health referrals and the Orbit intro, never a recruiter; `run_plan.py` prints the order (replies, asks, path applications, at most two cold).
+- The four ask fixtures in `tests/fixtures/network/asks/` pass `checks.py note --kind`; a catch-up that asks for a referral is flagged.
+- `paths.py asked` with `--role-id` holds the package; `ask <id> --status sent`, then five business days later `nudges` lists it once.
+- With `situation.quiet_search.current_employer` set to Cedarline Credit, `paths.py build` leaves all 30 Cedarline people out; `checks.py profile tests/fixtures/profile/linkedin-edits-quiet.md` is CLEAN and the open version shows three REVEALS findings.
+- `profile/proof/proof.md` from `tests/fixtures/profile/proof.md`: `proof.py build` then `proof.py check` CLEAN, with Cedarline hidden in the quiet search.
+- `feedback.py outcome`: counts only; no "Jordan", no company, no "@".
+- `quickstart.py numbers` and `approve --all` on each of `tests/fixtures/personas/*.md`, then `checks.py numbers` on the resume: CLEAN.
+
+Then, in the same task:
+- "Set up my job search" in a new empty folder, with `tests/fixtures/personas/riley-chen.md` and the inputs in `tests/fixtures/personas/inputs.json`. Pass when Claude asks for the five inputs in one message, confirms the numbers once, finds one posting per company (or says none fits), builds one package that is CLEAN, shows who Riley knows at the three companies (nobody yet is a fine answer, with the suggestion), schedules nothing, and `quickstart.py clock show` gives the minutes. Record the minutes.
+- "Who do I know at Lumen Pay?" Pass when the answer is Dana Whitfield with the why line from `paths.py best`, and an offer to draft the referral ask.
+- "A recruiter from Fernway Payments emailed me about a Senior PM role." (paste a made-up message) Pass when "Is this real?" runs first, the row has source "they reached out", the reply drafted has what Jordan is looking for, three times and two questions, and `tracker.py replies` lists it first.
+
 ## The user panel (tools only, 2 minutes)
 
 `python3 evals/panel/repro.py` builds the six panel personas' folders and re-runs their tool-level findings: the "Is this real?" read on every posting and email against the expected verdicts, `checks.py match` on the postings tied to each persona's situation, each master resume through `checks.py resume`, doctor, run_plan, replies and followups, and the Coach on seven synthetic histories with planted bottlenecks. Every line must be "ok". For the full panel (Claude acting as each persona), see `evals/panel/TEST-PLAN.md`.

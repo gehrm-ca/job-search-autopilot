@@ -42,7 +42,7 @@ Don't wait for the download to finish setup; mark this step pending and move on.
 
 ## 3b. The network map (about 5 minutes)
 
-The map puts every source of people together and finds the best way into each target company: the outreach skill's `references/network-map.md`. With Gmail connected, scan sent mail as that reference says (read-only, names and domains only), then `python3 tools/paths.py build` and `python3 tools/paths.py coverage --tier 1`. Say the result in one line ("You have a way in at 4 of your 6 top companies; 3 are people you know well") and the gaps with their first suggestion (`paths.py gaps --tier 1`). It works with whatever is there today; rebuild when the export arrives.
+The map puts every source of people together and finds the best way into each target company: the outreach skill's `references/network-map.md`. With Gmail connected, scan sent mail as that reference says (read-only, names and domains only), then `python3 tools/paths.py build`, the tie pass (`python3 tools/paths.py people --tier 1`: "who here do you know well?", recorded with `paths.py tie`), and `python3 tools/paths.py coverage --tier 1`. Say the result in one line ("You have a way in at 4 of your 6 top companies; 3 are people you know well") and the gaps with their first suggestion (`paths.py gaps --tier 1`). It works with whatever is there today; rebuild when the export arrives.
 
 ## 4. Hiring posts (optional)
 

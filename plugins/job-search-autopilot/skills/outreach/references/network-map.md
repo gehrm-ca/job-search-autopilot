@@ -19,7 +19,8 @@ Corrections live in `data/network-overrides.csv` (`paths.py tie` and `paths.py w
 1. LinkedIn: if `match_connections.py --status` exits 1, ask for the export first (setup phase 5). A full export kept in `data/private/` stays the source of companies; a newer names-only file adds the people connected since.
 2. Email (Gmail connected, read-only): search sent mail from the last three years, newest first, up to 300 threads. For each person the user wrote to, keep one row: `name`, `domain` (the part after the @, never the address), `first` and `last` (dates the user wrote to them), `sent` (messages the user sent them), `received` (their messages in the same threads), and `context` (at most eight words in your own words, such as "worked together at Northgate Bank"; never quoted message text). Skip mailing lists, no-reply senders, recruiters' automated mail, and the user's own addresses. Write `data/email-contacts.csv`; the build drops any cell that holds an address.
 3. Run `python3 tools/paths.py build`. It prints how many people it found, how many work at target companies and how many have no company.
-4. Show the tier-1 coverage: `python3 tools/paths.py coverage --tier 1`. Then the gaps: `python3 tools/paths.py gaps --tier 1`.
+4. The tie pass: a LinkedIn export alone makes every tie "connected", so no path is warm yet. Run `python3 tools/paths.py people --tier 1` and ask once: "Who here do you know well, or worked with?" Record each answer with `paths.py tie "<Name>" close|colleague|acquaintance`. Two minutes here turns catch-ups into referral asks.
+5. Show the tier-1 coverage: `python3 tools/paths.py coverage --tier 1`. Then the gaps: `python3 tools/paths.py gaps --tier 1`.
 
 Rebuild weekly (the weekly review) and after any new export, email scan or named person.
 

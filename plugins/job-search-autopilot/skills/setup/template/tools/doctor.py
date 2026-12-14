@@ -46,8 +46,9 @@ def main(argv):
     # settings
     setup = cfg.get("setup", {})
     todo = [k for k, done in setup.items() if not done and k not in ("interview_ready",)]   # a checklist, not a phase
-    add("ok" if not todo else "warn", "Setup", "all setup steps done" if not todo else f"setup steps not done yet: {', '.join(todo)}",
-        "" if not todo else 'say "continue setup"')
+    if not (cfg.get("quick_start") or {}).get("on"):      # after a quick start, the short steps below say it instead
+        add("ok" if not todo else "warn", "Setup", "all setup steps done" if not todo else f"setup steps not done yet: {', '.join(todo)}",
+            "" if not todo else 'say "continue setup"')
     try:                                   # 1.7: after a ten-minute start, the rest of setup is short daily steps
         from quickstart import remaining
         left = remaining(cfg)
@@ -144,10 +145,13 @@ def main(argv):
             meta = json.loads(paths.NETMETA.read_text()) if paths.NETMETA.exists() else {}
             age = paths.days_ago(meta.get("built", ""), today()) if meta else None
             c = paths.coverage(1)
-            add("warn" if age is not None and age > 14 else "ok", "Network",
-                f"{meta.get('people', '?')} people; a way in at {c['with_path']} of {c['companies']} tier-1 companies "
-                f"({c['warm']} warm)" + (f"; built {age} days ago" if age is not None and age > 7 else ""),
-                'say "build my network map"' if age is not None and age > 14 else "")
+            if not meta.get("people"):
+                add("info", "Network", "no one in the map yet", 'drop your LinkedIn export in inbox, or say "who do I know at <company>?"')
+            else:
+                add("warn" if age is not None and age > 14 else "ok", "Network",
+                    f"{meta.get('people', '?')} people; a way in at {c['with_path']} of {c['companies']} tier-1 companies "
+                    f"({c['warm']} warm)" + (f"; built {age} days ago" if age is not None and age > 7 else ""),
+                    'say "build my network map"' if age is not None and age > 14 else "")
     except Exception:
         pass
     voice = text("profile/voice.md") or ""

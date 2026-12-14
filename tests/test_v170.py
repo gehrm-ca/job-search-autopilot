@@ -505,3 +505,22 @@ def test_the_pilot_kit_and_directory_answers_are_ready_but_nothing_is_submitted(
     kit = (REPO / "docs" / "pilot-kit.md").read_text()
     assert "feedback.py outcome" in kit and "support.email" in kit and "ten minutes or less" in kit
     assert "data/private/" in (REPO / "PRIVACY.md").read_text()
+
+
+def test_target_names_with_slashes_and_parent_companies_still_match(net):
+    rows_ = list(csv.reader(net.path("profile/target-companies.csv").open()))
+    rows_ = [r if r[0] != "Tidewater Logistics" else ["Tidewater Logistics / Tidewater Freight"] + r[1:] for r in rows_]
+    rows_ = [r if r[0] != "Harbor Health" else ["Harbor Health (Harbor Group)"] + r[1:] for r in rows_]
+    with net.path("profile/target-companies.csv").open("w", newline="") as f:
+        csv.writer(f).writerows(rows_)
+    net.run("paths", "build", check=0)
+    assert best(net, "Tidewater Logistics / Tidewater Freight")["best"]["name"] in ("Una Bell", "Theo Marsh")
+    assert best(net, "Harbor Health (Harbor Group)")["best"]["name"] == "Rhea Kapoor"
+
+
+def test_the_tie_pass_lists_people_known_only_from_linkedin(net):
+    net.run("paths", "build", check=0)
+    out = net.run("paths", "people", "--tier", "1", check=0).stdout
+    assert "Who do you know well?" in out and "Pia Lindqvist" in out and "Dana Whitfield" not in out
+    net.run("paths", "tie", "Pia Lindqvist", "close", check=0)
+    assert "Pia Lindqvist" not in net.run("paths", "people", "--tier", "1", check=0).stdout
