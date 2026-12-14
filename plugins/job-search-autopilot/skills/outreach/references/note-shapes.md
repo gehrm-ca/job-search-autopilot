@@ -34,6 +34,10 @@ No ask at all, not even for time. The point is that the next note isn't the firs
 **Thank-you on an ask** (whatever the outcome, within a day of the answer)
 Thank them for the specific thing (the referral, the intro, their time, or simply replying), say what happens next if anything, and offer to return the favor. Then `paths.py ask <id> --thanked`.
 
+**They reached out** (a recruiter or hiring manager wrote first; within a day, up to 120 words, after "Is this real?" passes)
+"Hi <name>, thanks for reaching out about the <role> role. I'm looking for <the lane from criteria.md in plain words: title, domain> roles, <the work model and place>, and this sounds close. I'm free <three windows with the time zone>. Two questions before we talk: <what's the range budgeted for the role?> and <who would I be working with, and what's the process?> <sign-off>"
+Pay: never the user's number first. If the role misses a must-have, say so kindly in one line instead of offering times.
+
 ## Other notes
 
 **Referral ask, close tie** (message, up to 400 characters)

@@ -12,6 +12,9 @@ Add a short "This week" section to Friday's digest, counted from the tracker and
 - Postings the "Is this real?" check has set aside so far (`legit`): likely ghosts and possible scams, so the user sees the filter working
 - Drafts the user edited before sending vs. sent unchanged (from `feedback/edits.md`): the edited share should fall over time
 - Pace: `python3 tools/review.py pace` (applications and people reached against `pace` targets, no's in the last two weeks, skipped runs) and its suggestion, word for word
+- Conversations started this week and this month (`python3 tools/paths.py conversations --days 7`, then `--days 30`), first: the leading measure
+- Optional, one line: "Two LinkedIn numbers for the Coach? Search appearances and recruiter messages this week (your profile, Analytics)." Record answers with `python3 tools/review.py visibility --appearances <n> --recruiter-messages <n>` (the be-found skill, section 4); skip quietly if they don't answer
+- Rebuild the network map (`python3 tools/paths.py build`) and give the tier-1 coverage in one line (`python3 tools/paths.py coverage --tier 1`)
 
 A long search is tiring, and candidates say the silence is the worst part. Count what the user did (applications sent, people reached, interviews), not outcomes they can't control, and say plainly when the week's targets are met. After `pace.rejection_streak_light` no's or silences in two weeks, suggest a light week; never switch it unasked.
 
@@ -25,7 +28,7 @@ Then one or two sentences on what the numbers suggest, for example: "Cold applic
 ## Monthly (first run on or after the 1st)
 
 - **What's working:** if `python3 tools/insights.py due` exits 0, put its top suggestion in the digest with "say 'what's working in my search?' to go through it" (the review skill runs the full look). Never change a setting from it unasked.
-- **Profile pass:** compare the LinkedIn headline, the first two lines of About and the pinned skills with the three newest shortlisted postings; propose paste-ready edits in the digest if the keywords have drifted.
+- **Profile pass:** compare the LinkedIn headline, the first two lines of About and the pinned skills with the three newest shortlisted postings (`python3 tools/checks.py profile profile/linkedin-edits.md`, the be-found skill); propose paste-ready edits in the digest if the keywords have drifted. Never in a way that reveals a quiet search.
 - **Target companies:** suggest up to five companies to add (from where good roles came from) and to drop (nothing relevant in 60 days).
 - **Corpus:** if `resume/career-corpus.md` still has roles with open gaps, suggest one 15-minute "next role" session.
 - **Stale rows:** list Package ready rows older than 14 days that were never applied to; ask whether to drop them.

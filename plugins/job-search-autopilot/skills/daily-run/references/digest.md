@@ -30,6 +30,7 @@ One message a day, readable on a phone in under two minutes. At most `notificati
 
 ## Reply today
 <Only when `python3 tools/tracker.py replies` lists something, in its order (soonest due first). Right after Offer: a fast reply is worth more than anything else below it. One draft per person.>
+- <When `inbound` is true, first:> **<Company> reached out**: <contact>, <title>, about <role>. Is this real? <Looks real: their own domain, a named role>. Reply drafted below: what you're looking for, three times, two questions.
 - **<Company>**: <contact> asked <for times for a screen / a pay expectation / a portfolio link>; <due in 2 days / waiting 1 day>. Reply drafted below.
 ```
 <the drafted reply>

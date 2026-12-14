@@ -549,6 +549,9 @@ def cmd_company(a):
     return 0 if r["verdict"] == "OK" else 1
 
 
+INBOUND = "they reached out"          # the tracker source for a recruiter or hiring manager who wrote first (1.7)
+
+
 def reply_items(rows):
     """Messages waiting for the user's reply, most urgent first: their deadline when they gave one, else a day after
     the message came in (answering within a day is what moves a process)."""
@@ -565,9 +568,11 @@ def reply_items(rows):
         else:
             when = "came in today" if not waited else f"waiting {waited} day(s)"
         due = by or (dt.date.fromisoformat(since[:10]) + dt.timedelta(days=1)).isoformat() if (by or since) else "9999"
+        inbound = (r.get("source") or "").lower() == INBOUND and not r.get("applied_date")
         out.append({"id": r["id"], "company": r["company"], "role": r["role"], "contact": r.get("contact", ""),
-                    "since": since, "by": by, "days": waited, "days_left": left, "when": when, "due": due})
-    return sorted(out, key=lambda x: x["due"])
+                    "since": since, "by": by, "days": waited, "days_left": left, "when": when, "due": due,
+                    "inbound": inbound})
+    return sorted(out, key=lambda x: (not x["inbound"], x["due"]))     # someone who reached out comes first
 
 
 def cmd_replies(a):
@@ -575,7 +580,8 @@ def cmd_replies(a):
     if a.json:
         print(json.dumps(out, indent=1)); return 0
     for o in out:
-        print(f"{o['id']}  reply to {o['contact'] or 'the recruiter'} at {o['company']} ({o['role']}): {o['when']}")
+        print(f"{o['id']}  {'THEY REACHED OUT: ' if o['inbound'] else ''}reply to {o['contact'] or 'the recruiter'} at "
+              f"{o['company']} ({o['role']}): {o['when']}")
     if not out:
         print("no replies waiting")
     return 0

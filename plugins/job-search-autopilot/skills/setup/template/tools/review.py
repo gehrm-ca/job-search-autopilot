@@ -15,6 +15,10 @@
                                                     offers stay the same; it ends by itself
   python3 tools/review.py set-pace <N>              "N jobs a week": sets the cold-application cap, the weekly
                                                     target, the run size and the run days together
+  python3 tools/review.py visibility [--appearances N] [--recruiter-messages N] [--json]
+                                                    two numbers from LinkedIn, optional each week (search
+                                                    appearances, recruiter messages), into data/visibility.csv;
+                                                    with no numbers, the trend so far
 
 Reads settings/config.json, data/tracker.csv, data/run-log.csv and feedback/edits.md. Changes nothing
 except `review.week_one_done` (with `done`), `pace.light_week_until` (light-week) and the pace settings (set-pace). The hints are prompts for a conversation, not decisions.
@@ -259,7 +263,64 @@ def print_week(s):
             print(f"  - {x}")
 
 
+VISIBILITY = ROOT / "data" / "visibility.csv"
+
+
+def visibility(weeks: int = 8) -> dict:
+    """FOUND-7: the last few weekly LinkedIn numbers and whether they're rising (needs three weeks)."""
+    _, rows = read_csv(VISIBILITY)
+    rows = rows[-weeks:]
+
+    def trend(key):
+        vals = [int(r[key]) for r in rows if (r.get(key) or "").isdigit()]
+        if len(vals) < 3:
+            return {"values": vals, "trend": "not enough yet"}
+        first, last = statistics.mean(vals[:len(vals) // 2]), statistics.mean(vals[len(vals) // 2:])
+        word = "rising" if last > first * 1.15 else "falling" if last < first * 0.85 else "flat"
+        return {"values": vals, "trend": word}
+    return {"weeks": [r["week_of"] for r in rows], "appearances": trend("appearances"),
+            "recruiter_messages": trend("recruiter_messages")}
+
+
+def record_visibility(appearances, messages):
+    fields = ["week_of", "appearances", "recruiter_messages"]
+    _, rows = read_csv(VISIBILITY)
+    d = dt.date.fromisoformat(today())
+    week = (d - dt.timedelta(days=d.weekday())).isoformat()
+    rows = [r for r in rows if r.get("week_of") != week]
+    rows.append({"week_of": week, "appearances": "" if appearances is None else str(appearances),
+                 "recruiter_messages": "" if messages is None else str(messages)})
+    VISIBILITY.parent.mkdir(parents=True, exist_ok=True)
+    with VISIBILITY.open("w", newline="", encoding="utf-8") as f:
+        import csv
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(sorted(rows, key=lambda r: r["week_of"]))
+    return week
+
+
 def main(argv):
+    if len(argv) > 1 and argv[1] == "visibility":
+        def num(flag):
+            if flag in argv:
+                try:
+                    return int(argv[argv.index(flag) + 1])
+                except (IndexError, ValueError):
+                    raise SystemExit(f"{flag} needs a whole number")
+            return None
+        a, m = num("--appearances"), num("--recruiter-messages")
+        if a is not None or m is not None:
+            print(f"Saved for the week of {record_visibility(a, m)}.")
+        v = visibility()
+        if "--json" in argv:
+            print(json.dumps(v, indent=1)); return 0
+        if not v["weeks"]:
+            print("No LinkedIn numbers yet. Each Friday, optionally: search appearances and recruiter messages "
+                  "(LinkedIn: your profile, then Analytics)."); return 0
+        print(f"Search appearances: {', '.join(map(str, v['appearances']['values'])) or '-'} ({v['appearances']['trend']}); "
+              f"recruiter messages: {', '.join(map(str, v['recruiter_messages']['values'])) or '-'} "
+              f"({v['recruiter_messages']['trend']})")
+        return 0
     if len(argv) < 2 or argv[1] not in ("due", "week", "done", "pace", "light-week", "set-pace"):
         print(__doc__)
         return 2

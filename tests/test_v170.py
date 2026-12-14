@@ -346,3 +346,108 @@ def test_sample_data_opens_in_under_a_minute(blank_ws):
     blank_ws.run("build_dashboard", "--demo", check=0)
     assert time.time() - t < 60 and blank_ws.path("dashboard-demo.html").exists()
     assert "Conversations started" in blank_ws.path("dashboard-demo.html").read_text()
+
+
+# ---------------------------------------------------------------- FOUND: being found
+PROFILE = FIX / "profile"
+
+
+def test_the_profile_check_suggests_only_terms_the_corpus_backs(ws_full):
+    out = ws_full.run("checks", "profile", PROFILE / "linkedin-edits.md").stdout
+    adds = re.findall(r"ADD\s+'([^']+)'", out)
+    corpus = ws_full.path("resume/career-corpus.md").read_text().lower()
+    assert adds and len(adds) <= 10 and all(t in corpus for t in adds), adds
+    assert "sql" in adds                                                   # in four postings, backed, not in the edits
+    for never in ("hipaa", "salesforce", "b2b", "mastercard", "il", "chicago"):   # posting-only terms and places
+        assert never not in adds
+    assert "CLEAN" in out.splitlines()[0]                                  # suggestions aren't findings
+
+
+def test_a_quiet_search_gets_no_public_change(ws_full):
+    ws_full.set_config(situation={"quiet_search": {"enabled": True, "current_employer": "Cedarline Credit"}})
+    quiet = ws_full.run("checks", "profile", PROFILE / "linkedin-edits-quiet.md")
+    assert quiet.returncode == 0 and "REVEALS" not in quiet.stdout, quiet.stdout
+    loud = ws_full.run("checks", "profile", PROFILE / "linkedin-edits.md").stdout
+    for item in ("'Open to Work'", "'Job preferences'", "\"I'm interested\""):
+        assert f"REVEALS    the {item} change" in loud
+    ws_full.set_config(situation={"quiet_search": {"enabled": False}})
+    assert "REVEALS" not in ws_full.run("checks", "profile", PROFILE / "linkedin-edits.md").stdout
+
+
+def test_the_proof_page_passes_the_package_checks(ws):
+    (ws.root / "profile" / "proof").mkdir(parents=True, exist_ok=True)
+    shutil.copy(PROFILE / "proof.md", ws.path("profile/proof/proof.md"))
+    out = ws.run("proof", "build", "--no-pdf", check=0).stdout
+    assert "3 case studies" in out and "Nothing is published" in out
+    page = ws.path("profile/proof/index.html").read_text()
+    assert page.startswith("<!DOCTYPE html>") and "<script" not in page and "http" not in page.split("<main>")[0]
+    assert page.count('class="case"') == 3 and "Cedarline Credit" in page and 'name="viewport"' in page
+    assert ws.run("proof", "check").returncode == 0
+    ws.path("profile/proof/proof.md").write_text(ws.path("profile/proof/proof.md").read_text()
+                                                  .replace("About $3M", "About $9M"))
+    ws.run("proof", "build", "--no-pdf", check=0)
+    bad = ws.run("checks", "proof", "profile/proof/index.html")
+    assert bad.returncode == 1 and "$9M" in bad.stdout
+
+
+def test_a_quiet_search_hides_the_current_employer_on_the_proof_page(ws):
+    (ws.root / "profile" / "proof").mkdir(parents=True, exist_ok=True)
+    shutil.copy(PROFILE / "proof.md", ws.path("profile/proof/proof.md"))
+    ws.set_config(situation={"quiet_search": {"enabled": True, "current_employer": "Cedarline Credit"}})
+    out = ws.run("proof", "build", "--no-pdf", check=0).stdout
+    assert "shown as 'a consumer card lender'" in out
+    page = ws.path("profile/proof/index.html").read_text()
+    assert "Cedarline" not in page and "a consumer card lender" in page
+    assert ws.run("proof", "check").returncode == 0
+    ws.path("profile/proof/index.html").write_text(page.replace("a consumer card lender", "Cedarline Credit"))
+    assert "EMPLOYER" in ws.run("checks", "proof", "profile/proof/index.html").stdout
+
+
+def test_the_proof_pdf_makes_no_network_calls():
+    src = (TOOLS / "proof.py").read_text()
+    for flag in ("--disable-background-networking", "--disable-component-update", "--no-first-run"):
+        assert flag in src
+    assert "urllib" not in src and "requests" not in src
+
+
+def test_someone_who_reached_out_leads_the_replies(ws, monkeypatch):
+    monkeypatch.setenv("JSA_TODAY", TODAY)
+    ws.run("tracker", "add", "--company", "Orbit Analytics", "--role", "Senior PM", "--status", "Screening", check=0)
+    ws.run("tracker", "update", "J0001", "--reply_due", "2026-12-10", check=0)
+    events = ws.path("data/events/inbound.json")
+    events.parent.mkdir(parents=True, exist_ok=True)
+    events.write_text(json.dumps([{"company": "Fernway Payments", "role": "Senior Product Manager, Payments", "stage": "Found",
+                                   "source": "they reached out", "channel": "Inbound", "needs_reply": True,
+                                   "contact": "Talia Brooks", "event_date": TODAY, "note": "recruiter wrote first"}]))
+    ws.run("tracker", "apply-events", str(events), check=0)
+    r = json.loads(ws.run("tracker", "replies", "--json", check=0).stdout)
+    assert r[0]["company"] == "Fernway Payments" and r[0]["inbound"] and not r[1]["inbound"]
+    row = [x for x in rows(ws, "data/tracker.csv") if x["company"] == "Fernway Payments"][0]
+    assert row["source"] == "they reached out" and row["channel"] == "Inbound"
+    assert "THEY REACHED OUT" in ws.run("tracker", "replies", check=0).stdout
+    shapes = (SKILLS / "outreach" / "references" / "note-shapes.md").read_text()
+    assert "**They reached out**" in shapes
+    digest = (SKILLS / "daily-run" / "references" / "digest.md").read_text()
+    assert "reached out**" in digest and '"source": "they reached out"' in (SKILLS / "daily-run" / "references" / "app-sync.md").read_text()
+
+
+def test_two_linkedin_numbers_a_week_give_the_coach_a_trend(ws, monkeypatch):
+    for day, appear, msgs in (("2026-11-23", 40, 0), ("2026-11-30", 52, 1), ("2026-12-07", 70, 2), ("2026-12-14", 88, 2)):
+        monkeypatch.setenv("JSA_TODAY", day)
+        ws.run("review", "visibility", "--appearances", appear, "--recruiter-messages", msgs, check=0)
+    ws.run("review", "visibility", "--appearances", 90, check=0)          # the same week again: replaced, not added
+    v = json.loads(ws.run("review", "visibility", "--json", check=0).stdout)
+    assert v["appearances"]["values"] == [40, 52, 70, 90] and v["appearances"]["trend"] == "rising"
+    assert json.loads(ws.run("coach", "note-data", check=0).stdout)["visibility"]["appearances"]["trend"] == "rising"
+    assert ws.run("review", "visibility", "--appearances", "lots").returncode != 0
+
+
+def test_the_be_found_skill_and_settings():
+    skill = (SKILLS / "be-found" / "SKILL.md").read_text()
+    for need in ("profile/linkedin-edits.md", "checks.py profile", "proof.py build", "proof.py check", "references/hosting.md",
+                 "Nothing is published", "they reached out", "review.py visibility", "Share profile updates"):
+        assert need in skill, need
+    assert "Claude artifact" in (SKILLS / "be-found" / "references" / "hosting.md").read_text()
+    assert "never in a first note to a stranger" in (SKILLS / "outreach" / "SKILL.md").read_text()
+    cfg = json.loads((PLUGIN / "skills" / "setup" / "template" / "settings" / "config.json").read_text())
+    assert cfg["found"] == {"proof_url": "", "proof_host": ""}

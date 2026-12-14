@@ -11,7 +11,7 @@ The dashboard shows what happened; the Coach says what to change next. It works 
 
 In the job-search folder:
 
-- `python3 tools/coach.py note-data` (JSON): the funnel for 30 and 90 days and all time, the bottleneck with its reason and levers, any running experiment and its result so far, the lowest interview rubric dimension from the last three debriefs, the week's pace, patterns from insights, and `conversations` (conversations started in the last 7 and 30 days, and how many tier-1 companies have a path).
+- `python3 tools/coach.py note-data` (JSON): the funnel for 30 and 90 days and all time, the bottleneck with its reason and levers, any running experiment and its result so far, the lowest interview rubric dimension from the last three debriefs, the week's pace, patterns from insights, `conversations` (conversations started in the last 7 and 30 days, and how many tier-1 companies have a path), and `visibility` (the weekly LinkedIn numbers, when the user gives them).
 - If the user asked about one stage ("why no offers?"), still read the whole funnel: the stage they name may not be the one that leaks most. Say so kindly when that's the case.
 
 ## 2. Decide what to say
@@ -39,6 +39,7 @@ Pick the lever from the bottleneck's `levers` that fits the user best (see `refe
 # Coach's note, <Month YYYY>
 
 Conversations started: <conversations.month.total> in 30 days (<asks_answered> answered asks, <employer_replies> employer replies). <When tier1_paths is set:> A way in at <with_path> of <companies> top companies.
+<When visibility has three weeks or more:> Being found: search appearances <values> (<trend>), recruiter messages <values> (<trend>).
 What's working: <one or two lines, with numbers and their sample sizes>
 Where it leaks: <the bottleneck's why line, or "not enough yet: ...">
 This month's experiment: <the lever, what changes, the check date> (or the running one's result)

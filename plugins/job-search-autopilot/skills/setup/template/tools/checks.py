@@ -29,6 +29,12 @@
                                                                 an ask (--kind): 120 words, relationship before the ask,
                                                                 the posting link in a referral ask, no ask in a catch-up
                                                                 or reconnect note
+  python3 tools/checks.py profile <profile/linkedin-edits.md> [--postings <file or dir>]...
+                                                                up to 10 terms your postings use that the profile lacks
+                                                                and your corpus backs; numbers; never-say; in a quiet
+                                                                search, anything that shows you're looking
+  python3 tools/checks.py proof <profile/proof/index.html>      the proof page: numbers, never-say, credentials, AI tells,
+                                                                the current employer's name in a quiet search
   python3 tools/checks.py digest <digests/YYYY-MM-DD.md>        word limit outside code blocks and links
   python3 tools/checks.py never <file | dir> [...]              phrases on your never-say lists (about-me.md "Never say or
                                                                 claim", style-rules.md and voice.md "Never say")
@@ -1713,6 +1719,124 @@ def check_note(path, channel, approved, estimates, kind=""):
     return f
 
 
+# ---------- 1.7: being found (the profile pass and the proof page) ----------
+REVEAL_RE = re.compile(r"(?:#?open ?to ?work|open to (?:new )?(?:opportunities|roles|offers)|actively (?:looking|seeking|"
+                       r"interviewing)|seeking (?:a |my next |new )?(?:role|position|opportunit\w+)|looking for (?:my next|a new) "
+                       r"(?:role|position|opportunity|challenge)|job ?search|available (?:for hire|immediately|now)|"
+                       r"\bi'?m interested\b)", re.I)
+
+
+def posting_texts(extra=()) -> list:
+    """Postings to compare a profile against: --postings files, else every captured posting in the folder."""
+    files = [Path(x) for x in extra] or sorted((ROOT / "applications").glob("*/job-description.md")) + \
+        sorted((ROOT / "inbox" / "postings").glob("*.md"))
+    out = []
+    for f in files:
+        if f.is_dir():
+            out.extend(read_text(g) for g in sorted(f.glob("*.md")))
+        elif f.exists():
+            out.append(read_text(f))
+    return [t for t in out if t.strip()]
+
+
+def profile_after(text: str) -> str:
+    """The profile as it will read: a before/after edits file without its 'Before:' lines."""
+    return "\n".join(l for l in text.splitlines() if not re.match(r"\s*(?:[-*]\s*)?\**Before\b", l, re.I))
+
+
+def missing_terms(profile: str, postings: list, limit: int = 10) -> list:
+    """Up to `limit` terms the postings use, the profile lacks and the corpus backs, most-used first."""
+    hist_st, hist_txt = load_history()
+    prof_st = {_stem(w) for w in _words(profile)} | {_stem(x) for w in _words(profile) for x in re.split(r"[-/.]", w) if x}
+    prof_low = " " + " ".join(w.lower() for w in _words(profile)) + " "
+    lex = lexicon()
+    corpus = ROOT / "resume" / "career-corpus.md"
+    places = {w.lower() for m in re.finditer(r"^###[^|\n]*\|[^|\n]*\|[^|\n]*\|([^\n]+)$", read_text(corpus) if corpus.exists() else "", re.M)
+              for w in _words(m.group(1))}                 # "Chicago, IL" backs a place, not a skill
+    count = {}
+    for jd in postings:
+        body = "\n".join(l for l in jd.splitlines() if not l.lstrip().startswith("|"))
+        low = " " + " ".join(w.lower() for w in _words(body)) + " "
+        terms = {t for t in jd_terms(body)} | {t for t in lex if f" {t} " in low}
+        for t in terms:
+            count[t] = count.get(t, 0) + 1
+    out = []
+    for t, n in sorted(count.items(), key=lambda kv: (-kv[1], kv[0])):
+        st = _stem(t)
+        if t in IGNORE or t in ATS_NAMES or t in places or NOT_SKILLS_RE.match(t) or REQ_RE.match(t) or len(t) < 2:
+            continue
+        named = t in lex or re.search(r"[0-9+#/]", t) or len(postings) < 3
+        if n < 2 and not named and not re.fullmatch(r"[a-z]{2,5}", t):
+            continue                                       # a capitalised everyday word needs two postings
+        if st in prof_st or f" {t} " in prof_low:
+            continue                                       # already in the profile
+        if not (st in hist_st or f" {t} " in hist_txt):
+            continue                                       # only terms the corpus backs
+        out.append((t, n))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def check_profile(path, approved, estimates, postings=()) -> list:
+    """FOUND-1/2: a LinkedIn profile or its before/after edits, as it will read in public: unapproved numbers,
+    never-say items and, in a quiet search, any change that shows the user is looking."""
+    text = profile_after(read_text(path))
+    tmp = Path(path).with_name(".profile-after.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        f = [x.replace(f"[{tmp.name}]  ", "") for x in check_numbers(tmp, approved, estimates, skip_time=True)]
+        f.extend(x.replace(f"[{tmp.name}]  ", "") for x in check_never_files([tmp], never_items()))
+    finally:
+        tmp.unlink()
+    for m in AI_TELL_RE.finditer(text):
+        f.append(f"  AI TELL    {m.group(0)!r} reads as machine-written; say it plainly")
+    q = situation().get("quiet_search") or {}
+    if q.get("enabled"):
+        body = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
+        for m in REVEAL_RE.finditer(body):
+            f.append(f"  REVEALS    {m.group(0)!r}: a quiet search changes nothing public that shows you're looking")
+        for name, sec in re.findall(r"(?ims)^#+\s*[\"“]?(open to work|job preferences|i'm interested)[\"”]?[^\n]*$(.*?)(?=^#|\Z)", text):
+            if re.search(r"(?im)^\s*After:", sec) and not re.search(
+                    r"(?i)\b(?:leave (?:it )?off|no change|skip|unchanged|keep (?:it )?off)\b", sec):
+                f.append(f"  REVEALS    the {name!r} change shows on LinkedIn; leave it off in a quiet search")
+    return f
+
+
+def profile_advisories(path, postings=()) -> list:
+    """FOUND-2: up to 10 terms the postings use, the profile lacks and the corpus backs (suggestions, not findings)."""
+    texts = posting_texts(postings)
+    return [f"  ADD        {t!r}: in {n} of {len(texts)} posting(s), and your corpus backs it"
+            for t, n in missing_terms(profile_after(read_text(path)), texts)]
+
+
+def check_proof(path, approved, estimates) -> list:
+    """FOUND-3: the proof page is public, so it gets the package checks: approved numbers, never-say, credentials, AI
+    tells and generic phrases; in a quiet search, the current employer's name only when the page allows it."""
+    text = read_text(path)
+    if Path(path).suffix.lower() in (".html", ".htm"):
+        text = html.unescape(re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", text, flags=re.S | re.I))
+    tmp = Path(path).with_name(".proof-text.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        f = [x.replace(f"[{tmp.name}]  ", "") for x in check_numbers(tmp, approved, estimates, skip_time=True)]
+        f.extend(x.replace(f"[{tmp.name}]  ", "") for x in check_never_files([tmp], never_items()))
+        f.extend(x.replace(f"[{tmp.name}]  ", "") for x in check_credentials([tmp]))
+    finally:
+        tmp.unlink()
+    for m in AI_TELL_RE.finditer(text):
+        f.append(f"  AI TELL    {m.group(0)!r} reads as machine-written; say it plainly")
+    for m in GENERIC_RE.finditer(text):
+        f.append(f"  GENERIC    {m.group(0)!r}")
+    for m in PLACEHOLDER_RE.finditer(text):
+        f.append(f"  PLACEHOLDER {m.group(0)!r} left in the text")
+    q = situation().get("quiet_search") or {}
+    emp = (q.get("current_employer") or "").strip()
+    if q.get("enabled") and emp and re.search(re.escape(emp), text, re.I):
+        f.append(f"  EMPLOYER   {emp!r} is named on a public page during a quiet search: build with --hide-employer")
+    return f
+
+
 # ---------- 1.7: asks to people you know (paths.py) ----------
 ASK_KINDS = ("refer", "intro", "catchup", "reconnect")
 ASK_WORDS_RE = re.compile(r"\b(?:refer(?:ral|red)?|introduc\w*|put in a (?:good )?word|pass (?:along|on) my|forward my|"
@@ -2079,12 +2203,16 @@ def take_flag(targets, name, default=""):
 
 def main(argv):
     modes = ("numbers", "link", "package", "posting", "legit", "ledger", "digest", "note", "never", "guide", "resume",
-             "match", "ready")
+             "match", "ready", "profile", "proof")
     if len(argv) < 3 or argv[1] not in modes:
         print(__doc__); return 2
     mode, targets = argv[1], argv[2:]
     channel, targets = take_flag(targets, "--channel", "message")
     kind, targets = take_flag(targets, "--kind", "")
+    posts = []
+    while "--postings" in targets:
+        val, targets = take_flag(targets, "--postings", "")
+        posts.append(val)
     if kind and kind not in ASK_KINDS:
         print(f"--kind must be one of: {', '.join(ASK_KINDS)}"); return 2
     rc = 0
@@ -2217,6 +2345,10 @@ def main(argv):
             findings = check_note(p, channel, approved, estimates, kind)
         elif mode == "guide":
             findings = check_guide(p, approved, estimates)
+        elif mode == "profile":
+            findings = check_profile(p, approved, estimates, posts)
+        elif mode == "proof":
+            findings = check_proof(p, approved, estimates)
         elif mode == "resume":
             findings = check_numbers(p, approved, estimates) + check_resume_dates(read_text(p)) + check_credentials([p]) \
                 + check_never_files([p], never_items()) + check_learning([p]) + check_acronyms([p])
@@ -2230,6 +2362,9 @@ def main(argv):
                 print(line)
         if mode == "note":
             for line in note_advisories(p):
+                print(line)
+        if mode == "profile":
+            for line in profile_advisories(p, posts):
                 print(line)
         rc |= bool(findings)
     return rc

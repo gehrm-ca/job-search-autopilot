@@ -247,6 +247,10 @@
     "first_run": false,
     "interview_ready": false
   },
+  "found": {
+    "proof_url": "",
+    "proof_host": ""
+  },
   "quick_start": {
     "on": false,
     "started_at": "",

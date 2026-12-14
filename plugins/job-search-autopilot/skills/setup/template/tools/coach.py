@@ -562,6 +562,12 @@ def note_data(cfg=None, rows=None, today=None) -> dict:
     except Exception:
         out["insights"] = []
     out["conversations"] = conversations_started()
+    try:
+        from review import visibility
+        v = visibility()
+        out["visibility"] = v if v["weeks"] else {}
+    except Exception:
+        out["visibility"] = {}
     return out
 
 
