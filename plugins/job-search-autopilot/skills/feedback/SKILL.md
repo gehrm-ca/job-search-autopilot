@@ -1,6 +1,6 @@
 ---
 name: feedback
-description: Sends a short, private bug report, suggestion or question about Job Search Autopilot to whoever maintains the user's copy. Gathers the plugin version, settings in outline and health-check findings, strips personal details, shows the report for approval, then drafts an email or gives a GitHub issue link. Use when the user says "send feedback", "report a bug", "report a problem", "something's broken", "this didn't work", "I have an idea for the plugin", "suggest a feature" or "tell the developer".
+description: Sends a short, private bug report, suggestion or question about Job Search Autopilot to whoever maintains the user's copy. Gathers the plugin version, settings in outline and health-check findings, strips personal details, shows the report for approval, then drafts an email or gives a GitHub issue link. Also builds a counts-only outcome card for a pilot. Use when the user says "send feedback", "report a bug", "report a problem", "something's broken", "this didn't work", "I have an idea for the plugin", "suggest a feature", "tell the developer", "share my outcome card" or "how did the pilot go?".
 ---
 
 # Send feedback
@@ -36,6 +36,10 @@ Show the report in full and ask: "Send this as it is, change something, or keep 
 - **By GitHub issue:** give them `support.issues_url` and the report in a code block, and tell them to choose "Bug report" or "Idea" and paste it. Never put report text in a link's address.
 
 End with one line: where the report is saved, and that it holds no personal details.
+
+## The outcome card (pilot users)
+
+When the user says "share my outcome card", or a pilot week ends: `python3 tools/feedback.py outcome`. It writes `feedback/outcome-<date>.md` with counts only (weeks active, applications, asks sent and answered, conversations started, first calls, offers, minutes to the first package, plugin version) and no names, companies, titles or text. Show it in full, then deliver it exactly as in section 4, only on their yes: their own email draft to `support.email`, or a GitHub issue they paste. Never more often than they ask.
 
 ## Never
 

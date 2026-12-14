@@ -555,6 +555,13 @@ def conversations(days: int = 7) -> dict:
             "total": len(answered) + len(replies), "asks_sent": len(sent)}
 
 
+def ask_counts(since: str = "") -> dict:
+    """Counts only, for the outcome card: asks sent, answered and referred (never names or companies)."""
+    asks = [a for a in load_asks() if a.get("status") != "drafted" and (a.get("date") or "") >= since]
+    return {"sent": len(asks), "answered": sum(a.get("status") in ANSWERED for a in asks),
+            "referred": sum(a.get("status") == "referred" for a in asks)}
+
+
 # ---------------------------------------------------------------- CLI
 def _opt(args, name, default=""):
     return args[args.index(name) + 1] if name in args and args.index(name) + 1 < len(args) else default

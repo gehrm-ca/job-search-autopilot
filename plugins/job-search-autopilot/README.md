@@ -1,12 +1,15 @@
 # Job Search Autopilot
 
-A job search that runs itself every morning, built on Claude. After a one-hour setup conversation, Claude:
+A job search that runs itself every morning, built on Claude. Ten minutes after you start, you have one tailored package for a real, current role and a list of who you know at three companies you want; the rest of setup arrives as one five-minute step a day. Then, every morning, Claude:
+
+- **gets you in through people first**: it maps who can get you into each company you want (your LinkedIn export, your sent email, former colleagues, classmates, people you name), finds the best way in with the reason ("worked together at Harbor Health, 2019 to 2021; last emailed March 2026"), and drafts up to three asks a day (a referral, an intro written to be forwarded, or a 15-minute catch-up) before any application; cold applications are capped at two a day, and the digest leads with the conversations you started,
+- **helps recruiters find you**: a LinkedIn profile pass written as before and after, checked against real postings and your own story, a proof page of three or four case studies that you decide where to publish, and a fast, careful reply when a recruiter writes first (nothing that would reveal a quiet search),
 
 - **finds roles** that fit what you want (from your job-alert emails, your target companies' career pages, Google Jobs and the web), and confirms each one on the employer's own site, where applications get read,
 - **checks each posting looks real**: likely ghost jobs (old, reposted, "talent community" postings) and likely scams (fees, checks to deposit, chat-app interviews) are set aside, with the reasons and the innocent explanations,
 - **scores them** on two things that matter: can you truthfully meet what they ask (fit), and do you know someone there (access),
 - **tailors your resume** (and a cover letter when the form needs one) for each strong match, from your own career story, with only numbers you've approved, and lists the skills the posting asks for that you don't claim, with an honest answer for each,
-- **drafts notes** in your voice to people who can get your application read; at your top companies it asks for the referral first and holds the application two days so the referral can land,
+- **drafts notes** in your voice to recruiters and hiring managers; at your top companies a referral ask goes first and holds the application two days so the referral can land,
 - **tracks every application** from your email (receipts, screens, interviews, rejections), puts **recruiter messages that need your reply** first with a reply drafted, and keeps every application moving with **follow-ups matched to its stage** (a nudge after applying, a check-in after an interview, closing the ones that went quiet, an optional feedback ask after a no),
 - **keeps you from over-applying**: at most two open applications per company, never the same role twice, and a pause after a no,
 - **prepares you for interviews**: a company prep sheet that opens with a one-page company overview, the role summary and the interview process (from the recruiter, the company's own pages and recent candidate reports, all dated), a guide for each round with questions to ask written for each person you'll meet, the setups the round needs (a segment grid for cases, the depth ladder for product answers, a How line before each story), a phone-sized walk-in card, mock drills that score the setup first, and a debrief after the call (or three quick questions in the next morning's digest) that grows your own frameworks file, and preparation for the format (AI interviewers, one-way video, in person, take-homes),
@@ -28,9 +31,13 @@ You choose **co-pilot** (Claude prepares everything; you approve and click Submi
 
 Have these handy for setup: your current resume (PDF or Word), 3 to 5 things you've written (emails, LinkedIn messages, a cover letter), your LinkedIn login, and Telegram on your phone if you want alerts there.
 
-## Setup, step by step
+## The first ten minutes
 
-Each step is a short conversation; progress is saved, so you can stop and say "continue setup" later. Steps 1, 2, 3, 6 and 8 get you results the same day.
+Say "set up my job search" and give five things: your resume, the role you want in a sentence, three companies (or "suggest some"), where you want to work, and one must-have. Claude confirms the numbers in your resume with you once, finds a current posting at each company on the employer's own site, builds one tailored package that passes every check, and shows who you know at all three. Nothing is scheduled on day one. Want to look first? Say "show me with sample data".
+
+## The rest of setup, one short step a day
+
+After the first ten minutes, each day's digest brings one step of five minutes or less (skip any of them; "continue setup" does the next one now; "check my setup" lists what's left). The steps, in full, if you'd rather do them in one sitting ("full setup"):
 
 | Step | What happens | Time |
 |---|---|---|
@@ -38,7 +45,7 @@ Each step is a short conversation; progress is saved, so you can stop and say "c
 | 2. What you want | Roles, seniority, location, pay floor, industries, deal-breakers; a list of target companies | 15 min |
 | 3. Master resume | Claude builds your career story bank from your resume and a short interview, confirms every number with you, and renders a clean master resume | 20 min |
 | 4. Your voice | Claude learns how you write from your samples, so drafts sound like you | 10 min |
-| 5. LinkedIn | Profile suggestions, job alerts into your email, and your connections matched to target companies | 15 min |
+| 5. LinkedIn and your network | Job alerts into your email, your connections export, and the network map: who can get you into each company | 15 min |
 | 6. Mode | Co-pilot or autopilot, and limits | 5 min |
 | 7. Notifications | Email, Telegram and phone, tested | 5-10 min |
 | 8. Schedule and first run | A daily scheduled run, then your first matches on the dashboard | 15 min |
@@ -56,7 +63,9 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 - "run my job search now"
 - "tailor my resume for <link>"
 - "apply to 1 and 3" (from today's digest) or "apply to <company>"
-- "draft a note to <name> about <role>"
+- "who do I know at <company>?", "build my network map", "Owen's a close friend" (fixes a tie in one word)
+- "draft a note to <name> about <role>", "ask <name> for a referral"
+- "fix my LinkedIn profile", "make my proof page", "a recruiter reached out"
 - "prep me for <company>", "drill me", "debrief <company>"
 - "I heard back from <company>, screen on Thursday", "<name> referred me"
 - "I got an offer from <company>", "compare my offers", "help me decide"
@@ -66,7 +75,7 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 - "check my setup" (a health check that lists anything missing)
 - "review my first week" (a 10-minute tune-up; the digest reminds you after seven days), later "tune my search" and "what's working in my search?"
 - "reply to the recruiter at <company>", "mark <company> ghosted", "no search on weekends", "change my weekly targets"
-- "send feedback" (a short private report, with personal details removed, for whoever shared the plugin with you)
+- "send feedback" (a short private report, with personal details removed, for whoever shared the plugin with you), "share my outcome card" (counts only, for a pilot)
 
 `dashboard.html` in your folder opens in any browser, works offline and on a phone: today's queue, a pipeline board, a searchable applications table, charts of what's working, and setup progress.
 
@@ -89,9 +98,30 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 - **Email digest** arrives as a Gmail draft: Claude's Gmail connector can read mail and create drafts but not send. Telegram and phone notifications arrive directly.
 - **Autopilot** also needs a browser connected at run time. Claude's own safety checks can still pause before some submissions; those wait in the digest as "Ready to submit" and one reply ("submit all") clears them.
 - **Telegram** is set up by double-clicking `tools/setup-telegram.command` in your search folder (Mac) or running `python3 tools/notify.py telegram-setup` (Windows/Linux). Your bot's key stays in your folder's `settings` and never goes into the chat.
-- **Privacy:** everything lives in your folder. Your LinkedIn connections file is reduced to people at target companies, without email addresses. Don't share the `settings` folder.
+- **Privacy:** everything lives in your folder. The network map keeps names, companies and how you know people, never email addresses or message text; "send feedback" never reads it; a quiet search leaves your current employer's people out entirely. Don't share the `settings` folder or `data/private/`.
 - **LinkedIn connections: export before December 20, 2026.** From that date LinkedIn's export leaves out each connection's company and title. Request yours now (Settings & Privacy, Data privacy, Get a copy of your data, Connections), drop it in your inbox and say "process my inbox"; the plugin keeps the full copy in `data/private/`.
 - **Your data is yours to edit:** `data/tracker.csv` opens in Excel or Numbers, and every profile file is plain text.
+
+## What it runs, reads and sends
+
+- **Runs** small Python scripts in your job-search folder (`tools/`, standard library plus python-docx for resumes). Optional: LibreOffice for PDF copies of resumes, and your own Chrome, Edge or LibreOffice to turn the proof page into a PDF (a local file only, with Chrome's background networking turned off).
+- **Reads**, through connectors you turn on: Gmail (read, and drafts it never sends), Google Calendar (optional), and a browser for job pages and LinkedIn (read-only, within a small page budget). Claude's own web search and fetch read job postings and company pages.
+- **Sends** a message to your own Telegram bot, only if you set Telegram up (`tools/notify.py`, to api.telegram.org). In autopilot, applications go to employers' own forms within your limits. Nothing else leaves your computer: no server, no telemetry, and every note and email is a draft you send yourself.
+
+## When setup gets stuck
+
+Say "check my setup" first: it lists what's missing and what to say to fix it. The common ones:
+
+- **"Your job-search folder isn't reachable."** The run happened without your computer. Open the Claude desktop app on the computer that has the folder, connect it (the **+** menu, **Add folder**) and say "run my job search now".
+- **Python or python-docx is missing.** Install Python 3.9 or newer from python.org, then say "continue setup"; Claude installs python-docx for you.
+- **Gmail isn't connected.** Connect it in Customize, Connectors. Without it, roles come from career pages and web search only, and the digest can't be emailed.
+- **Your LinkedIn export has names only.** Exports from December 20, 2026 leave companies out. Your sent email fills in many; for your top companies, Claude asks "who do you know at these?"
+- **The daily run didn't happen.** The computer was asleep or the app was closed. Turn on "Require this computer" for the scheduled task if your account offers it, or say "run my job search now".
+- **It uses too much of my plan.** Say "switch to light mode" or "no search on weekends".
+- **A package isn't CLEAN.** The check names the line and why (usually a number you haven't approved or a skill your story doesn't back). Approve the number, fix the line, or skip the role.
+- **Notes don't sound like me.** Say "update my writing voice". Edits you make before sending become style rules after you approve them.
+
+Still stuck? Say "send feedback": it drafts a short report with your personal details removed for whoever shared the plugin with you.
 
 ## What's inside the plugin
 
@@ -101,7 +131,8 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 | daily-run | The scheduled morning run |
 | tailor | One tailored package (resume, cover letter, checks) for one posting |
 | apply | Fills in, and in autopilot submits, an application |
-| outreach | Notes, referral asks, follow-ups and thank-yous in your voice |
+| outreach | The network map and the best way into each company; referral, intro, catch-up and reconnect asks; notes, follow-ups and thank-yous in your voice |
+| be-found | A LinkedIn profile pass, a proof page you choose where to publish, replies to recruiters who write first, and two optional weekly LinkedIn numbers |
 | interview-prep | Company prep sheets, round guides with a walk-in card and the round's setups, mock drills, debriefs (full or 60 seconds) |
 | dashboard | The dashboard, tracker updates, stats and Excel export |
 | review | The week-one review, the monthly "what's working" look, and tune-ups of criteria, thresholds, pace, run size and mode |
@@ -114,12 +145,15 @@ The setup skill copies a workspace template (folders, starter files and the scri
 | Script | Does |
 |---|---|
 | `tools/build_docs.py` | Renders resumes and cover letters to Word (and PDF when LibreOffice is installed) in five designs, with clickable email, LinkedIn and portfolio links |
-| `tools/checks.py` | Catches unapproved numbers, invented skills, padded bullets, credentials you don't hold, skills you're still learning, unexplained acronyms, copied posting text, clichés, machine-sounding phrases, graduation years and old roles you leave off, names and phrases on your never-say and confidential lists, AI-aimed text in postings, and note problems; reads whether a posting looks real (`legit`), checks it against your situation (`match`), lists the skills you don't claim (`ledger`), says whether a link is the employer's own (`link`), and whether autopilot may submit (`ready`) |
+| `tools/checks.py` | Catches unapproved numbers, invented skills, padded bullets, credentials you don't hold, skills you're still learning, unexplained acronyms, copied posting text, clichés, machine-sounding phrases, graduation years and old roles you leave off, names and phrases on your never-say and confidential lists, AI-aimed text in postings, and note problems; reads whether a posting looks real (`legit`), checks it against your situation (`match`), lists the skills you don't claim (`ledger`), says whether a link is the employer's own (`link`), whether autopilot may submit (`ready`), the shape of an ask (`note --kind`), your LinkedIn edits (`profile`) and your proof page (`proof`) |
 | `tools/build_guide.py` | Turns a prep sheet or interview guide into a page that reads well on a phone and prints cleanly |
 | `tools/doctor.py` | Health check: what's set up, what's missing, what to say to fix it |
 | `tools/tracker.py` | The application tracker: add, update (forward-only), sync from email, stats, follow-ups by stage, replies waiting, per-company limits, referral holds and thank-yous, Excel export |
 | `tools/offer_compare.py` | Compares offers in `data/offers.csv`: annualized, first-year and four-year value, base against your target base, what's still missing in writing, days to each deadline |
-| `tools/run_plan.py` | Today's run in one place: limits, rest day, light week, lookback and whether to read career pages |
+| `tools/run_plan.py` | Today's run in one place: limits, today's asks and cold cap, the day's order, rest day, light week, lookback and whether to read career pages |
+| `tools/paths.py` | The network map (`data/network.csv`) from your LinkedIn export, sent email, employers, schools and the people you name; the best way into each company; today's asks, nudges, reconnects and conversations started |
+| `tools/quickstart.py` | The ten-minute start: your resume's numbers in one confirmation, then one short setup step a day |
+| `tools/proof.py` | Builds the proof page (a self-contained web page and a PDF) from your case studies |
 | `tools/coach.py` | The Coach's numbers: the stage funnel, the bottleneck against a sourced reference, levers, and experiments that undo themselves |
 | `tools/render_digest.py` | The digest as email-ready HTML |
 | `tools/build_dashboard.py` | Builds `dashboard.html` (`--demo` builds a preview with made-up data) |
@@ -127,7 +161,7 @@ The setup skill copies a workspace template (folders, starter files and the scri
 | `tools/notify.py` | Telegram setup, sending and a background sender for queued messages |
 | `tools/review.py` | Week-one numbers (found, shortlisted, skipped and why, sent, replies, edits) with plain hints, the weekly pace check, a light week, and "N jobs a week" |
 | `tools/insights.py` | The monthly look at what's working: answer rates by where you applied, who got you in, fit, speed, cover letter and source, with suggestions you approve |
-| `tools/feedback.py` | Builds a feedback report with emails, phones, links, names and companies removed |
+| `tools/feedback.py` | Builds a feedback report with emails, phones, links, names and companies removed, and a counts-only outcome card |
 
 ## No guarantees
 

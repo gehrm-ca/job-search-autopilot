@@ -451,3 +451,57 @@ def test_the_be_found_skill_and_settings():
     assert "never in a first note to a stranger" in (SKILLS / "outreach" / "SKILL.md").read_text()
     cfg = json.loads((PLUGIN / "skills" / "setup" / "template" / "settings" / "config.json").read_text())
     assert cfg["found"] == {"proof_url": "", "proof_host": ""}
+
+
+# ---------------------------------------------------------------- REACH
+REPO = PLUGIN.parents[1]
+
+
+def test_the_outcome_card_holds_counts_only(net):
+    net.run("paths", "build", check=0)
+    ids = add_roles(net, "Lumen Pay", "Harbor Health")
+    net.run("paths", "asked", "Dana Whitfield", "--company", "Lumen Pay", "--kind", "refer", "--role-id", ids["Lumen Pay"], check=0)
+    net.run("paths", "ask", "K001", "--status", "sent", check=0)
+    net.run("paths", "ask", "K001", "--status", "referred", check=0)
+    net.set_config(quick_start={"on": True, "started_at": "2026-12-14T09:00:00", "first_package_at": "2026-12-14T09:09:00"})
+    out = net.run("feedback", "outcome", check=0).stdout
+    card = json.loads(re.search(r"```json\n(.*?)\n```", out, re.S).group(1))
+    assert card["asks_sent"] == 1 and card["referrals"] == 1 and card["conversations_started"] == 1
+    assert card["minutes_to_first_package"] == 9 and set(card) >= {"weeks_active", "applications", "first_calls", "offers",
+                                                                     "plugin_version"}
+    for private in ("Dana", "Whitfield", "Lumen", "Harbor", "Jordan", "Cedarline", "@", "Senior Product"):
+        assert private not in out.split("saved:")[0], private
+    assert "Nothing was sent" in out and net.path(f"feedback/outcome-{TODAY}.md").exists()
+    skill = (SKILLS / "feedback" / "SKILL.md").read_text()
+    assert "feedback.py outcome" in skill and "share my outcome card" in skill
+
+
+def test_the_readme_leads_with_getting_in():
+    top = (REPO / "README.md").read_text().split("## How it works")[0]
+    assert top.index("Get in through people") < top.index("Ten minutes to your first tailored package")
+    assert "Private by design" in top
+    readme = (REPO / "README.md").read_text()
+    assert "how-it-works-light.png" in readme and "one-role-light.png" in readme and "### Two-minute demo" in readme
+    assert "show me with sample data" in readme
+    assert "Ask people you know" in (REPO / "guide" / "diagrams" / "how-it-works.html").read_text()
+
+
+def test_the_faq_is_in_the_readme_the_guide_and_the_health_check(blank_ws):
+    plugin_readme = (PLUGIN / "README.md").read_text()
+    assert "## When setup gets stuck" in plugin_readme and "## What it runs, reads and sends" in plugin_readme
+    assert "api.telegram.org" in plugin_readme
+    guide = (REPO / "guide" / "guide.html").read_text()
+    assert "My LinkedIn export has names only" in guide and "A package isn't CLEAN" in guide
+    assert "The ten-minute start" in guide
+    assert "When setup gets stuck" in blank_ws.run("doctor", check=0).stdout
+
+
+def test_the_pilot_kit_and_directory_answers_are_ready_but_nothing_is_submitted():
+    sub = (REPO / "docs" / "directory-submission.md").read_text()
+    assert "not submitted" in sub
+    for q in ("read or store personal data", "send data to services other than", "How long is data kept",
+              "under 18"):
+        assert q in sub, q
+    kit = (REPO / "docs" / "pilot-kit.md").read_text()
+    assert "feedback.py outcome" in kit and "support.email" in kit and "ten minutes or less" in kit
+    assert "data/private/" in (REPO / "PRIVACY.md").read_text()

@@ -1,6 +1,12 @@
 # Job Search Autopilot
 
-A daily job search that runs itself in Claude. After a one-hour setup conversation, Claude finds roles that fit every morning, confirms them on the employer's own site and screens out likely ghost jobs and scams, tailors a resume and cover letter for each strong match from the user's own career story (listing any asked-for skills the user doesn't claim), drafts notes to people who can help (referral first at top companies), tracks every application from email, puts recruiter replies first, follows up at each stage, preps them for every interview format, helps compare and negotiate offers, keeps the pace sustainable, fits the user's situation (visa sponsorship, a clearance, a career break, a quiet search, a career change), coaches the search each month (where it stalls, what moves that stage, one experiment at a time), and sends a short digest. Co-pilot (the user clicks Submit) or autopilot (Claude submits the strongest matches on simple employer forms, within limits; never on LinkedIn).
+**Get in through people, not just applications.** Most roles get hundreds of applications, and a referral is worth far more than one more cold resume. Job Search Autopilot maps who can get you into each company you want (your LinkedIn export, your sent email, former colleagues, classmates, the people you name), drafts the referral, intro and catch-up asks in your voice, and puts them before any application, every morning. Cold applications are capped at two a day.
+
+**Ten minutes to your first tailored package.** Give it your resume, the role you want in a sentence, three companies, where you want to work and one must-have. It finds a current posting at each company on the employer's own site, tailors a resume that passes every honesty check, and shows who you know there. The rest of setup arrives as one five-minute step a day.
+
+Then it runs itself in Claude: it finds roles that fit, confirms them and screens out ghost jobs and scams, tailors from your own career story with numbers you approved, tracks every application from email, puts recruiter replies first, preps you for every interview, helps you weigh offers, coaches the search each month, and sends a short digest that leads with the conversations you started. Co-pilot (you click Submit) or autopilot (simple employer forms only, within limits; never on LinkedIn).
+
+**Private by design:** everything stays in a folder on your computer. No server, no telemetry, and nothing is sent for you: every note and email is a draft you send yourself.
 
 This repository is a Claude plugin marketplace with one plugin: [`plugins/job-search-autopilot`](plugins/job-search-autopilot). Its [README](plugins/job-search-autopilot/README.md) is the user guide.
 
@@ -17,6 +23,10 @@ This repository is a Claude plugin marketplace with one plugin: [`plugins/job-se
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/one-role-dark.png">
   <img alt="One role, start to finish. Seven stages: 1 Found, and confirmed on the employer's own site; 2 Scored for fit and who you know there; 3 Tailored, a resume and cover letter that pass every check; 4 You apply on the employer's own site; 5 Waiting, with your inbox synced every morning; 6 Interviews, with a prep guide and walk-in card each round; 7 An offer, which you weigh and decide. Drafted for you to send (Claude never sends them): a referral ask with a short hold when someone can refer you, a nudge after a quiet week, a reply when a recruiter writes, a check-in if it goes quiet after a round, and a counter with your offers side by side. Where a role can stop (the tracker keeps it): a possible scam is set aside and named once in the digest; below your bar, it's kept as Found and not proposed; after five quiet weeks it's closed as ghosted; after a no, an optional feedback request." src="docs/img/one-role-light.png">
 </picture>
+
+### Two-minute demo
+
+After installing (below), say **"show me with sample data"**. In under a minute you get the dashboard for a made-up search: the day's asks and applications, conversations started this week, the pipeline, and the Coach. Nothing of yours is needed or touched.
 
 ### What you see each morning
 
@@ -44,8 +54,8 @@ In Claude Code: `/plugin install job-search-autopilot --marketplace gehrm-ca/job
 | Path | What it is |
 |---|---|
 | `.claude-plugin/marketplace.json` | The marketplace listing |
-| `plugins/job-search-autopilot/` | The plugin: skills (setup, daily-run, tailor, apply, outreach, interview-prep, offer, dashboard, review, feedback) and the workspace template with its Python tools |
-| `tests/` | The release test set: a made-up person, seven sample postings (including a likely ghost job and a scam), a clean and a deliberately broken package, and the automated tests |
+| `plugins/job-search-autopilot/` | The plugin: skills (setup, daily-run, tailor, apply, outreach, be-found, interview-prep, offer, coach, dashboard, review, feedback) and the workspace template with its Python tools |
+| `tests/` | The release test set: a made-up person with a 400-person made-up network, three made-up quick-start personas, seven sample postings (including a likely ghost job and a scam), a clean and a deliberately broken package, and the automated tests |
 | `RELEASE-EVAL.md` | The end-to-end check Claude runs on the test set before a release |
 | `scripts/` | Build the zip, check versions, make a test sandbox, and the privacy scrub |
 | `docs/` | The printable setup guide (PDF) and the README diagrams |

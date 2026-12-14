@@ -7,6 +7,10 @@
         email it or paste it into a GitHub issue.
   python3 tools/feedback.py redact <file | ->
         prints text with emails, phone numbers, links, your name and your applications' companies removed
+  python3 tools/feedback.py outcome [--out FILE]
+        an outcome card, counts only (weeks active, applications, asks sent, conversations started, first calls,
+        offers, minutes to the first package, plugin version): writes feedback/outcome-<date>.md and prints it.
+        Nothing is sent: you read it, then email it or paste it into a GitHub issue yourself.
 
 What a report holds: your words (redacted), the plugin version, Python and operating system, your settings
 in outline (mode, run size, which sources and channels are on, which setup steps are done; never names,
@@ -118,7 +122,63 @@ def build(args):
     return "\n".join(lines) + "\n"
 
 
+def outcome_card(cfg=None) -> str:
+    """REACH-2: what the search produced, as numbers only. No names, companies, titles or text of any kind."""
+    cfg = cfg or load_config()
+    _, rows = read_csv(TRACKER)
+    _, runs = read_csv(RUNLOG)
+    from common import is_application, responded
+    starts = [d for d in [(cfg.get("review") or {}).get("setup_completed_on", ""),
+                          ((cfg.get("quick_start") or {}).get("started_at") or "")[:10]] + [r.get("date", "")[:10] for r in runs] if d]
+    try:
+        weeks = max(1, -(-(dt.date.fromisoformat(today()) - dt.date.fromisoformat(min(starts))).days // 7)) if starts else 0
+    except ValueError:
+        weeks = 0
+    apps = [r for r in rows if is_application(r)]
+    warm = [r for r in apps if (r.get("channel") or "").lower() not in ("", "cold")]
+    try:
+        from paths import ask_counts, conversations
+        asks = ask_counts()
+        convo = conversations(3650)["total"]
+    except Exception:
+        asks, convo = {"sent": 0, "answered": 0, "referred": 0}, 0
+    try:
+        from quickstart import minutes_to_package
+        mins = minutes_to_package(cfg.get("quick_start") or {})
+    except Exception:
+        mins = None
+    offers = sum(1 for r in rows if r.get("status") in ("Offer", "Accepted"))
+    card = {
+        "plugin_version": cfg.get("version", "?"),
+        "weeks_active": weeks,
+        "minutes_to_first_package": mins if mins is not None else "not timed",
+        "applications": len(apps),
+        "applications_with_a_person": len(warm),
+        "asks_sent": asks["sent"],
+        "asks_answered": asks["answered"],
+        "referrals": asks["referred"],
+        "conversations_started": convo,
+        "first_calls": sum(1 for r in apps if responded(r)),
+        "offers": offers,
+    }
+    lines = [f"# Job Search Autopilot outcome card, {today()}", "", "Counts only: no names, companies, titles or text.", ""]
+    lines += [f"- {k.replace('_', ' ').capitalize()}: {v}" for k, v in card.items()]
+    lines += ["", "```json", json.dumps(card), "```", ""]
+    return "\n".join(lines)
+
+
 def main(argv):
+    if len(argv) > 1 and argv[1] == "outcome":
+        text = outcome_card()
+        out = Path(argv[argv.index("--out") + 1]) if "--out" in argv else ROOT / "feedback" / f"outcome-{today()}.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        print(text)
+        sup = load_config().get("support") or {}
+        where = " or ".join(x for x in (f"an email to {sup['email']}" if sup.get("email") else "",
+                                        f"a GitHub issue at {sup['issues_url']}" if sup.get("issues_url") else "") if x)
+        print(f"saved: feedback/{out.name}. Nothing was sent. To share it, send it yourself" + (f": {where}." if where else "."))
+        return 0
     ap = argparse.ArgumentParser(prog="feedback.py", description=__doc__.split("\n")[0], allow_abbrev=False)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("report", allow_abbrev=False)

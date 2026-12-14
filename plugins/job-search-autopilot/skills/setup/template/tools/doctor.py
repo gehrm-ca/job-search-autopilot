@@ -266,6 +266,9 @@ def main(argv):
         print(f"{mark[r['level']]}  {r['area']:<14}{r['message']}" + (f"\n{'':20}-> {r['fix']}" if r["fix"] and r["level"] in ("warn", "fail") else ""))
     bad = sum(r["level"] in ("warn", "fail") for r in results)
     print(f"\n{'All good.' if not bad else str(bad) + ' thing(s) to fix.'}")
+    if bad:
+        print("Stuck? \"When setup gets stuck\" in the setup guide and the plugin's README answers the common problems; "
+              "\"send feedback\" reaches whoever shared the plugin with you.")
     return 0
 
 
