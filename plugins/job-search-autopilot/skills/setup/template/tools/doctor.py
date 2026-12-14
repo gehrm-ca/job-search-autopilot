@@ -119,6 +119,13 @@ def main(argv):
     add("ok" if (ROOT / "data" / "linkedin-matches.csv").exists() else "info", "LinkedIn",
         "connections matched to target companies" if (ROOT / "data" / "linkedin-matches.csv").exists() else "LinkedIn connections not matched yet",
         "" if (ROOT / "data" / "linkedin-matches.csv").exists() else "request Connections.csv from LinkedIn, drop it in inbox, say \"process my inbox\"")
+    try:                                   # 1.6.1: LinkedIn's export drops companies and titles on Dec 20, 2026
+        import match_connections
+        code, line = match_connections.status()
+        add("warn" if code else "info", "LinkedIn", line.replace("LinkedIn: ", ""),
+            'drop Connections.csv in inbox, say "process my inbox"' if code else "")
+    except Exception:
+        pass
     voice = text("profile/voice.md") or ""
     add("ok" if re.search(r"^## In one line\s*\n+[^#\s]", voice, re.M) else "warn", "Voice",
         "writing voice on file" if re.search(r"^## In one line\s*\n+[^#\s]", voice, re.M) else "writing voice not set up",

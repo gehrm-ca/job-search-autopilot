@@ -90,6 +90,7 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 - **Autopilot** also needs a browser connected at run time. Claude's own safety checks can still pause before some submissions; those wait in the digest as "Ready to submit" and one reply ("submit all") clears them.
 - **Telegram** is set up by double-clicking `tools/setup-telegram.command` in your search folder (Mac) or running `python3 tools/notify.py telegram-setup` (Windows/Linux). Your bot's key stays in your folder's `settings` and never goes into the chat.
 - **Privacy:** everything lives in your folder. Your LinkedIn connections file is reduced to people at target companies, without email addresses. Don't share the `settings` folder.
+- **LinkedIn connections: export before December 20, 2026.** From that date LinkedIn's export leaves out each connection's company and title. Request yours now (Settings & Privacy, Data privacy, Get a copy of your data, Connections), drop it in your inbox and say "process my inbox"; the plugin keeps the full copy in `data/private/`.
 - **Your data is yours to edit:** `data/tracker.csv` opens in Excel or Numbers, and every profile file is plain text.
 
 ## What's inside the plugin
@@ -132,4 +133,4 @@ The setup skill copies a workspace template (folders, starter files and the scri
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.6.0.
+Version 1.6.1.

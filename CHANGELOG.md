@@ -2,6 +2,15 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.6.1 (2026-12-14)
+
+LinkedIn's connections export loses each connection's company, title and email on December 20, 2026 (names, profile links and connection dates stay). This release makes sure users keep a full copy in time and that a names-only file doesn't silently match no one.
+
+- **Export before December 20.** Setup's LinkedIn step, the README, the setup guide, `doctor.py` and (until that date) the daily digest tell users to request the full Connections export now. `match_connections.py --status` says whether a full export is on file and how old it is (older than 60 days: ask for a fresh one).
+- **Keep the full export.** The matcher moves `inbox/Connections.csv` to `data/private/Connections-<date>.csv` and keeps it, instead of suggesting deletion, and reads that copy when the inbox is empty. `data/linkedin-export.json` records what was read.
+- **Names-only files are explained.** A file with no companies gets a plain explanation and the next step (an earlier export, or saying who works where), not "0 matches".
+- A later names-only read keeps using the full export kept earlier. Tools honor `JSA_TODAY` for tests. Tests 220 → 225.
+
 ## 1.6.0 (2026-12-13)
 
 Set it up first: the frameworks that make an interview answer easy, a debrief short enough to happen, and a stricter question check. From real interview debriefs (the missed case answers lacked a default setup, and most debriefs never happened) and a review of popular PM interview frameworks.

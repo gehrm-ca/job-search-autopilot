@@ -29,7 +29,8 @@ RUNLOG = ROOT / "data" / "run-log.csv"
 
 
 def today() -> str:
-    return dt.date.today().isoformat()
+    """Today's date; JSA_TODAY=YYYY-MM-DD overrides it (tests and evals only)."""
+    return os.environ.get("JSA_TODAY") or dt.date.today().isoformat()
 
 
 def now_iso() -> str:
