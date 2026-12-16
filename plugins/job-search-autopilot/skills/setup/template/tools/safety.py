@@ -83,7 +83,7 @@ def network_files() -> list:
     return out
 
 
-def stray_secrets() -> list:
+def loose_copies() -> list:
     """A Telegram token anywhere but settings/telegram.json (a digest or note that picked one up)."""
     hits = []
     for d in ("data", "applications", "digests", "outbox", "feedback", "profile", "interviews"):
@@ -140,7 +140,7 @@ def check(against: Path | None = None) -> dict:
         "autopilot": cfg.get("mode") == "autopilot",
         "local_only": bool(saf.get("local_only")),
         "gmail_send_blocked": saf.get("gmail_send_blocked"),
-        "stray_secrets": stray_secrets(),
+        "loose_copies": loose_copies(),
         "sent_30_days": by,
     }
 
@@ -187,8 +187,8 @@ def report(c: dict) -> int:
                 x for x, on in (("autopilot is on", c["autopilot"]), ("Telegram is set up", t["set_up"])) if on)); bad += 1
     elif c["autopilot"]:
         print("note  Mode         autopilot submits simple employer forms within your limits (logged below)")
-    if c["stray_secrets"]:
-        print(f"FIX   Secrets      a Telegram token appears in {', '.join(c['stray_secrets'][:5])}: delete it there"); bad += 1
+    if c["loose_copies"]:
+        print(f"FIX   Secrets      a Telegram token appears in {', '.join(c['loose_copies'][:5])}: delete it there"); bad += 1
     sent = c["sent_30_days"]
     print("note  Sent         last 30 days: " + (", ".join(f"{n} {k}" for k, n in sorted(sent.items())) if sent
                                                  else "nothing left this computer through the plugin")

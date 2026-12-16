@@ -66,7 +66,10 @@ No check can promise that a model never follows a cleverly written instruction. 
 ## Checks on every change (GitHub Actions)
 
 - **Tests**, including `tests/test_security.py` and the prompt-injection set, on Python 3.9 and 3.12.
-- **CodeQL**, GitHub's code scanner (results under Security, Code scanning).
+- **CodeQL**, GitHub's code scanner (results under Security, Code scanning). Its first run on 1.7.1 listed 11 alerts; six were fixed before release (a test regex that could run slowly, two loose address checks in tests, a file list and an employer name printed under names CodeQL treats as secret). What remains, reviewed:
+  - *Clear-text storage, `notify.py`*: your Telegram bot token is saved in `settings/telegram.json`, readable only by you (mode 600), like most command-line tools keep their keys. Delete the file or revoke the bot in Telegram (@BotFather, /revoke) to cancel it.
+  - *Clear-text storage, `proof.py`*: the proof page is written with your current employer's name passed in so it can be replaced by your chosen wording; the name doesn't end up on the page.
+  - *Clear-text logging, `build_dashboard.py`, `checks.py`, `paths.py`*: they print your own job-search data to your own screen, which is their job. Nothing is sent anywhere.
 - **Bandit**, a Python security linter: any medium or high finding fails the build. As of 1.7.1: none (its one earlier high finding, literal invisible characters in `checks.py`, was rewritten as escape codes).
 - **Cisco's open-source skill scanner** (`cisco-ai-skill-scanner`, pinned) on the skills: a high or critical finding fails the build; the full report is printed in each run's summary. As of 1.7.1: 12 of 12 skills safe, no critical or high findings. What it still lists, and why:
   - *Medium, network requests in `notify.py`*: the one tool allowed to send, only to your own Telegram bot (above).

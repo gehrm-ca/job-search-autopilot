@@ -43,7 +43,7 @@ def test_only_example_emails_and_phones():
         for m in re.finditer(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)", text):
             dom = m.group(1).lower()
             job_alert_sender = re.search(r"alert|noreply|no-reply", m.group(0), re.I) and dom in JOB_BOARDS
-            if not (dom.endswith("example.com") or dom.endswith(".example") or dom in ("email.com", "users.noreply.github.com") or job_alert_sender):
+            if not ((dom == "example.com" or dom.endswith(".example.com")) or dom.endswith(".example") or dom in ("email.com", "users.noreply.github.com") or job_alert_sender):
                 bad.append(f"{p.relative_to(REPO)}: {m.group(0)}")
         for m in re.finditer(r"\b\d{3}[-. ]\d{3}[-. ]\d{4}\b", text):
             if not re.match(r"555[-. ]0[01]\d", m.group(0)) and not m.group(0).startswith("555"):

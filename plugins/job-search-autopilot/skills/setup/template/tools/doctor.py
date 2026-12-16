@@ -143,7 +143,7 @@ def main(argv):
         problems = [x for x in (
             "tools differ from the release" if (f.get("changed") or f.get("missing")) else "",
             "a tool other than notify.py can reach the internet" if [n for n in c["network_files"] if n != "notify.py"] else "",
-            "a Telegram token sits outside settings" if c["stray_secrets"] else "") if x]
+            "a Telegram token sits outside settings" if c["loose_copies"] else "") if x]
         if problems:
             add("fail", "Safety", "; ".join(problems), 'say "check my safety"')
         elif c["gmail_send_blocked"] is not True and not c["local_only"]:

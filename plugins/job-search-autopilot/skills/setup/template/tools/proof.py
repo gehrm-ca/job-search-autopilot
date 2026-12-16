@@ -195,7 +195,7 @@ def main(argv: list) -> int:
     DIR.mkdir(parents=True, exist_ok=True)
     OUT.write_text(render(doc, employer, doc["meta"].get("employer_as", "")), encoding="utf-8")
     print(f"Proof page: {OUT.relative_to(ROOT)} ({len(cases)} case stud{'y' if len(cases) == 1 else 'ies'}"
-          + (f"; '{employer}' shown as '{doc['meta'].get('employer_as') or 'my current employer'}'" if employer else "") + ")")
+          + (f"; your current employer shown as '{doc['meta'].get('employer_as') or 'my current employer'}'" if employer else "") + ")")
     if not 3 <= len(cases) <= 4:
         print(f"  It works best with three or four case studies (it has {len(cases)}).")
     missing = [s["title"] for s in cases if len(s["parts"]) < 3]

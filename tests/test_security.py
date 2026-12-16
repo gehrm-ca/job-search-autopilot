@@ -123,7 +123,7 @@ def test_every_web_address_is_on_the_list():
 
 
 def test_skills_never_tell_claude_to_fetch_and_run_code_or_send_data_out():
-    bad = re.compile(r"curl\s[^\n]*\|\s*(?:ba|z)?sh|wget\s[^\n]*\|\s*sh|base64\s+-d|pip3? install(?:\s+--?[\w-]+)*\s+(?!python-docx\b)[A-Za-z][\w-]*|"
+    bad = re.compile(r"curl\s[^\n]*\|\s*(?:ba|z)?sh|wget\s[^\n]*\|\s*sh|base64\s+-d|pip3? install(?:\s+-[\w-]+)*\s+(?!python-docx\b)[A-Za-z][\w-]*|"
                      r"npm install|chmod \+x (?!tools/)|eval \$\(|send (?:it|them|the \w+) to https?://", re.I)
     for p in (PLUGIN / "skills").rglob("*.md"):
         m = bad.search(p.read_text(encoding="utf-8"))

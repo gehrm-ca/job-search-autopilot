@@ -491,7 +491,7 @@ def test_the_readme_leads_with_getting_in():
 def test_the_faq_is_in_the_readme_the_guide_and_the_health_check(blank_ws):
     plugin_readme = (PLUGIN / "README.md").read_text()
     assert "## When setup gets stuck" in plugin_readme and "## What it runs, reads and sends" in plugin_readme
-    assert "api.telegram.org" in plugin_readme
+    assert re.search(r"\bapi\.telegram\.org\b", plugin_readme)
     guide = (REPO / "guide" / "guide.html").read_text()
     assert "My LinkedIn export has names only" in guide and "A package isn't CLEAN" in guide
     assert "The ten-minute start" in guide
