@@ -32,7 +32,7 @@ STEPS = [
     ("network", "Build your network map from email and LinkedIn: who can get you into each company", 5,
      "build my network map"),
     ("schedule", "Pick the days and time for the daily run", 2, "schedule my daily job search"),
-    ("notifications", "Choose how the daily digest reaches you (email, phone, Telegram)", 3, "change my notifications"),
+    ("notifications", "Choose how the daily digest reaches you (email or phone)", 3, "change my notifications"),
     ("criteria", "Finish your criteria: pay floor, deal-breakers and five more companies", 5, "update my job criteria"),
     ("voice", "Paste two things you've written, so notes sound like you", 5, "update my writing voice"),
     ("basics", "Your application answers: work authorization, start date, links", 5, "continue setup"),

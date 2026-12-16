@@ -136,22 +136,24 @@ def main(argv):
             'drop Connections.csv in inbox, say "process my inbox"' if code else "")
     except Exception:
         pass
-    try:                                   # 1.7.1: safety (tools/safety.py)
+    try:                                   # 1.7.1: safety (tools/safety.py); 1.8.0: no tool reaches the internet
         import safety
         c = safety.check()
         f = c["fingerprints"]
+        t = c["telegram_leftovers"]
         problems = [x for x in (
             "tools differ from the release" if (f.get("changed") or f.get("missing")) else "",
-            "a tool other than notify.py can reach the internet" if [n for n in c["network_files"] if n != "notify.py"] else "",
-            "a Telegram token sits outside settings" if c["loose_copies"] else "") if x]
+            "a tool can reach the internet" if c["network_files"] else "",
+            "an old Telegram token sits in your files" if c["loose_copies"] else "") if x]
         if problems:
             add("fail", "Safety", "; ".join(problems), 'say "check my safety"')
+        elif t["files"] or t["config_on"] or t["background_job"]:
+            add("warn", "Safety", "Telegram was removed in 1.8.0, but some of it is still here", 'say "remove Telegram"')
         elif c["gmail_send_blocked"] is not True and not c["local_only"]:
             add("warn", "Safety", "tools match the release; Gmail's send tool isn't confirmed Blocked",
                 'say "check my safety" (two clicks in Customize, Connectors)')
         else:
-            add("ok", "Safety", "tools match the release; only Telegram can be reached; Gmail can't send"
-                + ("; a background job is installed" if c["background_job"] else ""))
+            add("ok", "Safety", "tools match the release; none can reach the internet; Gmail can't send")
     except Exception:
         pass
     try:                                   # 1.7: the network map (tools/paths.py)
@@ -179,13 +181,8 @@ def main(argv):
 
     # notifications
     n = cfg.get("notifications", {})
-    chans = [c for c, on in (("email draft", n.get("email_digest")), ("Telegram", n.get("telegram")), ("phone", n.get("push"))) if on]
+    chans = [c for c, on in (("email draft", n.get("email_digest")), ("phone", n.get("push"))) if on]
     add("ok" if chans else "warn", "Notifications", "digest by " + (", ".join(chans) if chans else "no channel"), "" if chans else 'say "change my notifications"')
-    if n.get("telegram") and not (ROOT / "settings" / "telegram.json").exists():
-        add("fail", "Notifications", "Telegram is on but not connected", "double-click tools/setup-telegram.command")
-    queued = list((ROOT / "outbox" / "telegram").glob("*.txt")) if (ROOT / "outbox" / "telegram").exists() else []
-    if queued:
-        add("warn", "Notifications", f"{len(queued)} Telegram message(s) waiting in the outbox", "python3 tools/notify.py flush")
 
     # activity
     last = cfg.get("last_run", "")

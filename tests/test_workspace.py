@@ -1,4 +1,4 @@
-"""The rest of the toolbox: health check, dashboard, interview guides, LinkedIn matching, Telegram rendering."""
+"""The rest of the toolbox: health check, dashboard, interview guides, LinkedIn matching."""
 import csv
 import json
 import re
@@ -51,13 +51,6 @@ def test_connections_matched_without_emails(ws):
     names = {r["First Name"] for r in found}
     assert names == {"Priya", "Sam"}, found
     assert "Email Address" not in found[0] and "example.com" not in ws.path("data/linkedin-matches.csv").read_text()
-
-
-def test_telegram_render_is_offline(ws, tmp_path):
-    d = tmp_path / "digest.md"
-    d.write_text("# Job search, Tue Dec 8\n\nTwo roles.\n\n## Apply\n1. **Lumen Pay**, Senior PM\n   Posting: https://boards.greenhouse.io/lumenpay/jobs/4123456\n")
-    out = ws.run("notify", "render", d, check=0).stdout
-    assert "Lumen Pay" in out
 
 
 def test_setup_copy_is_non_destructive(ws, tmp_path):

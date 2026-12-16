@@ -26,7 +26,7 @@ The sandbox is a job-search folder for Jordan Lee, a fictional payments product 
 
 - **No real people.** Examples, fixtures and templates use made-up names, `example.com` addresses and 555-01xx phone numbers. `python3 scripts/scrub.py` fails if a private term of the maintainer's appears; CI runs it on every push.
 - **Skills are instructions for Claude**, written as directives, plain and specific. Keep each SKILL.md under about 3,000 words and move detail into `references/`.
-- **Never add tracking**, network calls from the tools (other than Telegram in `notify.py`), or anything that sends on the user's behalf. Notes and emails stay drafts.
+- **Never add tracking**, network calls from the tools (since 1.8.0 there are none), or anything that sends on the user's behalf. Notes and emails stay drafts.
 - **New tool behavior gets a test** in `tests/`. Keep tests fast and offline.
 - **Upgrades must keep user files.** A new config key goes in the template's `settings/config.json`; setup's upgrade step adds missing keys without changing existing values.
 

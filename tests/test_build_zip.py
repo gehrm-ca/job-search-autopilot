@@ -19,8 +19,9 @@ def test_zip_layout(tmp_path):
     assert "skills/setup/SKILL.md" in names and "skills/feedback/SKILL.md" in names and "skills/review/SKILL.md" in names
     assert "skills/setup/template/tools/review.py" in names and "LICENSE" in names
     assert not [n for n in names if "__pycache__" in n or n.endswith(".pyc") or ".DS_Store" in n]
-    mode = z.getinfo("skills/setup/template/tools/setup-telegram.command").external_attr >> 16
-    assert mode & 0o111, "the Telegram setup helper must stay executable"
+    assert not [n for n in names if n.endswith((".command", ".sh"))], "nothing for the user to double-click (1.8.0)"
+    mode = z.getinfo("skills/setup/template/tools/safety.py").external_attr >> 16
+    assert mode & 0o777 == 0o644
 
 
 def test_zip_is_reproducible(tmp_path):
@@ -46,11 +47,11 @@ def test_compare_checks_a_release_zip_file_by_file(tmp_path):
     with zipfile.ZipFile(good) as a, zipfile.ZipFile(bad, "w", zipfile.ZIP_DEFLATED) as b:
         for i in a.infolist():
             data = a.read(i.filename)
-            if i.filename.endswith("tools/notify.py"):
+            if i.filename.endswith("tools/safety.py"):
                 data += b"\n# changed\n"
             b.writestr(i, data)
         b.writestr("skills/setup/template/tools/extra.py", "print('hi')\n")
     out = run(bad)
     assert out.returncode == 1
-    assert "different contents: skills/setup/template/tools/notify.py" in out.stdout
+    assert "different contents: skills/setup/template/tools/safety.py" in out.stdout
     assert "not in this checkout: skills/setup/template/tools/extra.py" in out.stdout

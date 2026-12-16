@@ -1,5 +1,5 @@
 {
-  "version": "1.7.1",
+  "version": "1.8.0",
   "owner": {
     "name": "",
     "first_name": "",
@@ -195,7 +195,6 @@
     "email_digest": false,
     "email_to": "",
     "email_send_mode": "draft",
-    "telegram": false,
     "push": true,
     "digest_max_words": 400,
     "digest_style": "standard"

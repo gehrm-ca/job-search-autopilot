@@ -115,12 +115,11 @@ The digest's last line (above the drafts) names what can be done today, built fr
 ## Delivery
 
 - **Email** (not in local-only mode): log the draft with `python3 tools/safety.py record --channel gmail-draft --to "your Gmail drafts" --what "daily digest"`. `python3 tools/render_digest.py digests/<date>.md` writes the HTML version; use it as the body of the Gmail draft when the Gmail tool accepts HTML, otherwise the Markdown. The email stays a draft unless the user chose otherwise in setup.
-- **Quiet search** (`situation.quiet_search.enabled`): `tools/notify.py` sends only the generic line, and the run's final message (which a phone shows) is that generic line too. The full digest stays in the folder and the dashboard.
+- **Quiet search** (`situation.quiet_search.enabled`): the run's final message (which a phone shows) is only `situation.quiet_search.notification_text` ("Your daily job search update is ready" if empty). The full digest stays in the folder and the dashboard.
 
 Check first: `python3 tools/checks.py digest digests/<date>.md`. Over the limit: shorten the fit and access lines to one line each and move detail to the dashboard; never cut a posting link, a drafted note, or an interview.
 
 - **Email** (`notifications.email_digest`): with the Gmail connector, a draft to `notifications.email_to`, subject `Job search: <Mon D> (<n> to apply)`. Send it only if `email_send_mode` is `"send"` and this session has a tool that sends mail; otherwise leave the draft. If Gmail can't create drafts here, skip email and say so in the final message.
-- **Telegram** (`notifications.telegram`): `python3 tools/notify.py telegram digests/<date>.md` (it shortens the digest automatically). Exit code 3: Telegram couldn't be reached and the message was queued; it goes out when the background sender or `notify.py flush` next runs. Exit code 4: Telegram rejected the message (token revoked or chat missing); say in the final message that the user should run the Telegram setup again.
-- **Phone**: the scheduled task's notification shows the run's final message, so end the run with the digest's first sentence and the Apply list's company names.
+- **Phone** (`notifications.push`): the scheduled task's notification shows the run's final message, so end the run with the digest's first sentence and the Apply list's company names (in a quiet search, only the generic line above).
 
 If a channel fails, say so in the final message; never retry more than once.

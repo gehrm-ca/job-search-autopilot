@@ -798,7 +798,7 @@ svg text { font-family: var(--sans); }
       copy));
   });
   var n = D.notifications || {}, chs = [];
-  if (n.email_digest) chs.push("email"); if (n.telegram) chs.push("Telegram"); if (n.push) chs.push("phone notifications");
+  if (n.email_digest) chs.push("email"); if (n.push) chs.push("phone notifications");
   document.getElementById("gen").textContent = "Daily digest by " + (chs.length ? chs.join(" and ") : "no channel yet") + ". This page was built " + fmtTime(D.generated) + "; it refreshes after every run.";
 
   var start = (location.hash || "").replace("#", "");

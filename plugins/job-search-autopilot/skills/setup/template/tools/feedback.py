@@ -69,7 +69,7 @@ def settings_outline(cfg):
         "mode": cfg.get("mode", "?"),
         "run_profile": cfg.get("run_profile", "?"),
         "sources_on": sorted(k for k, v in (cfg.get("sources") or {}).items() if v),
-        "notifications_on": sorted(k for k in ("email_digest", "telegram", "push") if n.get(k)),
+        "notifications_on": sorted(k for k in ("email_digest", "push") if n.get(k)),
         "schedule": {"enabled": bool(sch.get("enabled")), "mode": sch.get("mode", ""), "days": len(sch.get("days") or [])},
         "connectors_on": sorted(k for k, v in (cfg.get("connectors") or {}).items() if v),
         "setup_not_done": sorted(k for k, v in (cfg.get("setup") or {}).items() if v is False),

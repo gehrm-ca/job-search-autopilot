@@ -1,4 +1,4 @@
-"""1.7.1: what the plugin's code can do, pinned down so a change can't widen it quietly.
+"""1.7.1, tightened in 1.8.0: what the plugin's code can do, pinned down so a change can't widen it quietly.
 
 Each rule here is also written out for people in SECURITY.md. A failure means a change added a capability:
 if it's deliberate, update the allowlist below and SECURITY.md in the same commit, and say why in CHANGELOG.md.
@@ -17,19 +17,17 @@ PY = sorted(TOOLS.glob("*.py"))
 NETWORK_MODULES = {"socket", "ssl", "urllib", "urllib.request", "urllib.parse", "urllib.error", "http", "http.client",
                    "http.server", "ftplib", "smtplib", "poplib", "imaplib", "telnetlib", "xmlrpc", "requests", "httpx",
                    "aiohttp", "websocket", "websockets", "asyncio"}
-# The one file that may talk to the internet, and only to Telegram, only once the user has set Telegram up.
-NETWORK_ALLOWED = {"notify.py"}
+# Since 1.8.0 (Telegram removed) no tool may talk to the internet. Claude reaches the web with its own tools.
+NETWORK_ALLOWED = set()
 # Files that may start another program, and what for (SECURITY.md lists the same).
 PROCESS_ALLOWED = {
     "build_docs.py": "LibreOffice, to turn a resume or letter into a PDF",
     "proof.py": "the user's own Chrome, Edge or LibreOffice, to print the proof page to PDF; and checks.py",
-    "notify.py": "launchctl, only when the user asks for the optional Telegram background job",
     "paths.py": "tracker.py, to keep the referral hold in step with an ask",
     "feedback.py": "the plugin's own tools, to gather a redacted report",
 }
 # Every web address the plugin's files mention, and why.
 DOMAINS = {
-    "api.telegram.org": "the optional Telegram digest (tools/notify.py)",
     "www.linkedin.com": "links the user opens themselves; read-only LinkedIn pages within a page budget",
     "github.com": "the plugin's own repository and issue page",
     "boards.greenhouse.io": "an example job-posting link",
@@ -42,7 +40,6 @@ DOMAINS = {
     "example.com": "examples",
     "www.w3.org": "XML namespaces (not fetched)",
     "schemas.openxmlformats.org": "Word document namespaces (not fetched)",
-    "www.apple.com": "the macOS LaunchAgent file format (not fetched)",
 }
 
 
@@ -69,14 +66,21 @@ def calls(p: Path):
             yield node, base, name
 
 
-def test_only_the_telegram_sender_can_reach_the_internet():
+def test_no_tool_can_reach_the_internet():
     for p in PY:
         net = {m for m in imported(p) if m in NETWORK_MODULES or m.split(".")[0] in NETWORK_MODULES}
         if p.name in NETWORK_ALLOWED:
             continue
-        assert not net, f"{p.name} imports {sorted(net)}: only {sorted(NETWORK_ALLOWED)} may reach the network"
-    src = (TOOLS / "notify.py").read_text()
-    assert set(re.findall(r"https://([\w.-]+)", src)) == {"api.telegram.org"}
+        assert not net, f"{p.name} imports {sorted(net)}: no tool may reach the network"
+    assert not NETWORK_ALLOWED, "1.8.0 removed the only network tool; adding one needs SECURITY.md and CHANGELOG.md"
+
+
+def test_nothing_to_double_click_or_install():
+    """No scripts for the user to run outside Claude, and nothing that sets up background jobs."""
+    assert not list(PLUGIN.rglob("*.command")) and not list(PLUGIN.rglob("*.sh"))
+    for p in PY:
+        src = p.read_text()
+        assert "launchctl" not in src and "LaunchAgent</string>" not in src and "crontab" not in src, p.name
 
 
 def test_only_known_files_start_other_programs_and_never_through_a_shell():
@@ -102,15 +106,15 @@ def test_no_code_is_built_or_loaded_at_run_time():
         assert not {"pickle", "marshal", "shelve", "ctypes", "importlib"} & imported(p), p.name
 
 
-def test_nothing_writes_outside_the_job_search_folder_except_the_optional_background_job():
+def test_nothing_writes_outside_the_job_search_folder():
     for p in PY:
         src = p.read_text()
         if "Path.home()" in src:                       # reading a file the user names (expanduser) is fine
-            # notify.py writes the optional LaunchAgent; safety.py only checks whether it exists
-            assert p.name in ("notify.py", "safety.py"), f"{p.name} reaches into the home folder"
-            assert src.count("Path.home()") <= 2 and "LaunchAgents" in src
+            # safety.py only looks for the old Telegram background job (removed in 1.8.0); it never writes there
+            assert p.name == "safety.py", f"{p.name} reaches into the home folder"
+            assert src.count("Path.home()") == 1 and "LaunchAgents" in src
     safety = (TOOLS / "safety.py").read_text()
-    assert "AGENT.write" not in safety and "AGENT.unlink" not in safety
+    assert "OLD_AGENT.write" not in safety and "OLD_AGENT.unlink" not in safety and "OLD_AGENT.rename" not in safety
 
 
 def test_every_web_address_is_on_the_list():

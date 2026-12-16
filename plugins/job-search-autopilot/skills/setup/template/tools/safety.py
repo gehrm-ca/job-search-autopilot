@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Check my safety (1.7.1): what this folder's tools can do, whether they're the ones that shipped, what is installed
-outside the folder, and everything that has left the computer.
+"""Check my safety: what this folder's tools can do (since 1.8.0, none of them can reach the internet), whether
+they're the ones that shipped, anything left from the Telegram option removed in 1.8.0, and everything that has left
+the computer.
 
   python3 tools/safety.py check [--against <plugin tools folder>] [--json]
   python3 tools/safety.py log [--days 30] [--json]            the outbound log: every send, with where it went
   python3 tools/safety.py record --channel C --to "where" --what "label"
                                                               add a line to the log (the skills do this; no content)
+  python3 tools/safety.py retire-telegram [--yes]             remove what the old Telegram option left in this folder
   python3 tools/safety.py remove                              how to remove everything this plugin added
 
-Channels: telegram (tools/notify.py logs itself), gmail-draft, autopilot (an application form), publish (a page
-the user chose to publish), feedback (a report or card the user sent). The log holds a date, a channel, where it
-went and a short label: never the message itself, an address or a file's contents.
+Channels: gmail-draft, autopilot (an application form), publish (a page the user chose to publish), feedback (a
+report or card the user sent). Older logs may also have telegram rows. The log holds a date, a channel, where it went
+and a short label: never the message itself, an address or a file's contents.
 """
 from __future__ import annotations
 
@@ -19,20 +21,23 @@ import csv
 import datetime as dt
 import hashlib
 import json
-import os
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, load_config, now_iso, read_csv, today  # noqa: E402
+from common import ROOT, load_config, now_iso, read_csv, save_config, today  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parent
 MANIFEST = TOOLS / "fingerprints.json"
 LOG = ROOT / "data" / "outbound.csv"
 LOG_FIELDS = ["when", "channel", "to", "what"]
-CHANNELS = ("telegram", "gmail-draft", "autopilot", "publish", "feedback")
-AGENT = Path.home() / "Library" / "LaunchAgents" / "com.jobsearchautopilot.telegram-outbox.plist"
+CHANNELS = ("gmail-draft", "autopilot", "publish", "feedback")
+# Left by the Telegram option (removed in 1.8.0). The Mac background job file is only looked at, never written.
+OLD_AGENT = Path.home() / "Library" / "LaunchAgents" / "com.jobsearchautopilot.telegram-outbox.plist"
+OLD_AGENT_LOG = ROOT / "outbox" / "agent.log"
+OLD_TOOLS = ("notify.py", "setup-telegram.command")
+TELEGRAM_KEY = ROOT / "settings" / "telegram.json"
 NETWORK = {"socket", "ssl", "urllib", "http", "ftplib", "smtplib", "poplib", "imaplib", "telnetlib", "xmlrpc",
            "requests", "httpx", "aiohttp", "websocket", "websockets", "asyncio"}
 TOKEN_RE = re.compile(r"\b\d{6,}:[A-Za-z0-9_-]{30,}\b")          # a Telegram bot token
@@ -84,7 +89,7 @@ def network_files() -> list:
 
 
 def loose_copies() -> list:
-    """A Telegram token anywhere but settings/telegram.json (a digest or note that picked one up)."""
+    """A Telegram token anywhere but settings/telegram.json (a digest or note that picked one up before 1.8.0)."""
     hits = []
     for d in ("data", "applications", "digests", "outbox", "feedback", "profile", "interviews"):
         base = ROOT / d
@@ -95,6 +100,62 @@ def loose_copies() -> list:
                 if TOKEN_RE.search(p.read_text(encoding="utf-8", errors="ignore")):
                     hits.append(str(p.relative_to(ROOT)))
     return hits
+
+
+def telegram_leftovers() -> dict:
+    """What the Telegram option (removed in 1.8.0) left behind: files in this folder, a config switch, and signs that
+    its Mac background job still runs: its file, when this runs on the Mac itself, or an outbox/agent.log written in the
+    last two hours (once its script is gone, the job writes an error line there every 10 minutes while the Mac is awake)."""
+    files = [TOOLS / n for n in OLD_TOOLS] + [d / n for d in sorted(TOOLS.glob("_old-*")) if d.is_dir() for n in OLD_TOOLS]
+    files = [f for f in files if f.exists()] + ([TELEGRAM_KEY] if TELEGRAM_KEY.exists() else [])
+    fresh_log = OLD_AGENT_LOG.exists() and (dt.datetime.now().timestamp() - OLD_AGENT_LOG.stat().st_mtime) < 2 * 3600
+    return {"files": [str(f.relative_to(ROOT)) for f in files],
+            "config_on": bool((load_config().get("notifications") or {}).get("telegram")),
+            "background_job": OLD_AGENT.exists() or fresh_log}
+
+
+def retire_telegram(yes: bool) -> int:
+    left = telegram_leftovers()
+    mac_step = (f"On your Mac, remove the old background job: in Finder choose Go, Go to Folder, type ~/Library/LaunchAgents, "
+                f"move {OLD_AGENT.name} to the Trash, then restart. Until then it can't send anything (its script is "
+                "gone); it only writes an error line to outbox/agent.log every 10 minutes.")
+    if not (left["files"] or left["config_on"]):
+        if left["background_job"]:
+            print("Nothing left in this folder. One step only you can do:\n" + mac_step)
+        else:
+            print("Nothing to remove: there is no trace of Telegram in this folder.")
+        return 0
+    if not yes:
+        print("Telegram was removed from Job Search Autopilot in 1.8.0, so its tools no longer reach the internet.\n"
+              "This deletes what it left in your folder:")
+        for f in left["files"]:
+            print(f"  - {f}" + ("  (your bot's key)" if f.endswith("telegram.json") else ""))
+        if left["config_on"]:
+            print("  - the Telegram switch in settings/config.json")
+        print("It doesn't touch anything else. To go ahead: python3 tools/safety.py retire-telegram --yes")
+        return 2
+    for f in left["files"]:
+        (ROOT / f).unlink()
+    cfg = load_config()
+    n = cfg.get("notifications") or {}
+    was_only = bool(n.get("telegram")) and not (n.get("email_digest") or n.get("push"))
+    if "telegram" in n:
+        n.pop("telegram")
+        cfg["notifications"] = n
+        save_config(cfg)
+    print(f"Removed {len(left['files'])} file(s)" + (" and the Telegram switch" if left["config_on"] else "") + ".")
+    print("\nTwo steps only you can do:")
+    print("1. In Telegram, open @BotFather, send /deletebot and pick the bot you made, so its key stops working.")
+    if left["background_job"] or OLD_AGENT_LOG.exists():
+        print("2. " + mac_step)
+    else:
+        print("2. If you ever said yes to the background sender on a Mac, check ~/Library/LaunchAgents in Finder "
+              f"(Go, Go to Folder) for {OLD_AGENT.name}, move it to the Trash and restart.")
+    print("The outbox/ folder only holds old copies of digests; delete it whenever you like.")
+    if was_only:
+        print("\nTelegram was how your digest reached you. Say \"change my notifications\" to get it as a phone "
+              "notification from the Claude app or as an email draft.")
+    return 0
 
 
 def log_rows(days: int = 30) -> list:
@@ -124,10 +185,6 @@ def clean(s: str) -> str:
 def check(against: Path | None = None) -> dict:
     cfg = load_config()
     saf = cfg.get("safety") or {}
-    tg = ROOT / "settings" / "telegram.json"
-    mode = ""
-    if tg.exists() and os.name == "posix":
-        mode = oct(tg.stat().st_mode & 0o777)
     rows30 = log_rows(30)
     by = {}
     for r in rows30:
@@ -135,8 +192,7 @@ def check(against: Path | None = None) -> dict:
     return {
         "fingerprints": fingerprints(against),
         "network_files": network_files(),
-        "background_job": AGENT.exists(),
-        "telegram": {"set_up": tg.exists(), "file_mode": mode},
+        "telegram_leftovers": telegram_leftovers(),
         "autopilot": cfg.get("mode") == "autopilot",
         "local_only": bool(saf.get("local_only")),
         "gmail_send_blocked": saf.get("gmail_send_blocked"),
@@ -160,35 +216,32 @@ def report(c: dict) -> int:
         print(f"OK    Tools        match the fingerprints of release {f['version']}"
               + (f" (plus your own: {', '.join(f['extra'])})" if f["extra"] else ""))
     net = c["network_files"]
-    if net == ["notify.py"] or not net:
-        print("OK    Internet     only tools/notify.py can reach the internet, and only Telegram, once you set it up")
+    if not net:
+        print("OK    Internet     none of the tools can reach the internet")
     else:
-        print(f"FIX   Internet     these tools can reach the internet: {', '.join(net)} (only notify.py should)"); bad += 1
-    if c["background_job"]:
-        print(f"note  Outside      a background job flushes Telegram messages every 10 minutes ({AGENT}); "
-              "remove it: python3 tools/notify.py uninstall-agent")
+        print(f"FIX   Internet     these tools can reach the internet: {', '.join(net)} (none should)"); bad += 1
+    t = c["telegram_leftovers"]
+    if t["background_job"]:
+        print("FIX   Outside      the old Telegram background job looks like it still runs on your Mac (it can't send "
+              "once Telegram is removed): say \"remove Telegram\" for the steps"); bad += 1
     else:
         print("OK    Outside      nothing installed outside this folder")
-    t = c["telegram"]
-    if t["set_up"]:
-        ok = t["file_mode"] in ("", "0o600")
-        print(f"{'OK  ' if ok else 'FIX '}  Telegram     set up; the token is in settings/telegram.json"
-              + ("" if ok else f" (readable by others: {t['file_mode']}; run chmod 600 settings/telegram.json)"))
-        bad += not ok
+    if t["files"] or t["config_on"]:
+        print("FIX   Telegram     removed in 1.8.0, but " + (", ".join(t["files"]) if t["files"] else "its switch")
+              + (" are" if len(t["files"]) > 1 else " is") + " still here: say \"remove Telegram\""); bad += 1
     if c["gmail_send_blocked"] is True:
         print("OK    Gmail        you set Gmail's send tool to Blocked: Claude can draft but can't send")
     else:
         print("WARN  Gmail        Gmail's send tool isn't confirmed Blocked. In Claude: Customize, Connectors, Gmail, "
               "tool permissions: set send to Blocked (drafts still work). Then say \"I blocked Gmail sending\".")
     if c["local_only"]:
-        print("note  Mode         local only: no Telegram, no autopilot, no Gmail drafts, nothing published")
-        if c["autopilot"] or t["set_up"]:
-            print("FIX   Mode         local only is on, but " + " and ".join(
-                x for x, on in (("autopilot is on", c["autopilot"]), ("Telegram is set up", t["set_up"])) if on)); bad += 1
+        print("note  Mode         local only: no autopilot, no Gmail drafts, nothing published")
+        if c["autopilot"]:
+            print("FIX   Mode         local only is on, but so is autopilot"); bad += 1
     elif c["autopilot"]:
         print("note  Mode         autopilot submits simple employer forms within your limits (logged below)")
     if c["loose_copies"]:
-        print(f"FIX   Secrets      a Telegram token appears in {', '.join(c['loose_copies'][:5])}: delete it there"); bad += 1
+        print(f"FIX   Secrets      an old Telegram token appears in {', '.join(c['loose_copies'][:5])}: delete it there"); bad += 1
     sent = c["sent_30_days"]
     print("note  Sent         last 30 days: " + (", ".join(f"{n} {k}" for k, n in sorted(sent.items())) if sent
                                                  else "nothing left this computer through the plugin")
@@ -224,15 +277,15 @@ def main(argv: list) -> int:
             print(f"--channel must be one of: {', '.join(CHANNELS)}"); return 2
         record(ch, opt("--to"), opt("--what"))
         print("logged"); return 0
+    if cmd == "retire-telegram":
+        return retire_telegram("--yes" in argv)
     if cmd == "remove":
         print(f"""To remove everything Job Search Autopilot added:
 1. The job-search folder: {ROOT} (all your data is here; delete it when you no longer need it).
-2. The Telegram background job, if you added one: python3 tools/notify.py uninstall-agent
-   (it lives at {AGENT}).
-3. The plugin: in Claude, Customize, Plugins, Job Search Autopilot, Uninstall.
-4. Connectors you turned on only for this (Gmail, Calendar): Customize, Connectors, Disconnect.
-5. Scheduled tasks: in Claude, Scheduled, delete "Daily job search".
-6. Telegram: in BotFather, /deletebot for the bot you made.
+2. The plugin: in Claude, Customize, Plugins, Job Search Autopilot, Uninstall.
+3. Connectors you turned on only for this (Gmail, Calendar): Customize, Connectors, Disconnect.
+4. Scheduled tasks: in Claude, Scheduled, delete "Daily job search".
+5. Only if you used Telegram before 1.8.0: python3 tools/safety.py retire-telegram shows what it left.
 Nothing else is installed: no server, no account with us, no other files outside the folder.""")
         return 0
     print(__doc__)

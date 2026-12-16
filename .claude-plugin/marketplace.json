@@ -11,7 +11,7 @@
       "name": "job-search-autopilot",
       "source": "./plugins/job-search-autopilot",
       "description": "A daily job search that runs itself and gets you in through people: a ten-minute start, then every morning Claude finds who can get you into each company and drafts those asks first, finds roles that fit, tailors your resume from your own career story, tracks every application from your email, prepares you for interviews, and sends a short digest. Co-pilot or autopilot, with a dashboard.",
-      "version": "1.7.1",
+      "version": "1.8.0",
       "category": "productivity",
       "keywords": [
         "job search",

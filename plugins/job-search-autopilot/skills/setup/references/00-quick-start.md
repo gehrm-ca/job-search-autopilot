@@ -10,7 +10,7 @@ Copy the template (SKILL.md Step 0, items 1 to 3; connectors are checked in item
 
 ## 1. Five inputs, one message (2 minutes)
 
-Open with three lines on what the plugin can and can't do (SKILL.md Step 0, item 5: only this folder; nothing sent but drafts you send and an optional Telegram bot; Claude's own processing by Anthropic). Then ask for all five at once, in plain words:
+Open with three lines on what the plugin can and can't do (SKILL.md Step 0, item 5: only this folder; the scripts can't reach the internet; nothing sent but drafts you send; Claude's own processing by Anthropic). Then ask for all five at once, in plain words:
 1. Their resume (upload, or paste it).
 2. The role they want, in a sentence ("a senior data analyst on a retail team").
 3. Three companies they'd love to work for, or "suggest some".

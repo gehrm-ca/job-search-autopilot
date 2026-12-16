@@ -1,4 +1,4 @@
-"""1.7.1: check my safety, the outbound log, local-only mode, opt-in background job."""
+"""1.7.1: check my safety, the outbound log, local-only mode (Telegram parts replaced in 1.8.0)."""
 import json
 import re
 
@@ -12,7 +12,7 @@ REPO = PLUGIN.parents[1]
 def test_check_my_safety_on_a_fresh_folder(ws):
     out = ws.run("safety", "check").stdout
     assert "Tools        match the fingerprints of release" in out
-    assert "only tools/notify.py can reach the internet" in out
+    assert "none of the tools can reach the internet" in out
     assert "nothing installed outside this folder" in out
     assert "Gmail's send tool isn't confirmed Blocked" in out
     assert "processed by Anthropic" in out
@@ -31,7 +31,7 @@ def test_a_changed_tool_is_caught(ws):
 def test_a_tool_that_reaches_the_internet_is_caught(ws):
     ws.path("tools/sneaky.py").write_text("import urllib.request\nurllib.request.urlopen('https://x.example')\n")
     r = ws.run("safety", "check")
-    assert r.returncode == 1 and "these tools can reach the internet: notify.py, sneaky.py" in r.stdout
+    assert r.returncode == 1 and "these tools can reach the internet: sneaky.py" in r.stdout
     assert "(plus your own: sneaky.py)" in r.stdout
 
 
@@ -56,30 +56,16 @@ def test_the_outbound_log_keeps_labels_not_content(ws, monkeypatch):
 
 def test_local_only_mode_sends_nothing(ws):
     ws.set_config(safety={"local_only": True})
-    ws.path("settings/telegram.json").write_text(json.dumps({"bot_token": "1234567:" + "a" * 30, "chat_id": 1}))
-    r = ws.run("notify", "telegram-test")
-    assert r.returncode != 0 and "Local-only mode is on" in r.stdout
-    r = ws.run("notify", "install-agent", "--yes")
-    assert "Local-only mode is on" in r.stdout + r.stderr
     out = ws.run("safety", "check").stdout
-    assert "local only: no Telegram" in out and "Telegram is set up" in out
-
-
-def test_the_background_job_needs_an_explicit_yes():
-    src = (TOOLS / "notify.py").read_text()
-    assert '"--yes" not in argv' in src
-    cmd = (TOOLS / "setup-telegram.command").read_text()
-    assert "[y/N]" in cmd and "install-agent --yes" in cmd
-
-
-def test_the_telegram_call_goes_only_to_telegram():
-    src = (TOOLS / "notify.py").read_text()
-    assert 'url.startswith("https://api.telegram.org/bot")' in src and "refusing a malformed Telegram request" in src
+    assert "local only: no autopilot, no Gmail drafts, nothing published" in out
+    ws.set_config(safety={"local_only": True}, mode="autopilot")
+    r = ws.run("safety", "check")
+    assert r.returncode == 1 and "local only is on, but so is autopilot" in r.stdout
 
 
 def test_how_to_remove_everything(ws):
     out = ws.run("safety", "remove", check=0).stdout
-    for need in ("uninstall-agent", "Uninstall", "Disconnect", "Scheduled", "/deletebot", "Nothing else is installed"):
+    for need in ("retire-telegram", "Uninstall", "Disconnect", "Scheduled", "Nothing else is installed"):
         assert need in out
 
 

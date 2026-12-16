@@ -2,6 +2,16 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.8.0 (2026-12-16)
+
+**Telegram removed: none of the plugin's scripts can reach the internet.** Telegram was the only part that could, and nearly everything a security review flags came from it: the only network code, the only key the plugin kept, the only thing it could install outside the folder (a Mac background job), and the hardest setup step. The morning digest now comes as a Gmail draft or a phone notification from the Claude app.
+
+- **Gone:** `tools/notify.py`, `tools/setup-telegram.command`, the `outbox/` folder, the `notifications.telegram` setting, and Telegram in setup, the daily run, the digest, the dashboard, the health check, the READMEs and the guide (step 6 is now "Get the morning notification"). There is nothing left to double-click.
+- **A clean way out for folders that had Telegram:** `python3 tools/safety.py retire-telegram` lists what it left (the old tools, including copies in `tools/_old-*`, the bot's key in `settings/telegram.json`, the setting) and deletes them only with `--yes`, then gives the two steps only the user can do: delete the bot with @BotFather, and remove the old Mac background job from `~/Library/LaunchAgents` if they ever added it. Setup's 1.8.0 upgrade runs it with the user's yes, and runs the notifications step if Telegram was their only channel. Also on "remove Telegram".
+- **Check my safety** now expects no tool to reach the internet, and names any Telegram leftover. The Mac background job can't be seen from Claude's workspace, so the check also reads its trace in the folder: once its script is gone, the job writes an error line to `outbox/agent.log` every 10 minutes until it is removed.
+- **Pinned in tests:** no tool may import networking code (the allowlist is now empty), no `.command` or `.sh` files, nothing writes to the home folder; `api.telegram.org` and `www.apple.com` left the address list. SECURITY.md, PRIVACY.md, the audit guide and the directory answers say the same.
+- Tests 296 → 300.
+
 ## 1.7.1 (2026-12-16)
 
 Easy to check, not just to trust. People are rightly wary of AI plugins that read their inbox: in February 2026 a Snyk audit of 3,984 agent skills found critical issues in 13.4% of them. This release makes what Job Search Autopilot can do checkable by anyone, and blocks the one way an AI assistant is most likely to be misused: text in a posting or email that tries to give it orders.

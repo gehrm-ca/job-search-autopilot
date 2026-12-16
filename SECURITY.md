@@ -17,25 +17,23 @@ A Claude plugin: instructions for Claude (the `SKILL.md` files and their `refere
 | Your job-search folder | always | everything the plugin writes |
 | Anthropic | whenever Claude works | what Claude reads to do the work, as in any Claude conversation ([Anthropic's privacy policy](https://www.anthropic.com/legal/privacy)) |
 | Your Gmail drafts | if you connect Gmail and don't choose local-only mode | drafts you review and send yourself |
-| Your own Telegram bot | only if you set Telegram up | the daily digest |
 | An employer's application form | only in autopilot mode, within your limits | the application |
 | A page you publish | only when you choose a host for your proof page | the page |
 
-`python3 tools/safety.py log` (or "check my safety") lists every one of these sends from your folder, with the date, where it went and a short label, never the content. Local-only mode (`safety.local_only`) turns off Telegram, autopilot, Gmail drafts and publishing.
+`python3 tools/safety.py log` (or "check my safety") lists every one of these sends from your folder, with the date, where it went and a short label, never the content. Local-only mode (`safety.local_only`) turns off autopilot, Gmail drafts and publishing. Each of these is done by Claude with the connector or browser you gave it, never by the plugin's scripts.
 
 ## What the code can do, and how that is enforced
 
 `tests/test_security.py` runs on every change and fails if any of these widens:
 
-- **Internet:** only `tools/notify.py` imports any networking code, and it can reach only `https://api.telegram.org/bot…` (it checks the address before every call). Allowed web addresses anywhere in the plugin are listed below; a new one fails the build.
+- **Internet:** No tool in the plugin can reach the internet: none imports networking code. (Until 1.8.0, `tools/notify.py` could send the digest to your own Telegram bot; it was removed so this rule could have no exceptions.) Allowed web addresses anywhere in the plugin are listed below; a new one fails the build.
 - **Other programs:** only these files start another program, never through a shell:
   - `build_docs.py`: LibreOffice, to turn a resume or letter into a PDF
   - `proof.py`: your own Chrome, Edge or LibreOffice, to print the proof page to PDF (Chrome with background networking turned off), and `checks.py`
-  - `notify.py`: `launchctl`, only when you ask for the optional Telegram background job
   - `paths.py`: `tracker.py`, to keep a referral hold in step with an ask
   - `feedback.py`: the plugin's own tools, to gather a redacted report
 - **Running code:** no `eval`, `exec`, `pickle`, `ctypes` or dynamic imports.
-- **Outside the folder:** nothing is written outside your job-search folder except the optional Telegram background job (`~/Library/LaunchAgents/com.jobsearchautopilot.telegram-outbox.plist`), added only after you say yes and removed with `python3 tools/notify.py uninstall-agent`.
+- **Outside the folder:** nothing is written outside your job-search folder, and there are no scripts to double-click and nothing installs a background job. Before 1.8.0 the Telegram option could add one on a Mac (`~/Library/LaunchAgents/com.jobsearchautopilot.telegram-outbox.plist`); "check my safety" looks for it, and `python3 tools/safety.py retire-telegram` lists what Telegram left and how to remove it.
 - **Hidden characters:** no file may contain invisible or direction-changing Unicode characters (the "Trojan Source" trick).
 - **Skills:** no instruction tells Claude to pipe a download into a shell, install anything but `python-docx`, or send data to a web address.
 
@@ -43,14 +41,13 @@ Web addresses the plugin mentions, and why:
 
 | Address | Why |
 |---|---|
-| api.telegram.org | the optional Telegram digest (`tools/notify.py`) |
 | www.linkedin.com | links you open yourself; read-only LinkedIn pages within a page budget |
 | github.com | this repository and its issue page |
 | boards.greenhouse.io | an example job-posting link |
 | boards-api.greenhouse.io, api.lever.co, api.ashbyhq.com, hn.algolia.com | public job boards Claude reads with its own web tools |
 | huntr.co, www.pin.com | cited benchmarks |
 | example.com | examples |
-| www.w3.org, schemas.openxmlformats.org, www.apple.com | file-format namespaces inside documents (never fetched) |
+| www.w3.org, schemas.openxmlformats.org | file-format namespaces inside documents (never fetched) |
 
 ## The bigger risk: text that tries to give Claude orders
 
@@ -66,13 +63,11 @@ No check can promise that a model never follows a cleverly written instruction. 
 ## Checks on every change (GitHub Actions)
 
 - **Tests**, including `tests/test_security.py` and the prompt-injection set, on Python 3.9 and 3.12.
-- **CodeQL**, GitHub's code scanner (results under Security, Code scanning). Its first run on 1.7.1 listed 11 alerts; six were fixed before release (a test regex that could run slowly, two loose address checks in tests, a file list and an employer name printed under names CodeQL treats as secret). What remains, reviewed:
-  - *Clear-text storage, `notify.py`*: your Telegram bot token is saved in `settings/telegram.json`, readable only by you (mode 600), like most command-line tools keep their keys. Delete the file or revoke the bot in Telegram (@BotFather, /revoke) to cancel it.
+- **CodeQL**, GitHub's code scanner (results under Security, Code scanning). Its first run on 1.7.1 listed 11 alerts; six were fixed in 1.7.1 (a test regex that could run slowly, two loose address checks in tests, a file list and an employer name printed under names CodeQL treats as secret), and 1.8.0 removed the file behind a seventh (the Telegram key). What remains, reviewed:
   - *Clear-text storage, `proof.py`*: the proof page is written with your current employer's name passed in so it can be replaced by your chosen wording; the name doesn't end up on the page.
   - *Clear-text logging, `build_dashboard.py`, `checks.py`, `paths.py`*: they print your own job-search data to your own screen, which is their job. Nothing is sent anywhere.
-- **Bandit**, a Python security linter: any medium or high finding fails the build. As of 1.7.1: none (its one earlier high finding, literal invisible characters in `checks.py`, was rewritten as escape codes).
-- **Cisco's open-source skill scanner** (`cisco-ai-skill-scanner`, pinned) on the skills: a high or critical finding fails the build; the full report is printed in each run's summary. As of 1.7.1: 12 of 12 skills safe, no critical or high findings. What it still lists, and why:
-  - *Medium, network requests in `notify.py`*: the one tool allowed to send, only to your own Telegram bot (above).
+- **Bandit**, a Python security linter: any medium or high finding fails the build. As of 1.8.0: none (its one earlier high finding, literal invisible characters in `checks.py`, was rewritten as escape codes).
+- **Cisco's open-source skill scanner** (`cisco-ai-skill-scanner`, pinned) on the skills: a high or critical finding fails the build; the full report is printed in each run's summary. As of 1.8.0: 12 of 12 skills safe, no critical or high findings. What it still lists, and why:
   - *Medium, a hidden-file pattern in `common.py`*: it lists the tool's own dated backups (`resume.2026-12-01.md`), not hidden files.
   - *Low, `.keep` files*: empty markers so the template's empty folders exist after copying.
 - Every GitHub Action is pinned to a commit, and Dependabot proposes updates as pull requests.
@@ -84,11 +79,11 @@ No check can promise that a model never follows a cleverly written instruction. 
    It shows the zip was built by GitHub Actions from this repository at that release's tag.
 2. **That it wasn't changed.** `SHA256SUMS.txt`, attached to each release, lists the fingerprints of the zip, the guide and every tool. To rebuild it, check out the release's tag and run `python3 scripts/build_zip.py --compare job-search-autopilot.zip`: it checks that the zip holds exactly the files of that tag, with the same contents. (A fresh build has the same files, but its compressed bytes can differ from GitHub's, because zlib builds compress differently.)
 3. **That your installed tools match.** Say "check my safety", or run `python3 tools/safety.py check`. It compares your `tools/` with `tools/fingerprints.json` from the release and says if anything changed, which tools can reach the internet, whether anything is installed outside the folder, and what has been sent.
-4. **Read it.** The plugin is small: 20 Python files, plus Markdown instructions you can read in an afternoon. [docs/audit-guide.md](docs/audit-guide.md) says where to start.
+4. **Read it.** The plugin is small: 19 Python files, plus Markdown instructions you can read in an afternoon. [docs/audit-guide.md](docs/audit-guide.md) says where to start.
 
 ## Removing everything
 
-`python3 tools/safety.py remove` prints the steps: delete the folder, remove the optional background job, uninstall the plugin, disconnect connectors you added for it, delete the scheduled task, and delete the Telegram bot.
+`python3 tools/safety.py remove` prints the steps: delete the folder, uninstall the plugin, disconnect connectors you added for it, and delete the scheduled task. If you used Telegram before 1.8.0, `python3 tools/safety.py retire-telegram` also covers the bot and the Mac background job.
 
 ## For the maintainer
 

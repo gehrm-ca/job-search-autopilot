@@ -13,7 +13,7 @@ A Claude plugin can hurt a user in three ways:
 
 Start with the allowlists in `tests/test_security.py`: they state what the code may do, and CI fails when that widens.
 
-- `plugins/job-search-autopilot/skills/setup/template/tools/notify.py`: the only network code. Read `call()`: it checks that the address is Telegram's and the token's shape before each request. Read `cmd_install_agent()`: the one thing written outside the folder, only with `--yes`.
+- No tool has network code (`grep -nE "import (socket|ssl|urllib|http)" tools/*.py` finds nothing), and none writes outside the folder: `Path.home()` appears once, in `safety.py`, which only looks for the background job the old Telegram option (removed in 1.8.0) could add.
 - `grep -n "subprocess" tools/*.py`: every call should match SECURITY.md's list, with argument lists (no shell).
 - `proof.py`'s `to_pdf()`: runs the user's own browser headless on a local file, with background networking turned off.
 - `safety.py`: what "check my safety" reports. Try it: `python3 scripts/make_sandbox.py /tmp/sb && cd /tmp/sb && python3 tools/safety.py check`, then change a tool and run it again.

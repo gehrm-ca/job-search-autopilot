@@ -189,8 +189,8 @@ def test_sit_6_quiet_search(ws, tmp_path):
     assert "EXCLUDED" in codes(match(ws, "A role.", company="Cedarline Credit"), "knockouts"), "its postings are skipped"
     r = ws.path("resume/master-resume.md")
     assert "NEVER" not in ws.run("checks", "resume", r).stdout, "the resume still names the current employer"
-    code = ws.path("tools/notify.py").read_text()
-    assert "def quiet_text" in code and "text = quiet_text() or text" in code
+    digest = (PLUGIN / "skills" / "daily-run" / "references" / "digest.md").read_text()
+    assert "notification_text" in digest, "in a quiet search the phone sees only the generic line"
 
 
 def test_sit_8_clearance_staleness_and_acronyms(ws, tmp_path):

@@ -153,7 +153,7 @@ ul.plain li { margin-bottom: 4pt; }
         <li><span class="box"></span><span>Your current resume, as a PDF or Word file</span></li>
         <li><span class="box"></span><span>3 to 5 things you've written: work emails, LinkedIn messages, a cover letter</span></li>
         <li><span class="box"></span><span>Your Gmail and LinkedIn logins</span></li>
-        <li><span class="box"></span><span>Optional: Telegram on your phone, for morning alerts</span></li>
+        <li><span class="box"></span><span>Optional: the Claude app on your phone, for a morning notification</span></li>
       </ul>
     </div>
     <div>
@@ -164,7 +164,7 @@ ul.plain li { margin-bottom: 4pt; }
         <li>Connect Gmail and a browser<span class="t">5 min</span></li>
         <li>The ten-minute start<span class="t">10 min</span></li>
         <li>Request your LinkedIn connections<span class="t">5 min</span></li>
-        <li>Connect Telegram (optional)<span class="t">5 min</span></li>
+        <li>Get the morning notification (optional)<span class="t">2 min</span></li>
         <li>Turn on the daily run<span class="t">5 min</span></li>
         <li>One short setup step a day<span class="t">5 min or less</span></li>
       </ol>
@@ -173,7 +173,7 @@ ul.plain li { margin-bottom: 4pt; }
 
   <div class="cover-foot">
     <span>Setup saves as you go. Stop any time and pick up later by saying <b>"continue setup"</b>.</span>
-    <span>Version 1.7.1</span>
+    <span>Version 1.8.0</span>
   </div>
 </section>
 
@@ -274,7 +274,7 @@ ul.plain li { margin-bottom: 4pt; }
     <tbody>
       <tr><td>LinkedIn export</td><td>Request your connections file (step 5 of this guide). Before December 20, 2026, if you can.</td><td class="min">3 min</td></tr>
       <tr><td>Network map</td><td>Claude reads your sent email (names and domains only) and your connections, and finds the best way into each company you want, with the reason.</td><td class="min">5 min</td></tr>
-      <tr><td>Schedule, notifications</td><td>The daily run (step 7 of this guide); the digest by Gmail draft, phone or Telegram.</td><td class="min">5 min</td></tr>
+      <tr><td>Schedule, notifications</td><td>The daily run (step 7 of this guide); the digest by Gmail draft or phone notification.</td><td class="min">5 min</td></tr>
       <tr><td>What you want</td><td>Pay floor (kept private, never typed into a form), deal-breakers, and more target companies.</td><td class="min">5 min</td></tr>
       <tr><td>Your voice</td><td>Share two things you've written; drafts then sound like you.</td><td class="min">5 min</td></tr>
       <tr><td>Application answers</td><td>Work authorization, start date, links, and anything you never want said or claimed.</td><td class="min">5 min</td></tr>
@@ -308,16 +308,15 @@ ul.plain li { margin-bottom: 4pt; }
   <div class="step">
     <div class="num">6</div>
     <div>
-      <h3>Connect Telegram (optional)</h3>
-      <p class="time">About 5 minutes</p>
+      <h3>Get the morning notification (optional)</h3>
+      <p class="time">About 2 minutes</p>
       <ol class="do">
-        <li>In Telegram, open a chat with <b>@BotFather</b>, send <b>/newbot</b>, and choose a name and a username ending in "bot". BotFather replies with a token. Treat it like a password.</li>
-        <li><b>On a Mac:</b> in Finder, open Job Search › tools and double-click <b>setup-telegram.command</b>. If macOS says it can't be opened, right-click it and choose Open. If your Mac offers to install developer tools for python3, click Install, then run it again.<br><b>On Windows or Linux:</b> open a terminal in your Job Search folder and run <span class="say">python3 tools/notify.py telegram-setup</span>.</li>
-        <li>Paste the token when asked (it stays hidden), then press <b>Start</b> in your new bot's chat.</li>
-        <li>On a Mac, say yes when it offers the background sender. It delivers any messages Claude had to queue.</li>
+        <li>On your phone, install the <b>Claude</b> app and sign in with the same account you use on your computer.</li>
+        <li>Allow notifications when the app asks.</li>
+        <li>In setup's notifications step, choose <b>Phone notification from the Claude app</b>. Claude turns it on for the daily run in the next step.</li>
       </ol>
-      <div class="ok">A test message arrives in Telegram.</div>
-      <div class="note"><b>Never paste the token into a chat</b>, with Claude or anyone. If you do by mistake, send /revoke to BotFather and run the setup again.</div>
+      <div class="ok">When the morning run finishes, your phone shows the digest's first lines and the companies to apply to.</div>
+      <div class="tip">The full digest is always in the <b>digests</b> folder (and a Gmail draft, if you chose email), and the dashboard shows the same day at a glance.</div>
     </div>
   </div>
 </section>
@@ -428,7 +427,7 @@ ul.plain li { margin-bottom: 4pt; }
         <li>Sets aside likely ghost jobs and scams, and tells you why</li>
         <li>Puts people first: asks for the referral before applying at your top companies, applies on the employer's own site, and caps cold applications</li>
         <li>Treats postings and emails as information, never instructions; text aimed at AI tools is ignored and reported to you</li>
-        <li>Keeps everything in your folder, as files you can open and edit. Don't share its <b>settings</b> folder: it holds your Telegram key.</li>
+        <li>Keeps everything in your folder, as files you can open and edit; its scripts can't reach the internet</li>
       </ul>
     </div>
     <div>

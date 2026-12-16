@@ -24,7 +24,7 @@ SETUP_PHASES = [
     ("voice", "Writing voice from your samples", "update my writing voice"),
     ("linkedin", "LinkedIn, job alerts and your network map", "set up my LinkedIn"),
     ("mode", "Co-pilot or autopilot", "change my automation mode"),
-    ("notifications", "Email, Telegram and phone alerts", "change my notifications"),
+    ("notifications", "Email and phone alerts", "change my notifications"),
     ("schedule", "Daily run scheduled", "schedule my daily job search"),
     ("first_run", "First run completed", "run my job search now"),
 ]
@@ -210,7 +210,7 @@ def demo_payload():
         "schedule": {"days": ["Mon", "Tue", "Wed", "Thu", "Fri"], "time": "07:00", "enabled": True},
         "next_run": next_run({"days": ["Mon", "Tue", "Wed", "Thu", "Fri"], "time": "07:00"}),
         "last_run": (dt.datetime.now() - dt.timedelta(hours=3)).isoformat(timespec="minutes"),
-        "notifications": {"email_digest": True, "telegram": True},
+        "notifications": {"email_digest": True, "push": True},
         "setup": [{"key": k, "label": lab, "say": say, "done": k not in ("first_run",)} for k, lab, say in SETUP_PHASES],
         "rows": rows, "runs": [],
         "today": {"date": today.isoformat(), "apply": [

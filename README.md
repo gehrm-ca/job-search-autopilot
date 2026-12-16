@@ -8,7 +8,7 @@ Then it runs itself in Claude: it finds roles that fit, confirms them and screen
 
 **Private by design:** everything stays in a folder on your computer. No server, no telemetry, and nothing is sent for you: every note and email is a draft you send yourself.
 
-**Easy to check, not just to trust.** The scripts can reach one place on the internet, your own Telegram bot, and a test fails the build if that ever widens. Every change runs CodeQL, Bandit and Cisco's open-source skill scanner, plus a set of job postings and emails written to trick an AI into sending your data. Releases are signed, so `gh attestation verify` shows a zip was built from this code. After install, "check my safety" confirms your tools match the release and lists everything that has left your computer. See [SECURITY.md](SECURITY.md).
+**Easy to check, not just to trust.** None of the plugin's scripts can reach the internet, and a test fails the build if one ever could. Every change runs CodeQL, Bandit and Cisco's open-source skill scanner, plus a set of job postings and emails written to trick an AI into sending your data. Releases are signed, so `gh attestation verify` shows a zip was built from this code. After install, "check my safety" confirms your tools match the release and lists everything that has left your computer. See [SECURITY.md](SECURITY.md).
 
 This repository is a Claude plugin marketplace with one plugin: [`plugins/job-search-autopilot`](plugins/job-search-autopilot). Its [README](plugins/job-search-autopilot/README.md) is the user guide.
 
@@ -32,7 +32,7 @@ After installing (below), say **"show me with sample data"**. In under a minute 
 
 ### What you see each morning
 
-The digest arrives by email, Telegram or phone notification, and the dashboard (a single offline page in your folder) shows the same day at a glance. Sample data:
+The digest arrives as an email draft or a phone notification from the Claude app, and the dashboard (a single offline page in your folder) shows the same day at a glance. Sample data:
 
 <img alt="The dashboard's Today view with sample data: four roles worth applying to, each with fit, who you know there and its tailored package, plus this week's numbers and upcoming interviews." src="guide/dashboard-crop.png" width="820">
 
