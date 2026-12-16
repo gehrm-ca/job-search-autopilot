@@ -397,7 +397,7 @@ def test_a_quiet_search_hides_the_current_employer_on_the_proof_page(ws):
     shutil.copy(PROFILE / "proof.md", ws.path("profile/proof/proof.md"))
     ws.set_config(situation={"quiet_search": {"enabled": True, "current_employer": "Cedarline Credit"}})
     out = ws.run("proof", "build", "--no-pdf", check=0).stdout
-    assert "shown as 'a consumer card lender'" in out
+    assert "employer's name is replaced" in out and "Cedarline" not in out
     page = ws.path("profile/proof/index.html").read_text()
     assert "Cedarline" not in page and "a consumer card lender" in page
     assert ws.run("proof", "check").returncode == 0
