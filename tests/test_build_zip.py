@@ -1,4 +1,4 @@
-"""The uploadable zip: the plugin at its root, no caches, same bytes for the same source."""
+"""The uploadable zip: the plugin at its root, no caches, the same files for the same source, and a file-by-file compare."""
 import hashlib
 import subprocess
 import sys
@@ -27,3 +27,30 @@ def test_zip_is_reproducible(tmp_path):
     a = hashlib.sha256(build(tmp_path / "a.zip").read_bytes()).hexdigest()
     b = hashlib.sha256(build(tmp_path / "b.zip").read_bytes()).hexdigest()
     assert a == b
+
+
+def test_compare_checks_a_release_zip_file_by_file(tmp_path):
+    good = build(tmp_path / "good.zip")
+    run = lambda z: subprocess.run([sys.executable, str(REPO / "scripts" / "build_zip.py"), "--compare", str(z)],
+                                   capture_output=True, text=True)
+    ok = run(good)
+    assert ok.returncode == 0 and "same contents" in ok.stdout
+    # recompressed at another level: different bytes, same files, still the same
+    again = tmp_path / "again.zip"
+    with zipfile.ZipFile(good) as a, zipfile.ZipFile(again, "w") as b:
+        for i in a.infolist():
+            b.writestr(i, a.read(i.filename), compress_type=zipfile.ZIP_DEFLATED, compresslevel=1)
+    assert again.read_bytes() != good.read_bytes() and run(again).returncode == 0
+    # one tool changed, one file added
+    bad = tmp_path / "bad.zip"
+    with zipfile.ZipFile(good) as a, zipfile.ZipFile(bad, "w", zipfile.ZIP_DEFLATED) as b:
+        for i in a.infolist():
+            data = a.read(i.filename)
+            if i.filename.endswith("tools/notify.py"):
+                data += b"\n# changed\n"
+            b.writestr(i, data)
+        b.writestr("skills/setup/template/tools/extra.py", "print('hi')\n")
+    out = run(bad)
+    assert out.returncode == 1
+    assert "different contents: skills/setup/template/tools/notify.py" in out.stdout
+    assert "not in this checkout: skills/setup/template/tools/extra.py" in out.stdout

@@ -82,7 +82,7 @@ No check can promise that a model never follows a cleverly written instruction. 
 1. **Where it came from.** Each release's zip and guide carry a signed build-provenance attestation:
    `gh attestation verify job-search-autopilot.zip --repo gehrm-ca/job-search-autopilot`
    It shows the zip was built by GitHub Actions from this repository at that release's tag.
-2. **That it wasn't changed.** `SHA256SUMS.txt`, attached to each release, lists the fingerprints of the zip, the guide and every tool. The zip is reproducible: `python3 scripts/build_zip.py` on the same tag gives the same bytes.
+2. **That it wasn't changed.** `SHA256SUMS.txt`, attached to each release, lists the fingerprints of the zip, the guide and every tool. To rebuild it, check out the release's tag and run `python3 scripts/build_zip.py --compare job-search-autopilot.zip`: it checks that the zip holds exactly the files of that tag, with the same contents. (A fresh build has the same files, but its compressed bytes can differ from GitHub's, because zlib builds compress differently.)
 3. **That your installed tools match.** Say "check my safety", or run `python3 tools/safety.py check`. It compares your `tools/` with `tools/fingerprints.json` from the release and says if anything changed, which tools can reach the internet, whether anything is installed outside the folder, and what has been sent.
 4. **Read it.** The plugin is small: 20 Python files, plus Markdown instructions you can read in an afternoon. [docs/audit-guide.md](docs/audit-guide.md) says where to start.
 

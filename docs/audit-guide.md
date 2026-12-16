@@ -38,7 +38,7 @@ Places worth a close read: `apply/SKILL.md` (the autopilot rules), `outreach/ref
 ## 4. The release (10 minutes)
 
 - `gh attestation verify job-search-autopilot.zip --repo gehrm-ca/job-search-autopilot` on a downloaded release.
-- Compare `sha256sum` of the zip with the release's `SHA256SUMS.txt`, and rebuild the zip from the tag (`python3 scripts/build_zip.py`) to compare bytes.
+- Compare `sha256sum` of the zip with the release's `SHA256SUMS.txt`, then check out the tag and run `python3 scripts/build_zip.py --compare job-search-autopilot.zip` to check the zip holds exactly that tag's files (compressed bytes can differ between zlib builds, so compare files, not the zip's own hash).
 - Read `.github/workflows/`: every action pinned to a commit; the release job's permissions limited to what it needs.
 
 ## Reporting

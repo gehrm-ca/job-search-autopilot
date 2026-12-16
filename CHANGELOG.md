@@ -15,6 +15,7 @@ Easy to check, not just to trust. People are rightly wary of AI plugins that rea
 - **The Telegram background job is opt-in:** off by default, added only with `notify.py install-agent --yes`, and listed by "check my safety". The Telegram call checks its address before every request.
 - **SECURITY.md** (what it can do, where data goes, how to report a problem, how to check a release) and `docs/audit-guide.md` (a two-hour review for someone technical). The Gmail notes no longer say the connector can't send: on many accounts it can, so setup now blocks it instead.
 - New config block: `safety`. Tests 269 → 295.
+- After release (repository only, nothing to update): `scripts/build_zip.py --compare` checks a release zip file by file against a checkout of its tag. SECURITY.md said a rebuild gives the same bytes; it gives the same files, but zlib builds compress differently.
 
 ## 1.7.0 (2026-12-14)
 
