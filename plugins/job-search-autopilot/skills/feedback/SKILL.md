@@ -1,6 +1,7 @@
 ---
 name: feedback
 description: Sends a short, private bug report, suggestion or question about Job Search Autopilot to whoever maintains the user's copy. Gathers the plugin version, settings in outline and health-check findings, strips personal details, shows the report for approval, then drafts an email or gives a GitHub issue link. Also builds a counts-only outcome card for a pilot. Use when the user says "send feedback", "report a bug", "report a problem", "something's broken", "this didn't work", "I have an idea for the plugin", "suggest a feature", "tell the developer", "share my outcome card" or "how did the pilot go?".
+license: MIT
 ---
 
 # Send feedback

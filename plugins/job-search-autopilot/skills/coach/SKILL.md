@@ -1,6 +1,7 @@
 ---
 name: coach
 description: The Coach for Job Search Autopilot. Finds the one stage where the user's search leaks most (finding roles, applying, hearing back, screens, interviews, offers) from their own tracker, compares it with a sourced reference, names the levers that move that stage, runs one small experiment at a time with the user's yes, and writes a short monthly coach's note. Use when the user says "coach me", "where is my search stuck?", "why am I not getting interviews?", "why am I not getting offers?", "what should I change?", "how did the experiment go?", or when the daily run says the coach's note is due.
+license: MIT
 ---
 
 # Coach

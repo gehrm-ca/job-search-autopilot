@@ -1,6 +1,7 @@
 ---
 name: outreach
 description: Maps who can get the user into each target company (LinkedIn export, sent email, former employers, schools, people they name) and drafts referral, intro, catch-up and reconnect asks, recruiter and hiring-manager messages, follow-ups, thank-yous, speed-up and withdrawal notes in the user's own voice for Job Search Autopilot. Notes are always drafts the user sends; nothing is sent automatically. Use when the user says "who do I know at <company>?", "build my network map", "who's my best way in", "ask <name> for a referral", "draft a note to <name>", "follow up with <recruiter>", "write a thank-you to <interviewer>", "reply to <name>", "ask for feedback", "Owen's a close friend", or when the daily run drafts the day's asks and notes.
+license: MIT
 ---
 
 # Outreach

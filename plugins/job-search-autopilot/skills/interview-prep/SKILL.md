@@ -1,6 +1,7 @@
 ---
 name: interview-prep
 description: Interview preparation for Job Search Autopilot - builds a company prep sheet (a one-page overview, role summary and interview process up front, from fresh, dated sources) and a round guide for each interview (walk-in card, who you're meeting, pitch, stories, likely questions, the setups the round needs such as a segment grid, the depth ladder or a How line, drills, and questions to ask tailored to the role, the team and each interviewer), runs scored mock drills, debriefs after each call (a 60-second version counts), and drafts the thank-you. Use when the user says "I have an interview with <company>", "prep me for <company>", "who am I meeting?", "drill me", "mock interview", "debrief <company>", "quick debrief", answers the digest's three debrief questions, asks for a thank-you note, or when the daily run finds an interview coming up.
+license: MIT
 ---
 
 # Interview prep

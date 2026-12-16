@@ -1,6 +1,7 @@
 ---
 name: dashboard
 description: Shows and updates the Job Search Autopilot tracker and dashboard - rebuilds dashboard.html (today's queue, pipeline board, applications table, charts of applications per week, funnel and response rate by channel, setup progress), answers questions about the search from the tracker, logs news the user reports, and exports the tracker to Excel. Use when the user says "show my dashboard", "how is my search going?", "what's in my pipeline?", "I heard back from <company>", "I got rejected by <company>", "I applied to <company> myself", "mark <company> as ghosted", "export my tracker", or asks for job search stats.
+license: MIT
 ---
 
 # Dashboard and tracker

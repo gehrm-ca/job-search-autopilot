@@ -1,6 +1,7 @@
 ---
 name: offer
 description: The offer stage for Job Search Autopilot - records each offer in data/offers.csv, lists what still needs to be in writing, compares offers side by side (base, bonus, equity after a discount, sign-on, first-year and four-year value against the user's floors), drafts the ask for more time, notes asking other companies to speed up, one counter, a decision memo, and the wind-down notes after accepting. Use when the user says "I got an offer", "compare my offers", "help me negotiate", "draft a counter", "ask for more time", "speed up my other interviews", "help me decide", "I accepted", or when the daily run finds an offer.
+license: MIT
 ---
 
 # Offer stage

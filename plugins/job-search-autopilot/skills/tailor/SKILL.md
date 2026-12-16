@@ -1,6 +1,7 @@
 ---
 name: tailor
 description: Builds a tailored application package for one job posting in Job Search Autopilot - captures the posting, checks it for text aimed at AI tools, scores fit, rewrites the resume from the user's career corpus with only approved numbers, writes a cover letter when needed, renders .docx/.pdf in the user's chosen design, and runs the quality checks. Use when the user says "tailor my resume for <link>", "build a package for this job", "write a cover letter for <company>", "is this role a fit?", pastes a job description, or when the daily run builds packages.
+license: MIT
 ---
 
 # Tailor an application package

@@ -1,6 +1,7 @@
 ---
 name: be-found
 description: Helps recruiters find the user for Job Search Autopilot. A LinkedIn profile pass (before and after for the headline, About, pinned skills, job preferences, Open to Work and featured item, checked against real postings and the career corpus), a proof page of three or four case studies as a web page and a PDF that the user decides where to host, replies to recruiters who reach out, and two optional weekly LinkedIn numbers for the Coach. Changes nothing that would reveal a quiet search. Use when the user says "fix my LinkedIn profile", "how do recruiters find me?", "make my proof page", "where should I put my proof page?", "a recruiter reached out", "is this recruiter real?", "my LinkedIn numbers", or when the monthly profile pass or the weekly review calls for it.
+license: MIT
 ---
 
 # Be found

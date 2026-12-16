@@ -68,7 +68,10 @@ No check can promise that a model never follows a cleverly written instruction. 
 - **Tests**, including `tests/test_security.py` and the prompt-injection set, on Python 3.9 and 3.12.
 - **CodeQL**, GitHub's code scanner (results under Security, Code scanning).
 - **Bandit**, a Python security linter: any medium or high finding fails the build. As of 1.7.1: none (its one earlier high finding, literal invisible characters in `checks.py`, was rewritten as escape codes).
-- **Cisco's open-source skill scanner** (`cisco-ai-skill-scanner`, pinned) on the skills: a high or critical finding fails the build; the report is kept with each run.
+- **Cisco's open-source skill scanner** (`cisco-ai-skill-scanner`, pinned) on the skills: a high or critical finding fails the build; the full report is printed in each run's summary. As of 1.7.1: 12 of 12 skills safe, no critical or high findings. What it still lists, and why:
+  - *Medium, network requests in `notify.py`*: the one tool allowed to send, only to your own Telegram bot (above).
+  - *Medium, a hidden-file pattern in `common.py`*: it lists the tool's own dated backups (`resume.2026-12-01.md`), not hidden files.
+  - *Low, `.keep` files*: empty markers so the template's empty folders exist after copying.
 - Every GitHub Action is pinned to a commit, and Dependabot proposes updates as pull requests.
 
 ## Check a release yourself

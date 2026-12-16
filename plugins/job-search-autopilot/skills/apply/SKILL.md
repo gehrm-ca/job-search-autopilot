@@ -1,6 +1,7 @@
 ---
 name: apply
 description: Fills in and (when allowed) submits a job application for Job Search Autopilot from a ready package - opens the posting in the browser, fills fields from the user's application answers, uploads the tailored resume and cover letter, answers screening questions truthfully from their files, then stops at Submit in co-pilot mode or submits within the autopilot rules. Use when the user says "apply to <company>", "apply to 1 and 3", "submit all", "submit it", "fill in the application", or when the daily run reaches its autopilot step.
+license: MIT
 ---
 
 # Apply

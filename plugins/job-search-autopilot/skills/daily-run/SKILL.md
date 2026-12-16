@@ -1,6 +1,7 @@
 ---
 name: daily-run
 description: The daily job search run for Job Search Autopilot. Syncs application status from Gmail, keeps any offer at the top, builds prep guides for interviews coming up, finds new roles (job-alert emails, target company career pages, Google Jobs, web search, optional LinkedIn hiring posts), confirms each at the employer's own site, screens out likely ghost jobs and scams, scores them for fit and access, holds top-company packages briefly for a referral ask, builds tailored resume packages for the best ones, drafts notes to people who can help, submits applications in autopilot mode, and delivers a short digest by email, Telegram and phone, then refreshes the tracker and dashboard. Use when a scheduled task asks for the daily job search run, or when the user says "run my job search now", "find me jobs", "any new roles today?", or "do today's run".
+license: MIT
 ---
 
 # Daily run

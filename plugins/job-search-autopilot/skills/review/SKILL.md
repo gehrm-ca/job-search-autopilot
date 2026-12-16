@@ -1,6 +1,7 @@
 ---
 name: review
 description: The week-one review for Job Search Autopilot, the monthly "what's working" look, and a tune-up any time after. Reads what the search did (roles found, shortlisted and skipped, packages built and sent, replies, which kinds of application got answers, edits to drafts, pace, plan usage) and adjusts criteria, thresholds, run size, sources, weekly targets and co-pilot or autopilot with the user, about 10 minutes. Use when the user says "review my first week", "week-one review", "review my job search", "tune my search", "how is my search going", "what's working in my search?", "why am I not getting matches", "I'm burned out", "take a light week", "N jobs a week", or when the digest or a scheduled reminder says a review is due.
+license: MIT
 ---
 
 # Review and tune the search
