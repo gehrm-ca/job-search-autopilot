@@ -54,7 +54,7 @@ jobs:
           cat skill-scan.md
           uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
             plugins/job-search-autopilot/skills --recursive --format summary --fail-on-severity high
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: skill-scan-report
