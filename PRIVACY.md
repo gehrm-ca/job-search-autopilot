@@ -11,3 +11,5 @@ Job Search Autopilot is a set of instructions and small scripts that run inside 
 - **Secrets.** The Telegram bot token is typed into a local script and stored in `settings/telegram.json` with owner-only permissions. It never goes into a chat.
 - **No telemetry.** The plugin never reports usage. The only way feedback reaches a maintainer is "send feedback", which builds a report with names, contact details, links, folder paths, contacts and tracked companies removed, shows it to the user, and sends nothing without their yes (a Gmail draft they send, or an issue they paste).
 - **This repository** contains no user data. Its examples are a made-up person, and a scrub check in CI keeps private terms out.
+
+What the code can do, how that is enforced, and how to check a release or your installed tools yourself: [SECURITY.md](SECURITY.md).

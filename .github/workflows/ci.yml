@@ -18,8 +18,8 @@ jobs:
         # 3.9 is the oldest Python setup supports; uv installs it on runners that no longer ship it.
         python: ["3.9", "3.12"]
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - name: Python ${{ matrix.python }} with the test dependencies
         run: |
           uv venv --python "${{ matrix.python }}" "$RUNNER_TEMP/venv"
@@ -29,11 +29,13 @@ jobs:
         run: python scripts/scrub.py
       - name: Versions agree
         run: python scripts/check_versions.py
+      - name: Tool fingerprints are current
+        run: python scripts/build_manifest.py --check
       - name: Tests
         run: python --version && python -m pytest -q
       - name: Build the zip
         run: python scripts/build_zip.py
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: matrix.python == '3.12'
         with:
           name: job-search-autopilot-zip

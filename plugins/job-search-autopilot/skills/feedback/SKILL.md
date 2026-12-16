@@ -32,7 +32,7 @@ Show the report in full and ask: "Send this as it is, change something, or keep 
 ## 4. Deliver it
 
 - **Where it goes.** `support.email` in `settings/config.json` is the maintainer's address. If it's empty, ask once: "Who should get this: the person who shared the plugin with you (their email), or a GitHub issue?" Save an email answer to `support.email` (read-modify-write) so they aren't asked again.
-- **By email:** with the Gmail connector, create a draft to that address, subject `Job Search Autopilot feedback: <six-word summary>`, the report as the body, and give them the draft link to review and send. The connector creates drafts only; it can't send. Without Gmail, give them the subject and body in a code block to paste into their email.
+- **By email:** with the Gmail connector, create a draft to that address, subject `Job Search Autopilot feedback: <six-word summary>`, the report as the body, and give them the draft link to review and send. Log it: `python3 tools/safety.py record --channel feedback --to "your Gmail drafts" --what "feedback report"`. The plugin never sends it: Gmail sending should be Blocked in the connector's tool permissions (setup's safety step). Without Gmail, give them the subject and body in a code block to paste into their email.
 - **By GitHub issue:** give them `support.issues_url` and the report in a code block, and tell them to choose "Bug report" or "Idea" and paste it. Never put report text in a link's address.
 
 End with one line: where the report is saved, and that it holds no personal details.

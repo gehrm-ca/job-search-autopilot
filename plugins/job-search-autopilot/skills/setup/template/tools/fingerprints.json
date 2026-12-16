@@ -1,0 +1,29 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "build_dashboard.py": "53713154a1fe67d0826003f63d665083997fb549581474747b627dd35b24a01c",
+  "build_docs.py": "50d0a56427053debb2a3ce9330f54f460ec10bb46e3906e3423e660d217bd749",
+  "build_guide.py": "c87c0e28201bdb295a7ad8e95097e2dd42dd73ca6b4747f1ca109564dea2cbbe",
+  "checks.py": "fa62cd609b0bd526e8bef0a26a5d5a540248afa7de061076bb802be5d98e5aaf",
+  "coach.py": "743412f98439426b2bfbc4ee10817ecaeea50f6b0124af719cac4c6268762a55",
+  "coach_benchmarks.json": "5d4f71b0d19fd0276e494bf256f01bd9bd4b1a450f72bb9a7b36e27803940cd4",
+  "common.py": "2ea18bf707c45944c904548c63a5821924fc1495b41bf4cc9c2f52a34e4709b1",
+  "dashboard_template.html": "c3f900fa408c959ebfc816f9b9a50a02132e6940611cf05d11752e54acf98302",
+  "doctor.py": "4e91f3615fb473a619a307caab6b75028efa778b8391d5f4d29ad617cf103647",
+  "feedback.py": "0ac1ce4e65ae8a3efdcd8380c60bbc3f81a5bbeddf1039ee3024703cce4737b7",
+  "insights.py": "8d63538ba2abb3dc596adb1c4b17127a6288109fd3b38968aa8dd07e5c55df92",
+  "match_connections.py": "73023911a66d36a9fed187ae074e258a3872d374323ca5e789c8ffb48af71622",
+  "notify.py": "c8f3624c28f53dfcbb7f39bcae917f5a2469f258f5f6c4c312b92d6e9f4b01a1",
+  "offer_compare.py": "5e69800e5a997335f7b365bdb69a5c6554c041f31af9793278ea3ea9c1a2479c",
+  "paths.py": "80c136654fbca5a089f3503a405dcc1869ef7371b042a2875dc7ecdce186675a",
+  "proof.py": "87dc51a32e8c60a72385238efbe388a21863d9e924f14d3a04036f4132588f5e",
+  "quickstart.py": "aa8ae28f1a4cdb15a9017b08992b0f016fc9e4f75302b0e797e400afdd7b59b5",
+  "render_digest.py": "47bf728262aa31afca46f1dcc0b7f0d70b22d3877e106fa28ed964d87c1a7894",
+  "review.py": "46a89347da3ec81ba2a790b3ecbb2786d16698e61d45db246e21cd7daa6d0b73",
+  "run_plan.py": "ab9fab94b45d721d022fb1f103c352c41f6f6ba3cbfa46258961918fd5dbdabc",
+  "safety.py": "48d0bdff537bb0263c84287de0d3bc733958abe2f256aa0d3c5e6fcef6aaaa43",
+  "setup-telegram.command": "4d07255fbc8aff048daf482995cd230de89285f5697f19691c1e904386c5024e",
+  "tracker.py": "c69ce3c4db6710c13ae330b3f4874b1674475a3c8e91e7a23c00e2c60869f730"
+ },
+ "version": "1.7.1"
+}

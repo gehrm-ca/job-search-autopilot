@@ -136,6 +136,24 @@ def main(argv):
             'drop Connections.csv in inbox, say "process my inbox"' if code else "")
     except Exception:
         pass
+    try:                                   # 1.7.1: safety (tools/safety.py)
+        import safety
+        c = safety.check()
+        f = c["fingerprints"]
+        problems = [x for x in (
+            "tools differ from the release" if (f.get("changed") or f.get("missing")) else "",
+            "a tool other than notify.py can reach the internet" if [n for n in c["network_files"] if n != "notify.py"] else "",
+            "a Telegram token sits outside settings" if c["stray_secrets"] else "") if x]
+        if problems:
+            add("fail", "Safety", "; ".join(problems), 'say "check my safety"')
+        elif c["gmail_send_blocked"] is not True and not c["local_only"]:
+            add("warn", "Safety", "tools match the release; Gmail's send tool isn't confirmed Blocked",
+                'say "check my safety" (two clicks in Customize, Connectors)')
+        else:
+            add("ok", "Safety", "tools match the release; only Telegram can be reached; Gmail can't send"
+                + ("; a background job is installed" if c["background_job"] else ""))
+    except Exception:
+        pass
     try:                                   # 1.7: the network map (tools/paths.py)
         import paths
         if not paths.NETWORK.exists():

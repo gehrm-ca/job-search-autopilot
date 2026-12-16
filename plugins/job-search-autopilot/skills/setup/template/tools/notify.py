@@ -6,7 +6,8 @@
   python3 tools/notify.py telegram <file.md | ->     send a message (a digest is shortened automatically);
                                                      if the network blocks Telegram, it is queued in outbox/telegram/
   python3 tools/notify.py flush                      send everything waiting in outbox/telegram/
-  python3 tools/notify.py install-agent              macOS: flush the outbox every 10 minutes in the background
+  python3 tools/notify.py install-agent [--yes]      macOS: flush the outbox every 10 minutes in the background
+                                                     (says what it adds; adds it only with --yes)
   python3 tools/notify.py uninstall-agent            macOS: remove that background job
   python3 tools/notify.py render <digest.md>         print the Telegram version of a digest
 
@@ -37,10 +38,14 @@ def creds():
 
 
 def call(token, method, payload=None, timeout=20):
+    # The only network call in the plugin: Telegram's API, over https, to the user's own bot.
+    if not re.fullmatch(r"\d{5,}:[\w-]{20,}", token or "") or not re.fullmatch(r"[A-Za-z]+", method or ""):
+        raise ValueError("refusing a malformed Telegram request")
     url = API.format(token=token, method=method)
+    assert url.startswith("https://api.telegram.org/bot")
     data = json.dumps(payload).encode() if payload is not None else None
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec B310: fixed https address, checked just above
         return json.loads(r.read().decode())
 
 
@@ -76,8 +81,24 @@ def render(md: str, keep_code: bool = True) -> str:
     return text
 
 
+def local_only() -> bool:
+    return bool((load_config().get("safety") or {}).get("local_only"))
+
+
+def log_sent(what: str) -> None:
+    """Every message that leaves goes in the outbound log (tools/safety.py log): when, where, a label; never the text."""
+    try:
+        from safety import record
+        record("telegram", "your Telegram bot", what)
+    except Exception:
+        pass
+
+
 def send_text(text: str) -> str:
     """Returns "ok", "network" (could not reach Telegram: queue and retry later) or "rejected" (bad token or chat)."""
+    if local_only():
+        print("Local-only mode is on (settings/config.json, safety.local_only): nothing is sent to Telegram.")
+        return "local"
     c = creds()
     try:
         r = call(c["bot_token"], "sendMessage", {"chat_id": c["chat_id"], "text": text,
@@ -113,8 +134,11 @@ def cmd_send(src: str):
     text = quiet_text() or text
     res = send_text(text)
     if res == "ok":
+        log_sent("daily digest" if src.endswith(".md") else "message")
         print("sent to Telegram")
         return 0
+    if res == "local":
+        return 5
     if res == "rejected":
         return 4
     p = queue(text)
@@ -133,6 +157,7 @@ def cmd_flush():
     for p in pending:
         if send_text(p.read_text(encoding="utf-8")) == "ok":
             os.replace(p, SENT / p.name); sent += 1
+            log_sent("queued message")
         else:
             break
     print(f"sent {sent} of {len(pending)} queued message(s)")
@@ -140,6 +165,8 @@ def cmd_flush():
 
 
 def cmd_setup():
+    if local_only():
+        sys.exit("Local-only mode is on (safety.local_only in settings/config.json): Telegram stays off.")
     print("Telegram setup for Job Search Autopilot\n")
     print("1. In Telegram, open a chat with @BotFather, send /newbot and follow the prompts.")
     print("2. BotFather replies with a token like 123456789:ABC... Paste it below (it will not be shown).\n")
@@ -185,6 +212,8 @@ def cmd_setup():
     cfg.setdefault("notifications", {})["telegram"] = True
     save_config(cfg)
     ok = send_text("Job Search Autopilot is connected. Your daily digest will arrive here.") == "ok"
+    if ok:
+        log_sent("setup test message")
     print("\nDone. A test message was sent." if ok else "\nSaved, but the test message failed; try `notify.py telegram-test`.")
     return 0
 
@@ -203,9 +232,17 @@ def plist(python, script):
 """
 
 
-def cmd_install_agent():
+def cmd_install_agent(argv=()):
+    if local_only():
+        sys.exit("Local-only mode is on: no background sender.")
     if sys.platform != "darwin":
         sys.exit("The background sender is macOS-only. On other systems run `notify.py flush` on a schedule.")
+    if "--yes" not in argv:
+        print("This adds a small background job to your Mac (~/Library/LaunchAgents/" + LABEL + ".plist) that runs\n"
+              "`python3 tools/notify.py flush` every 10 minutes, so queued Telegram messages go out. It sends nothing else\n"
+              "and is the only thing the plugin installs outside your job-search folder. Remove it any time with\n"
+              "`python3 tools/notify.py uninstall-agent`. To add it, run: python3 tools/notify.py install-agent --yes")
+        return 2
     dest = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(plist(sys.executable, Path(__file__).resolve()), encoding="utf-8")
@@ -234,6 +271,8 @@ def main(argv):
         return cmd_setup()
     if cmd == "telegram-test":
         ok = send_text("Test from Job Search Autopilot: notifications work.") == "ok"
+        if ok:
+            log_sent("test message")
         print("sent" if ok else "failed (see the message above)")
         return 0 if ok else 3
     if cmd == "telegram" and len(argv) > 2:
@@ -241,7 +280,7 @@ def main(argv):
     if cmd == "flush":
         return cmd_flush()
     if cmd == "install-agent":
-        return cmd_install_agent()
+        return cmd_install_agent(argv)
     if cmd == "uninstall-agent":
         return cmd_uninstall_agent()
     if cmd == "render" and len(argv) > 2:

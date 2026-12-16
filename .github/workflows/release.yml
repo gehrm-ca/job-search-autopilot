@@ -2,13 +2,17 @@ name: Release
 
 # Publish a release on GitHub (Releases > Draft a new release, tag vX.Y.Z on main, or `gh release create vX.Y.Z`).
 # This workflow then checks the versions against the tag, runs the tests, and attaches the plugin zip and the
-# setup guide, with release notes taken from CHANGELOG.md.
+# setup guide, with release notes taken from CHANGELOG.md. It also signs a build-provenance attestation for both
+# (anyone can check one with: gh attestation verify <file> --repo gehrm-ca/job-search-autopilot) and attaches
+# SHA256SUMS.txt with their fingerprints and the tools' fingerprints.
 on:
   release:
     types: [published]
 
 permissions:
   contents: write
+  id-token: write        # to sign the attestation (Sigstore, keyless)
+  attestations: write
 
 jobs:
   assets:
@@ -17,10 +21,10 @@ jobs:
       TAG: ${{ github.event.release.tag_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.release.tag_name }}
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
       - name: Install test dependencies
@@ -31,14 +35,29 @@ jobs:
         run: python scripts/scrub.py
       - name: Tests
         run: python -m pytest -q
+      - name: Tool fingerprints are current
+        run: python scripts/build_manifest.py --check
       - name: Build the zip
         run: python scripts/build_zip.py
+      - name: Fingerprints
+        run: |
+          cp "docs/Job Search Autopilot - Setup Guide.pdf" dist/
+          (cd dist && sha256sum job-search-autopilot.zip "Job Search Autopilot - Setup Guide.pdf") > dist/SHA256SUMS.txt
+          python -c "import json; m=json.load(open('plugins/job-search-autopilot/skills/setup/template/tools/fingerprints.json')); print('\n'.join(f'{v}  tools/{k}' for k, v in sorted(m['files'].items())))" >> dist/SHA256SUMS.txt
+          cat dist/SHA256SUMS.txt
+      - name: Sign a build-provenance attestation
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: |
+            dist/job-search-autopilot.zip
+            dist/Job Search Autopilot - Setup Guide.pdf
       - name: Release notes from the changelog
         run: |
           v="${TAG#v}"
           awk -v v="$v" '$0 ~ "^## \\[?"v {f=1; next} /^## / && f {exit} f' CHANGELOG.md > release-notes.md
           printf '\n**Install or update:** Customize > Plugins > Add marketplace > `gehrm-ca/job-search-autopilot` (or click Update on it). Or upload `job-search-autopilot.zip` with Add > Upload plugin. The setup guide is attached.\n' >> release-notes.md
+          printf '\n**Check this release:** `gh attestation verify job-search-autopilot.zip --repo gehrm-ca/job-search-autopilot` shows it was built by GitHub Actions from this repository at %s. `SHA256SUMS.txt` lists the fingerprints of the zip, the guide and every tool; after install, say "check my safety" to compare your tools with them. See SECURITY.md.\n' "$TAG" >> release-notes.md
       - name: Attach the zip and the guide
         run: |
-          gh release upload "$TAG" dist/job-search-autopilot.zip "docs/Job Search Autopilot - Setup Guide.pdf" --clobber
+          gh release upload "$TAG" dist/job-search-autopilot.zip "docs/Job Search Autopilot - Setup Guide.pdf" dist/SHA256SUMS.txt --clobber
           gh release edit "$TAG" --title "Job Search Autopilot $TAG" --notes-file release-notes.md

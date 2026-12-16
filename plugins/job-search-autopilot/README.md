@@ -106,7 +106,8 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 
 - **Runs** small Python scripts in your job-search folder (`tools/`, standard library plus python-docx for resumes). Optional: LibreOffice for PDF copies of resumes, and your own Chrome, Edge or LibreOffice to turn the proof page into a PDF (a local file only, with Chrome's background networking turned off).
 - **Reads**, through connectors you turn on: Gmail (read, and drafts it never sends), Google Calendar (optional), and a browser for job pages and LinkedIn (read-only, within a small page budget). Claude's own web search and fetch read job postings and company pages.
-- **Sends** a message to your own Telegram bot, only if you set Telegram up (`tools/notify.py`, to api.telegram.org). In autopilot, applications go to employers' own forms within your limits. Nothing else leaves your computer: no server, no telemetry, and every note and email is a draft you send yourself.
+- **Sends** a message to your own Telegram bot, only if you set Telegram up (`tools/notify.py`, to api.telegram.org). In autopilot, applications go to employers' own forms within your limits. Nothing else leaves your computer: no server, no telemetry, and every note and email is a draft you send yourself. What Claude reads to do the work is processed by Anthropic, like any Claude conversation.
+- **Check it yourself:** say "check my safety". It confirms your tools match the release's fingerprints, shows which can reach the internet (only the Telegram sender) and anything installed outside the folder, and lists everything that has left your computer. Set Gmail's send tool to Blocked in Claude (Customize, Connectors, Gmail, tool permissions) and nothing can be emailed even by mistake; setup asks you to. Local-only mode turns off Telegram, autopilot, Gmail drafts and publishing. More in [SECURITY.md](https://github.com/gehrm-ca/job-search-autopilot/blob/main/SECURITY.md).
 
 ## When setup gets stuck
 
@@ -154,6 +155,7 @@ The setup skill copies a workspace template (folders, starter files and the scri
 | `tools/paths.py` | The network map (`data/network.csv`) from your LinkedIn export, sent email, employers, schools and the people you name; the best way into each company; today's asks, nudges, reconnects and conversations started |
 | `tools/quickstart.py` | The ten-minute start: your resume's numbers in one confirmation, then one short setup step a day |
 | `tools/proof.py` | Builds the proof page (a self-contained web page and a PDF) from your case studies |
+| `tools/safety.py` | "Check my safety": your tools against the release's fingerprints, what can reach the internet, anything outside the folder, and the log of what has left your computer |
 | `tools/coach.py` | The Coach's numbers: the stage funnel, the bottleneck against a sourced reference, levers, and experiments that undo themselves |
 | `tools/render_digest.py` | The digest as email-ready HTML |
 | `tools/build_dashboard.py` | Builds `dashboard.html` (`--demo` builds a preview with made-up data) |
@@ -167,4 +169,4 @@ The setup skill copies a workspace template (folders, starter files and the scri
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.7.0.
+Version 1.7.1.

@@ -114,7 +114,7 @@ The digest's last line (above the drafts) names what can be done today, built fr
 
 ## Delivery
 
-- **Email:** `python3 tools/render_digest.py digests/<date>.md` writes the HTML version; use it as the body of the Gmail draft when the Gmail tool accepts HTML, otherwise the Markdown. The email stays a draft unless the user chose otherwise in setup.
+- **Email** (not in local-only mode): log the draft with `python3 tools/safety.py record --channel gmail-draft --to "your Gmail drafts" --what "daily digest"`. `python3 tools/render_digest.py digests/<date>.md` writes the HTML version; use it as the body of the Gmail draft when the Gmail tool accepts HTML, otherwise the Markdown. The email stays a draft unless the user chose otherwise in setup.
 - **Quiet search** (`situation.quiet_search.enabled`): `tools/notify.py` sends only the generic line, and the run's final message (which a phone shows) is that generic line too. The full digest stays in the folder and the dashboard.
 
 Check first: `python3 tools/checks.py digest digests/<date>.md`. Over the limit: shorten the fit and access lines to one line each and move detail to the dashboard; never cut a posting link, a drafted note, or an interview.

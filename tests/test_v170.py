@@ -304,7 +304,9 @@ def test_the_rest_of_setup_arrives_one_short_step_a_day(blank_ws, monkeypatch):
     assert "Setup is done" in blank_ws.run("quickstart", "next", check=0).stdout     # the full interview: nothing here
     blank_ws.set_config(quick_start={"on": True})
     steps = json.loads(blank_ws.run("quickstart", "status", "--json", check=0).stdout)
-    assert steps[0]["key"] == "linkedin_export" and all(s["minutes"] <= 5 for s in steps) and len(steps) == 10
+    assert steps[0]["key"] == "safety" and all(s["minutes"] <= 5 for s in steps) and len(steps) == 11
+    assert steps[1]["key"] == "linkedin_export"
+    blank_ws.set_config(safety={"gmail_send_blocked": True})                # 1.7.1: the safety step comes first
     nxt = blank_ws.run("quickstart", "next", check=0).stdout
     assert nxt.startswith("Setup, 3 minutes:") and '"skip"' in nxt
     blank_ws.run("quickstart", "skip", "linkedin_export", check=0)

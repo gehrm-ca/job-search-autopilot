@@ -2,6 +2,20 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.7.1 (2026-12-16)
+
+Easy to check, not just to trust. People are rightly wary of AI plugins that read their inbox: in February 2026 a Snyk audit of 3,984 agent skills found critical issues in 13.4% of them. This release makes what Job Search Autopilot can do checkable by anyone, and blocks the one way an AI assistant is most likely to be misused: text in a posting or email that tries to give it orders.
+
+- **Check my safety.** `tools/safety.py check` compares your tools with the release's fingerprints (`tools/fingerprints.json`), shows which can reach the internet (only the Telegram sender), anything installed outside the folder, whether a Telegram token has strayed, and the outbound log: every Gmail draft, Telegram message, autopilot submission, published page and feedback report, with a date and a label but never the content (`safety.py log`). `safety.py remove` says how to remove everything. The health check gets a Safety line.
+- **Lock Gmail.** Setup's new one-minute safety step (also first in the ten-minute start's daily steps) asks you to set Gmail's send tool to Blocked in Claude's connector permissions, so even a tricked Claude can't email anything out. **Local-only mode** (`safety.local_only`) turns off Telegram, autopilot, Gmail drafts and publishing.
+- **Text that tries to give Claude orders.** `checks.py posting` now raises ACTION lines (and exits 1) for requests to send data out, open a link that carries data, run a command or read private files, including text hidden in white or zero-size type, HTML comments and invisible Unicode tag characters; `checks.py legit` calls them a possible scam, which blocks the package and autopilot. Every email the run acts on goes through both checks. Every skill that reads outside text carries the same rule. A made-up test set of eight attacks and two look-alikes (`tests/fixtures/redteam/`) runs on every change; on a field test of 82 real job postings the new check raised no false alarms.
+- **Pinned down in tests.** `tests/test_security.py` fails the build if any file but the Telegram sender imports network code, a new file starts other programs or uses a shell, code is built at run time, a new web address appears, a skill tells Claude to fetch and run code, or a file holds invisible or direction-changing characters.
+- **Checks on every change:** CodeQL, Bandit (medium and up fail the build) and Cisco's open-source skill scanner, weekly as well. Bandit's one high finding, literal invisible characters in `checks.py`, is fixed (written as escape codes). GitHub Actions are pinned to commits; Dependabot proposes updates.
+- **Signed releases.** Each release's zip and guide carry a build-provenance attestation (`gh attestation verify job-search-autopilot.zip --repo gehrm-ca/job-search-autopilot`), and `SHA256SUMS.txt` lists the fingerprints of the zip, the guide and every tool.
+- **The Telegram background job is opt-in:** off by default, added only with `notify.py install-agent --yes`, and listed by "check my safety". The Telegram call checks its address before every request.
+- **SECURITY.md** (what it can do, where data goes, how to report a problem, how to check a release) and `docs/audit-guide.md` (a two-hour review for someone technical). The Gmail notes no longer say the connector can't send: on many accounts it can, so setup now blocks it instead.
+- New config block: `safety`. Tests 269 → 295.
+
 ## 1.7.0 (2026-12-14)
 
 Get in through people, start in ten minutes, and be found. Referrals are about 1% of applications but about 18% of hires (Ashby, 2026), and roles draw hundreds of applications each, so this release puts the people first.

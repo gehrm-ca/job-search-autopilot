@@ -12,7 +12,7 @@ Ask once, with these four choices, and say the trade-off in a line each. The use
 After they choose:
 - **Claude artifact:** publish `profile/proof/index.html` as is (it is self-contained), then give them the link. Sharing it is their step.
 - **GitHub Pages or their own site:** give the steps for their choice, one at a time, and ask for the address once it's live. Claude doesn't sign in or upload for them.
-- Save `found.proof_url` and `found.proof_host` in the config (read-modify-write).
+- Save `found.proof_url` and `found.proof_host` in the config (read-modify-write), and log it: `python3 tools/safety.py record --channel publish --to "<host>" --what "proof page"`. Not in local-only mode: there, the PDF only.
 
 Rebuild and re-check (`proof.py build`, then `proof.py check`) whenever the corpus or the approved numbers change, and republish only on their yes.
 

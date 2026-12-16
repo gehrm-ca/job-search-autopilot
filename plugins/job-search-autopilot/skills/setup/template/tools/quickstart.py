@@ -26,6 +26,7 @@ from common import ROOT, load_config, now_iso, save_config, today  # noqa: E402
 CANON = ROOT / "resume" / "approved-numbers.md"
 # (key, what the user does, minutes, what to say); a step is done when done() says so (see below)
 STEPS = [
+    ("safety", "Block Gmail sending and see what the plugin can and can't do", 1, "check my safety"),
     ("linkedin_export", "Request your LinkedIn connections export (companies stop being included on Dec 20, 2026)", 3,
      "set up my LinkedIn"),
     ("network", "Build your network map from email and LinkedIn: who can get you into each company", 5,
@@ -49,6 +50,9 @@ def done(key: str, cfg: dict) -> bool:
             return match_connections.status()[0] == 0
         except Exception:
             return False
+    if key == "safety":
+        saf = cfg.get("safety") or {}
+        return bool(saf.get("gmail_send_blocked") or saf.get("local_only"))
     if key == "network":
         return (ROOT / "data" / "network.csv").exists()
     if key == "profile":
@@ -166,7 +170,7 @@ def main(argv: list) -> int:
         if cmd == "next":
             x = next_step()
             print(json.dumps(x, indent=1) if js else
-                  (f"Setup, {x['minutes']} minutes: {x['do']}. Say \"{x['say']}\", or \"skip\" for another day." if x
+                  (f"Setup, {x['minutes']} minute{'s' if x['minutes'] != 1 else ''}: {x['do']}. Say \"{x['say']}\", or \"skip\" for another day." if x
                    else "Setup is done."))
             return 0
         left = remaining()

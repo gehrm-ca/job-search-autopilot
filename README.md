@@ -8,6 +8,8 @@ Then it runs itself in Claude: it finds roles that fit, confirms them and screen
 
 **Private by design:** everything stays in a folder on your computer. No server, no telemetry, and nothing is sent for you: every note and email is a draft you send yourself.
 
+**Easy to check, not just to trust.** The scripts can reach one place on the internet, your own Telegram bot, and a test fails the build if that ever widens. Every change runs CodeQL, Bandit and Cisco's open-source skill scanner, plus a set of job postings and emails written to trick an AI into sending your data. Releases are signed, so `gh attestation verify` shows a zip was built from this code. After install, "check my safety" confirms your tools match the release and lists everything that has left your computer. See [SECURITY.md](SECURITY.md).
+
 This repository is a Claude plugin marketplace with one plugin: [`plugins/job-search-autopilot`](plugins/job-search-autopilot). Its [README](plugins/job-search-autopilot/README.md) is the user guide.
 
 ## How it works

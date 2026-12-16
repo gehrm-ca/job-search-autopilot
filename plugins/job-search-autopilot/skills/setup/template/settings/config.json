@@ -1,5 +1,5 @@
 {
-  "version": "1.7.0",
+  "version": "1.7.1",
   "owner": {
     "name": "",
     "first_name": "",
@@ -246,6 +246,11 @@
     "schedule": false,
     "first_run": false,
     "interview_ready": false
+  },
+  "safety": {
+    "local_only": false,
+    "gmail_send_blocked": false,
+    "checked_on": ""
   },
   "found": {
     "proof_url": "",

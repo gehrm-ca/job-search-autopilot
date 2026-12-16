@@ -1,0 +1,59 @@
+name: Security
+
+# Three independent checks on every change, besides the allowlist tests in tests/test_security.py:
+#  - CodeQL: GitHub's code scanner (results under Security > Code scanning).
+#  - Bandit: a Python security linter; any medium or high finding fails the build.
+#  - Cisco's open-source skill scanner (cisco-ai-skill-scanner) on the plugin's skills: any high or critical
+#    finding fails the build; the full report is kept as a build artifact.
+# SECURITY.md says what each one covers and what none of them can prove.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"     # weekly, so a newly known issue shows up even without a change here
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: python, javascript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+
+  bandit:
+    name: Bandit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Bandit, medium and high
+        run: uvx --python 3.12 bandit==1.8.6 -r plugins/job-search-autopilot/skills/setup/template/tools -ll
+
+  skill-scan:
+    name: Skill scanner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Scan the skills (static analyzers only; nothing is sent anywhere)
+        run: |
+          uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
+            plugins/job-search-autopilot/skills --recursive --format markdown --detailed --output skill-scan.md
+          uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
+            plugins/job-search-autopilot/skills --recursive --format summary --fail-on-severity high
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: skill-scan-report
+          path: skill-scan.md

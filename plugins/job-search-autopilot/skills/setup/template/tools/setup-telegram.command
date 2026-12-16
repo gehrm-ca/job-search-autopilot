@@ -4,10 +4,13 @@
 cd "$(dirname "$0")/.." || exit 1
 python3 tools/notify.py telegram-setup || { read -r -p "Press Return to close." _; exit 1; }
 echo
-read -r -p "Also send queued messages automatically in the background every 10 minutes? [Y/n] " yn
+echo "Optional: a small background job on this Mac that sends queued Telegram messages every 10 minutes."
+echo "It is the only thing the plugin installs outside your job-search folder; remove it with"
+echo "  python3 tools/notify.py uninstall-agent"
+read -r -p "Add it? [y/N] " yn
 case "$yn" in
-  [Nn]*) echo "Skipped. You can run: python3 tools/notify.py install-agent" ;;
-  *) python3 tools/notify.py install-agent ;;
+  [Yy]*) python3 tools/notify.py install-agent --yes ;;
+  *) echo "Not added. Queued messages go out on the next run, or with: python3 tools/notify.py flush" ;;
 esac
 echo
 read -r -p "All set. Press Return to close." _
