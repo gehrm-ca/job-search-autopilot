@@ -50,6 +50,8 @@ jobs:
         run: |
           uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
             plugins/job-search-autopilot/skills --recursive --format markdown --detailed --output skill-scan.md
+          cat skill-scan.md >> "$GITHUB_STEP_SUMMARY"
+          cat skill-scan.md
           uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
             plugins/job-search-autopilot/skills --recursive --format summary --fail-on-severity high
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
