@@ -65,10 +65,10 @@ def test_status_asks_for_an_export_before_the_cutoff(ws, monkeypatch):
     assert "request your full Connections export before Dec 20, 2026" in out, out
 
 
-def test_docs_tell_users_to_export_in_time():
+def test_docs_explain_the_export_change():
     setup = (PLUGIN / "skills" / "setup" / "references" / "05-linkedin.md").read_text()
     inbox = (PLUGIN / "skills" / "setup" / "references" / "inbox.md").read_text()
     assert "December 20, 2026" in setup and "data/private/" in setup
     assert "Suggest deleting" not in inbox and "suggest deleting" not in setup.lower()
     assert "match_connections.py --status" in (PLUGIN / "skills" / "daily-run" / "SKILL.md").read_text()
-    assert "export before December 20, 2026" in (PLUGIN / "README.md").read_text()
+    assert "names only since December 20, 2026" in (PLUGIN / "README.md").read_text()   # 1.8.1: the date has passed

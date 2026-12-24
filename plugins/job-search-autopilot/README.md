@@ -99,7 +99,7 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 - **Autopilot** also needs a browser connected at run time. Claude's own safety checks can still pause before some submissions; those wait in the digest as "Ready to submit" and one reply ("submit all") clears them.
 - **Telegram** was removed in 1.8.0: it was the only part that reached the internet. If you set it up before, updating offers to clean up what it left; or say "remove Telegram".
 - **Privacy:** everything lives in your folder. The network map keeps names, companies and how you know people, never email addresses or message text; "send feedback" never reads it; a quiet search leaves your current employer's people out entirely. Don't share the `settings` folder or `data/private/`.
-- **LinkedIn connections: export before December 20, 2026.** From that date LinkedIn's export leaves out each connection's company and title. Request yours now (Settings & Privacy, Data privacy, Get a copy of your data, Connections), drop it in your inbox and say "process my inbox"; the plugin keeps the full copy in `data/private/`.
+- **LinkedIn connections: names only since December 20, 2026.** LinkedIn's export now leaves out each connection's company and title. Request it anyway (Settings & Privacy, Data privacy, Get a copy of your data, Connections), drop it in your inbox and say "process my inbox": names still count, your sent email fills in many companies, and Claude asks who you know at your top companies. If you kept an export from before that date, use it instead; the plugin keeps it in `data/private/`.
 - **Your data is yours to edit:** `data/tracker.csv` opens in Excel or Numbers, and every profile file is plain text.
 
 ## What it runs, reads and sends
@@ -116,7 +116,7 @@ Say "check my setup" first: it lists what's missing and what to say to fix it. T
 - **"Your job-search folder isn't reachable."** The run happened without your computer. Open the Claude desktop app on the computer that has the folder, connect it (the **+** menu, **Add folder**) and say "run my job search now".
 - **Python or python-docx is missing.** Install Python 3.9 or newer from python.org, then say "continue setup"; Claude installs python-docx for you.
 - **Gmail isn't connected.** Connect it in Customize, Connectors. Without it, roles come from career pages and web search only, and the digest can't be emailed.
-- **Your LinkedIn export has names only.** Exports from December 20, 2026 leave companies out. Your sent email fills in many; for your top companies, Claude asks "who do you know at these?"
+- **Your LinkedIn export has names only.** Since December 20, 2026, LinkedIn's export leaves companies out. Your sent email fills in many; for your top companies, Claude asks "who do you know at these?"
 - **The daily run didn't happen.** The computer was asleep or the app was closed. Turn on "Require this computer" for the scheduled task if your account offers it, or say "run my job search now".
 - **It uses too much of my plan.** Say "switch to light mode" or "no search on weekends".
 - **A package isn't CLEAN.** The check names the line and why (usually a number you haven't approved or a skill your story doesn't back). Approve the number, fix the line, or skip the role.
@@ -168,4 +168,4 @@ The setup skill copies a workspace template (folders, starter files and the scri
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.8.0.
+Version 1.8.1.

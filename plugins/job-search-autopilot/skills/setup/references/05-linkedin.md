@@ -31,11 +31,11 @@ If Gmail is not connected, say the daily run will rely on career pages and web s
 
 Their own network is the biggest lever: roles where someone inside knows them get answers far more often than cold applications.
 
-**Before December 20, 2026, this step is urgent.** From that date LinkedIn's export leaves out each connection's company, title and email (names, profile links and connection dates stay), so a full export can't be made again afterwards. Ask for it in this session, even if the rest of LinkedIn waits.
+**Since December 20, 2026, LinkedIn's export has names only.** It leaves out each connection's company, title and email; names, profile links and connection dates stay. Ask for it anyway: names still feed the network map, and sent email, the "who's where" question and company People pages fill in companies (the outreach skill's `references/network-map.md`). If the user kept a full export from before that date, use that file instead: it still has companies.
 
 1. On LinkedIn: Settings and Privacy, then Data privacy, then "Get a copy of your data". Choose "Want something in particular?", tick **Connections** only, and request the archive. LinkedIn emails a download link, usually within minutes (a larger archive can take a day or two).
 2. When it arrives, they download it and drop `Connections.csv` into `inbox/`, then say "process my inbox".
-3. Claude runs `python3 tools/match_connections.py`. It keeps only people at target companies (and at companies already in the tracker), drops email addresses, and writes `data/linkedin-matches.csv`. Show the count by company. The tool moves the full export to `data/private/Connections-<date>.csv` and keeps it: tell the user not to delete it. A names-only export (taken after December 20) is explained, not matched; then ask who works where at the top companies.
+3. Claude runs `python3 tools/match_connections.py`. It keeps only people at target companies (and at companies already in the tracker), drops email addresses, and writes `data/linkedin-matches.csv`. Show the count by company. The tool moves the full export to `data/private/Connections-<date>.csv` and keeps it: tell the user not to delete it. A names-only export (any taken since December 20, 2026) is explained, not matched; then ask who works where at the top companies.
 4. Ask about the strongest ties at the top companies: "How do you know <name>?" Record close ties in `data/contacts.csv` (`tie`: close / acquaintance / stranger; `how_we_know`).
 
 Don't wait for the download to finish setup; mark this step pending and move on.

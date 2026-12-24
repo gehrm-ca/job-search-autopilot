@@ -5,7 +5,7 @@ A one-week pilot with five to ten peers who are job searching now. The goal is t
 ## Before day one
 
 1. Each pilot user installs the plugin (README, "Install") and makes an empty Job Search folder.
-2. Ask them to request their LinkedIn connections export first if it's before December 20, 2026 (Settings & Privacy, Data privacy, Get a copy of your data, Connections). It's the one thing that can't be redone later.
+2. Ask them to request their LinkedIn connections export first (Settings & Privacy, Data privacy, Get a copy of your data, Connections): LinkedIn emails it later. Since December 20, 2026 it has names only; anyone who kept an older full export should use that one.
 3. After their first session, have them say "send feedback" once, so Claude asks where reports go: they give the maintainer's email and it's saved as `support.email` in their own folder. That's the only setting the pilot needs.
 
 ## Day one: the ten-minute start (time it)

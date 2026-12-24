@@ -29,7 +29,7 @@ Follow `references/app-sync.md`: read Gmail for application receipts, recruiter 
 
 Deadline-bound invites come first, whatever the date: a one-way video, an assessment or an AI-interviewer link with a completion window gets its prep in this run (the interview-prep skill and its formats reference). Then, for every tracker row in Screening, Interviewing or Final round with an interview in the next 3 days (`next_step_due`, or a time found in step 1) and no guide yet in `interviews/`, follow the **interview-prep** skill at the profile's depth (`interview_prep`): `card` builds the walk-in card and at-a-glance only, `full` the whole round guide with a company prep sheet, `full+drills` adds practice drills. Link each guide in the digest's Coming up and in `data/today.json` (`live[].guide`). Interviews are worth more than new applications: if the run is short on budget, do this before step 4.
 
-LinkedIn export (until December 20, 2026): `python3 tools/match_connections.py --status`; when it exits 1, its line goes in the digest's Coming up, once a day.
+LinkedIn export: `python3 tools/match_connections.py --status`; when it exits 1, its line goes in the digest's Coming up, once a day.
 
 Debriefs: `python3 tools/coach.py debriefs --json` lists interviews from the last week with no debrief logged. Each gets one line at the top of the digest's Coming up asking the three quick-debrief questions (the interview-prep skill). Ask only while `days_ago` is 1 or 2 (the morning after, and once more the next day), then drop it.
 

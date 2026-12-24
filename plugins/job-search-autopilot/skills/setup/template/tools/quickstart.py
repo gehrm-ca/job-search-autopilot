@@ -27,7 +27,7 @@ CANON = ROOT / "resume" / "approved-numbers.md"
 # (key, what the user does, minutes, what to say); a step is done when done() says so (see below)
 STEPS = [
     ("safety", "Block Gmail sending and see what the plugin can and can't do", 1, "check my safety"),
-    ("linkedin_export", "Request your LinkedIn connections export (companies stop being included on Dec 20, 2026)", 3,
+    ("linkedin_export", "Request your LinkedIn connections export (names only since Dec 20, 2026; Claude fills in companies)", 3,
      "set up my LinkedIn"),
     ("network", "Build your network map from email and LinkedIn: who can get you into each company", 5,
      "build my network map"),

@@ -2,6 +2,13 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.8.1 (2026-12-24)
+
+**LinkedIn's Dec 20 change has happened, and the words now say so.** Setup, the quick start, the plugin README, the setup guide and the pilot kit still told new users to export their connections "before December 20, 2026". Every export since then has names only. They now say to request it anyway: names still feed the network map, sent email and one "who do you know here?" question fill in companies, and anyone who kept an older full export should use that one. The code already switched by date; only the words were out of date.
+
+- A test fails if anything shipped presents Dec 20, 2026 as still to come.
+- Tests 300 → 302.
+
 ## 1.8.0 (2026-12-16)
 
 **Telegram removed: none of the plugin's scripts can reach the internet.** Telegram was the only part that could, and nearly everything a security review flags came from it: the only network code, the only key the plugin kept, the only thing it could install outside the folder (a Mac background job), and the hardest setup step. The morning digest now comes as a Gmail draft or a phone notification from the Claude app.
