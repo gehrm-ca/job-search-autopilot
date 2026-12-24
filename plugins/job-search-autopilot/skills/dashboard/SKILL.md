@@ -35,7 +35,7 @@ Use `python3 tools/tracker.py stats --json`, `tracker.py list [--status S | --gr
 | "I heard back from <company>, screen on Thursday" | `tracker.py update <id> --status Screening --next_step "Recruiter screen" --next_step_due <date>`; offer interview prep if they want it |
 | "<company> rejected me" | `--status Rejected --note "<what they said>"`; one line of perspective, no platitudes |
 | "I applied to <company> myself" | `tracker.py add --company ... --role ... --url ... --status Applied --channel <how>` |
-| "Withdraw / not interested in <company>" | `--status Withdrawn` or `--status Skipped`, with the reason as a note (it feeds the weekly criteria review) |
+| "Withdraw / not interested in <company>" | Not applied yet: ask why in a word, then `python3 tools/passes.py pass <id> --reason <word>` (the apply skill, "Passing on a role"). Already applied: `--status Withdrawn` with the reason as a note |
 | "Mark <company> as ghosted" | `--status Ghosted` |
 | "I got an offer from <company>" | follow the **offer** skill: `--status Offer`, the row in `data/offers.csv`, and the comparison in `offers/compare.md` |
 

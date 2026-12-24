@@ -5,8 +5,8 @@
   "build_docs.py": "50d0a56427053debb2a3ce9330f54f460ec10bb46e3906e3423e660d217bd749",
   "build_guide.py": "c87c0e28201bdb295a7ad8e95097e2dd42dd73ca6b4747f1ca109564dea2cbbe",
   "checks.py": "fa62cd609b0bd526e8bef0a26a5d5a540248afa7de061076bb802be5d98e5aaf",
-  "coach.py": "743412f98439426b2bfbc4ee10817ecaeea50f6b0124af719cac4c6268762a55",
-  "coach_benchmarks.json": "5d4f71b0d19fd0276e494bf256f01bd9bd4b1a450f72bb9a7b36e27803940cd4",
+  "coach.py": "aa638924f90b0139f1cea9cc1169c9bc62d3cae1c681ae0d3d5b237a61a1bf13",
+  "coach_benchmarks.json": "0254325a0d4437e67aae0531a82e54efb809293c0a29ee6bc912fca94a6e5b53",
   "common.py": "2ea18bf707c45944c904548c63a5821924fc1495b41bf4cc9c2f52a34e4709b1",
   "dashboard_template.html": "e44e08179f4f5b45492cbaa271e84aac13601326559e34c646520814b79f3ce8",
   "doctor.py": "c92b8d45b50a33ec9454214b26fc115a3f8b915ede590080222b3f8323514c1d",
@@ -14,6 +14,7 @@
   "insights.py": "8d63538ba2abb3dc596adb1c4b17127a6288109fd3b38968aa8dd07e5c55df92",
   "match_connections.py": "73023911a66d36a9fed187ae074e258a3872d374323ca5e789c8ffb48af71622",
   "offer_compare.py": "5e69800e5a997335f7b365bdb69a5c6554c041f31af9793278ea3ea9c1a2479c",
+  "passes.py": "1993640cf162412c4bd7b8fc9c12d13d9429316e99bfe8b482dfc3caff36c1b3",
   "paths.py": "80c136654fbca5a089f3503a405dcc1869ef7371b042a2875dc7ecdce186675a",
   "proof.py": "dd78ee0e1a2e7f00598ce67e7fa6651ff0d14a40ee4dd35b032b3f38811807ba",
   "quickstart.py": "0cb8fe348d41669a5b31653dceba29844e9a491582b5f83e6e23dd4ba5af9e04",
@@ -21,7 +22,7 @@
   "review.py": "46a89347da3ec81ba2a790b3ecbb2786d16698e61d45db246e21cd7daa6d0b73",
   "run_plan.py": "ab9fab94b45d721d022fb1f103c352c41f6f6ba3cbfa46258961918fd5dbdabc",
   "safety.py": "9b9f8029be40d73361c73ba19f96a6c31d26e4ae6e9277d460620dac5a5e81a6",
-  "tracker.py": "c69ce3c4db6710c13ae330b3f4874b1674475a3c8e91e7a23c00e2c60869f730"
+  "tracker.py": "ca439f6ccc383d997a37c8ccadbd0b20d7dd606207ee9797d8ca78224373164b"
  },
- "version": "1.8.1"
+ "version": "1.9.0"
 }

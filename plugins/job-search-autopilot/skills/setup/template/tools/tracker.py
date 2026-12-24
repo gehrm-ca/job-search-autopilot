@@ -324,6 +324,8 @@ def followup_items(rows, applied_days=None):
     f = load_config().get("followups", {})
     ad = applied_days if applied_days is not None else int(f.get("applied_days", 7))
     alast = int(f.get("applied_last_days", 21))
+    if f.get("note_on_apply"):            # 1.9.0 experiment: a note the day you apply, one follow-up 3 days later
+        ad, alast = (applied_days if applied_days is not None else 3), 10
     ci, last, close = (int(f.get("interview_checkin_bdays", 5)), int(f.get("interview_last_bdays", 12)),
                        int(f.get("close_after_bdays", 25)))
     out = []

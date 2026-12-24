@@ -51,7 +51,7 @@ Length: about 90 seconds for a story, 2 minutes for a structured answer; flag an
 4. Ask the debrief question: "What setup, laid down in the first two minutes, would have made this easy?" Write the answer as three to five steps in `interviews/frameworks.md` under "Yours", or sharpen an entry already there. When presenting the debrief, lead with this reusable move and then the rewrite: a setup they can reuse is worth more than one better answer.
 5. Note one specific thing the interviewer said, for the thank-you.
 6. Update the tracker (stage, next step and date) and the next round's guide (Carry forward, Set it up first and the walk-in card), if one exists.
-7. Offer the thank-you draft.
+7. Offer the thank-you draft (outreach skill, "Thank-you after an interview"): it carries the step 2 rewrite as the clearer answer, cut to two sentences, unless the interviewer didn't probe there; then one thing they didn't get to say, or a work sample.
 
 ## Quick debrief (60 seconds)
 

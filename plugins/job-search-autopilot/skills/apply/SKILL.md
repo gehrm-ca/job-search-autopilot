@@ -52,6 +52,13 @@ Apply on the employer's own careers site or ATS, not on a job board: open `emplo
 After a submission, confirm it: the confirmation page or the receipt email. Then:
 - `python3 tools/tracker.py update <id> --status Applied --channel <Cold | Referral | Warm intro | Inbound | Hiring manager> --applied_via <employer | ats | board | linkedin | email> --note "submitted by <you | Claude, autopilot>; <confirmation>"`
 - Point to the outreach step: the note to the person at that company, now that "I applied" is true.
+- When `followups.note_on_apply` is true (the Coach's `apply-then-note` experiment), draft that note the same day, without waiting for the run: the outreach skill's "Recruiter, after applying" shape to the recruiter, or "Hiring manager, after they accept" when the user is already connected to the hiring manager. One note per application; the follow-up comes 3 days later (`tracker.py followups`), and at most one more at 10 days. Drafts only, as always.
+
+## Passing on a role
+
+When the user passes on a role they haven't applied to ("pass on <company>", "not for me", "skip that one"), ask why in a word, offering a few: location, level, pay, domain, company, size, travel, title. Then `python3 tools/passes.py pass <id> --reason <word>`. Don't argue or ask twice; "no reason" is fine (`--reason other`).
+
+When a reason reaches three passes, `passes.py suggest` lists it with what the roles had in common. On Fridays (or when the user asks) propose one rule in one line, in their words where possible: "You've passed on three roles that need relocation. Skip those from now on?" Choose `skip` for a deal-breaker and `lower` for a dislike. On a yes: `python3 tools/passes.py keep --reason <word> --kind skip|lower --rule "<the line>"`. On a no: `python3 tools/passes.py decline --reason <word>`. "Forget rule L1" runs `python3 tools/passes.py forget L1`, which also reopens roles that rule skipped in the last 30 days.
 
 ## No browser
 

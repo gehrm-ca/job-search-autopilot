@@ -19,6 +19,8 @@ This folder is your job search. Claude reads and writes everything here, and you
 | Change how it works | "switch to autopilot", "switch to light mode", "pause the daily run", "update my job criteria" |
 | Check everything is set up | "check my setup" |
 | See what the tools can do and what has left your computer | "check my safety" |
+| Pass on a role, so the search learns why | "pass on <company>" |
+| Undo a rule learned from your passes | "forget rule L1" |
 
 ## What lives where
 

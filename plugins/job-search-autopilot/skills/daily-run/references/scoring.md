@@ -7,6 +7,7 @@ Two questions decide what gets proposed: **Can they truthfully meet what the pos
 Skip the role, with the reason, if any of these holds:
 - A company or title on the never-propose lists; a deal-breaker from `criteria.md`.
 - Location or work model outside what `criteria.md` allows.
+- A `skip` rule in `criteria.md`'s "Learned from roles you passed on" (`python3 tools/passes.py rules`): the note says `rule L<n>: <the rule>`, so forgetting the rule can reopen the role. A `lower` rule there isn't a knockout: it takes 10 off fit.
 - Pay posted and its top is below the base floor (and total-comp floor). No pay posted: estimate from the company's other postings or public salary data and mark "pay unposted". If `scoring.require_pay` is true, no posted pay is itself a knockout ("no pay range posted"); many states now require one, so a missing range is common only where they don't.
 - A hard requirement the corpus can't support (a license, a clearance, a degree, a certification, a minimum of hands-on skill they don't have), or an application question they could not answer truthfully at the level asked.
 - Posted longer ago than `scoring.max_posting_age_days`, or already closed.

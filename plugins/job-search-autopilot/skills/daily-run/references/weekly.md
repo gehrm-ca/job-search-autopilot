@@ -13,6 +13,7 @@ Add a short "This week" section to Friday's digest, counted from the tracker and
 - Drafts the user edited before sending vs. sent unchanged (from `feedback/edits.md`): the edited share should fall over time
 - Pace: `python3 tools/review.py pace` (applications and people reached against `pace` targets, no's in the last two weeks, skipped runs) and its suggestion, word for word
 - Conversations started this week and this month (`python3 tools/paths.py conversations --days 7`, then `--days 30`), first: the leading measure
+- Bad luck or a problem? `python3 tools/coach.py week`: its lines word for word, right after the counts. The first says whether a quiet stretch is likely bad luck (keep going) or a reason to change one thing (fit, resume or how you apply); on "change", name the Coach's bottleneck and one of its levers (`coach.py bottleneck`), and propose it only through the coach skill. The second is the day of the search against the typical timeline. The rest compare reply rates by channel with published ones, only where there are enough applications.
 - Optional, one line: "Two LinkedIn numbers for the Coach? Search appearances and recruiter messages this week (your profile, Analytics)." Record answers with `python3 tools/review.py visibility --appearances <n> --recruiter-messages <n>` (the be-found skill, section 4); skip quietly if they don't answer
 - Rebuild the network map (`python3 tools/paths.py build`) and give the tier-1 coverage in one line (`python3 tools/paths.py coverage --tier 1`)
 
@@ -23,7 +24,7 @@ Then one or two sentences on what the numbers suggest, for example: "Cold applic
 ## Learning loop
 
 - Read `feedback/edits.md`. When the same tag appears three times since the last proposal, propose one rule for `profile/style-rules.md` in the digest ("You've cut the proof point from three notes to former colleagues. Add a rule: no proof points for close ties?"). Add it only after a yes.
-- Read the week's Skipped and "not interested" decisions. If the user skipped several shortlisted roles for the same reason, propose a criteria change.
+- Roles the user passed on: `python3 tools/passes.py suggest`. When it names a reason with three passes or more, propose its rule in one line (the apply skill, "Passing on a role"); keep it only on a yes (`passes.py keep`), and on a no run `passes.py decline` so it isn't asked again for 30 days. One proposal a week at most.
 
 ## Monthly (first run on or after the 1st)
 

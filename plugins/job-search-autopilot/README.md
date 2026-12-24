@@ -16,7 +16,8 @@ A job search that runs itself every morning, built on Claude. Ten minutes after 
 - **helps with offers**: what to get in writing, a side-by-side comparison against your pay floor, notes asking other companies to speed up, one counter, and the wrap-up notes after you accept,
 - **sends you a short digest** as an email draft or a phone notification from the Claude app, and keeps a **dashboard** up to date,
 - **keeps the pace sustainable** with weekly targets you set (a ceiling, not a quota) and a real light week after a run of no's (half the applications, the same care for interviews), and **learns each month what's working** in your own results (where you applied, who got you in, fit, speed) and suggests changes for you to approve,
-- **coaches the search**: once a month it finds the one stage where your search stalls most (finding roles, applying, hearing back, first calls, interviews, offers), compares it with your own history and a published reference, names what moves that stage, and runs one small experiment at a time with your yes,
+- **coaches the search**: once a month it finds the one stage where your search stalls most (finding roles, applying, hearing back, first calls, interviews, offers), compares it with your own history and a published reference, names what moves that stage, and runs one small experiment at a time with your yes; each Friday it says whether a quiet stretch is likely bad luck (keep going) or a reason to change one thing, and where you are against the typical timeline,
+- **learns from roles you pass on**: say why in a word, and after three alike it proposes a rule you can keep or forget,
 - **fits your situation**: a short setup card (visa sponsorship, start date, clearance, a career break, a quiet search while employed, a career change, part-time) shapes every match, form answer and check.
 
 You choose **co-pilot** (Claude prepares everything; you approve and click Submit) or **autopilot** (Claude also submits the strongest matches on simple forms, within a daily limit you set).
@@ -156,7 +157,8 @@ The setup skill copies a workspace template (folders, starter files and the scri
 | `tools/quickstart.py` | The ten-minute start: your resume's numbers in one confirmation, then one short setup step a day |
 | `tools/proof.py` | Builds the proof page (a self-contained web page and a PDF) from your case studies |
 | `tools/safety.py` | "Check my safety": your tools against the release's fingerprints, that none can reach the internet, anything outside the folder, the log of what has left your computer, and cleanup after the Telegram option |
-| `tools/coach.py` | The Coach's numbers: the stage funnel, the bottleneck against a sourced reference, levers, and experiments that undo themselves |
+| `tools/coach.py` | The Coach's numbers: the stage funnel, the bottleneck against a sourced reference, levers, experiments that undo themselves, and (1.9.0) whether a quiet stretch is bad luck, the typical timeline, and reply rates by channel |
+| `tools/passes.py` | Roles you pass on, with a one-word reason; after three alike, a proposed rule you can keep or forget |
 | `tools/render_digest.py` | The digest as email-ready HTML |
 | `tools/build_dashboard.py` | Builds `dashboard.html` (`--demo` builds a preview with made-up data) |
 | `tools/match_connections.py` | Matches your LinkedIn connections export to target companies, privately |
@@ -168,4 +170,4 @@ The setup skill copies a workspace template (folders, starter files and the scri
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.8.1.
+Version 1.9.0.

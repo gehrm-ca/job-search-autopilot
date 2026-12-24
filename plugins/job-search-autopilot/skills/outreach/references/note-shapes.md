@@ -81,7 +81,11 @@ Answer what they asked in the first line: three time windows over the next few b
 "Hi <name>, floating this back up: <role and story in 15 words or fewer>. No pressure either way. <sign-off>"
 
 **Thank-you after an interview** (email, same day; up to 120 words)
-Thank them by name, mention one specific thing from the conversation, add one line that answers something they probed on (if there is a true, short answer), close plainly.
+Thank them by name, mention one specific thing from the conversation, then do one piece of work, in this order of preference:
+1. **The clearer answer:** two sentences that answer, better, the question they handled worst, taken from the debrief's "Weakest answer, rewritten" (or the quick debrief's "the question that threw you"). Start plainly ("On your question about <topic>: ..."), no apology, no new claims beyond the debrief and the corpus.
+2. **One thing they didn't get to say:** a short story or fact from the story bank that fits what the interviewer cared about.
+3. **A work sample:** offer one relevant, shareable example (from `profile/writing-samples/` or the portfolio), never something under NDA.
+Close plainly. Never re-argue an answer, and never more than one of the three.
 
 **Post-interview check-in** (to the recruiter, same thread, 5 business days after the last round with no word; up to 50 words)
 "Hi <name>, checking in on the <title> role after my conversation with <interviewer> on <date>. I'm still very interested. Is there anything else you need from me, or a sense of timing? <sign-off>"

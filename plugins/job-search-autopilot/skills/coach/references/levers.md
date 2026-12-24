@@ -29,6 +29,8 @@ Each lever has an id (used with `coach.py propose --lever`), what the system can
 | `employer-site` | Finds the employer's own posting | Applies there | None |
 | `top-need-first` | Leads the resume with the posting's top need | Nothing | None |
 | `apply-fast` | Skips postings older than five days | Applies the same week | Fewer roles |
+| `widen-location` | Offered only when 80% or more of the last 90 days' applications were remote; shows the hybrid and onsite roles within a commute that the search left out, and adds them to `profile/criteria.md` on a yes | Says where, and how far they'd travel | Office days |
+| `apply-then-note` | Sets `followups.note_on_apply`: a short note to the recruiter or hiring manager drafted with each application, and one follow-up 3 days later (a last one at 10), instead of the first nudge at 7 days | Sends them | Five minutes per application |
 | `build-network` | Drafts alumni, former-professor and event notes | Sends two a week | Time |
 
 Huntr's 2026 reports link replies with tailored resumes, employer career sites and fewer, better-aimed applications; the tool's reference for this stage comes from the same source.

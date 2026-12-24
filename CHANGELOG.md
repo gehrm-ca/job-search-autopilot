@@ -2,6 +2,18 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.9.0 (2026-12-24)
+
+**Know when to change something.** A quiet week is usually bad luck; two in a row are a reason to change one thing. The Coach now says which, built on Huntr's job search guide (Nov 2026, from its users' tracked applications), and two habits after applying and after interviews get stronger. From the reviewed ideas in "Job Search Autopilot: next release candidate".
+
+- **Bad luck or a problem?** `coach.py week` works out the chance of this many applications in a row with no reply, at the user's own rate once there's enough history (else 5%): "20 applications since the last reply: at 5% that happens about 1 time in 3. Likely bad luck: keep going." After two quiet weeks and ten applications, or when the odds drop below 1 in 8, it says to change one thing (fit, resume or how you apply), and the Coach names the lever. Too few applications point to pace first. It goes in Friday's digest and the monthly coach's note.
+- **The typical timeline.** Friday's digest shows the day of the search beside Huntr's Q3 2026 medians (first interview around day 52, first offer around day 102); setup and the quick start say to plan for three to four months. `coach.search_started` sets the start when the search began before the plugin.
+- **Reply rates by channel, beside published ones.** Employer site, ATS page, job boards, LinkedIn, roles found on Google's job search, and remote vs hybrid and onsite, each compared only once there are enough applications, and labelled as reference points, not rules.
+- **Two new levers.** `widen-location`, offered only when 80% or more of recent applications were remote (Huntr: remote-only 3.4% against 5.3% for hybrid and onsite). `apply-then-note`, an opt-in experiment: a note to the recruiter or hiring manager the day you apply, one follow-up 3 days later and a last at 10, instead of the first nudge at 7 (`followups.note_on_apply`, off by default).
+- **A thank-you that does work.** After an interview, the draft carries one of: the clearer answer from the debrief's rewrite, one thing they didn't get to say, or an offer of a work sample. Never more than one, never a new claim.
+- **Learning from roles you pass on** (new `tools/passes.py`). "Pass on <company>" asks why in a word and records it. After three alike, Claude proposes a rule with what those roles had in common, and keeps it in `profile/criteria.md` only on a yes (`skip` or `lower`); a no holds that reason for 30 days; "forget rule L1" removes it and reopens what it skipped in the last 30 days.
+- New config keys: `coach.search_started`, `followups.note_on_apply`. Tests 302 → 328.
+
 ## 1.8.1 (2026-12-24)
 
 **LinkedIn's Dec 20 change has happened, and the words now say so.** Setup, the quick start, the plugin README, the setup guide and the pilot kit still told new users to export their connections "before December 20, 2026". Every export since then has names only. They now say to request it anyway: names still feed the network map, sent email and one "who do you know here?" question fill in companies, and anyone who kept an older full export should use that one. The code already switched by date; only the words were out of date.

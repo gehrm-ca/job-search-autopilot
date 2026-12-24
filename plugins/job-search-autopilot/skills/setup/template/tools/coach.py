@@ -13,6 +13,10 @@
   python3 tools/coach.py quick-debrief "<Company>" --read 1-5 [--question "..."] [--setup "..."] [--date D] [--round R]
                                                   the 60-second debrief: logs it, ticks the schedule, and adds the
                                                   setup that would have helped to interviews/frameworks.md
+  python3 tools/coach.py week [--json]            (1.9.0) for Friday's digest: bad luck or a problem? (the chance of
+                                                  this many applications with no reply), the day of the search
+                                                  against the typical timeline, and reply rates by channel against
+                                                  published ones
 
 Every number in a coach's note comes from here, never from the model. Rates use only rows old enough to have
 moved (coach.mature_days), one definition of an application and a response (common.py), and inbound rows apart.
@@ -75,6 +79,8 @@ LEVERS = {
         {"id": "top-need-first", "label": "Lead the resume with the posting's top need", "setting": "", "prepare": "a sharper top third", "you": ""},
         {"id": "apply-fast", "label": "Apply within three days of a posting going up", "setting": "scoring.max_posting_age_days=5", "prepare": "", "you": ""},
         {"id": "build-network", "label": "Build a network where you have none", "setting": "", "prepare": "alumni, former-professor and event notes", "you": "send two a week"},
+        {"id": "widen-location", "label": "Add hybrid and onsite roles within a commute", "setting": "", "prepare": "the hybrid and onsite roles near you that the search leaves out", "you": "say where, and how far you'd travel", "when": "remote_only"},
+        {"id": "apply-then-note", "label": "A note to the recruiter or hiring manager the day you apply, and one follow-up 3 days later", "setting": "followups.note_on_apply=true", "prepare": "the note with each application, and the follow-up on day 3", "you": "send them"},
     ],
     "screens": [
         {"id": "pitch", "label": "A 60-second pitch that names the role's top need", "setting": "", "prepare": "a recruiter-screen drill", "you": "practice it out loud"},
@@ -114,11 +120,15 @@ def settings(cfg=None) -> dict:
             "weekly_target": int((cfg.get("pace") or {}).get("weekly_target_applications") or 8)}
 
 
-def benchmarks() -> dict:
+def all_benchmarks() -> dict:
     try:
-        return json.loads(BENCH.read_text(encoding="utf-8")).get("stages", {})
+        return json.loads(BENCH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+def benchmarks() -> dict:
+    return all_benchmarks().get("stages", {})
 
 
 # ---------------------------------------------------------------- how far a row got
@@ -247,7 +257,7 @@ def bottleneck(rows, cfg=None, today=None) -> dict:
         low = min(t["ratio"] for t in candidates)
         pick = next(t for t in table if t in candidates and t["ratio"] == low)   # ties go to the earlier stage
         return {"bottleneck": pick["stage"], "name": pick["name"], "why": _why(pick), "stages": table,
-                "levers": LEVERS[pick["stage"]], "window_days": 90}
+                "levers": levers_for(pick["stage"], rows, cfg, today), "window_days": 90}
     thin = [t for t in table if not t["enough"] and t["stage"] in ("finding", "applying", "hearing_back")]
     if thin:
         t = thin[0]
@@ -266,6 +276,163 @@ def _why(t) -> str:
     else:
         head = f"{t['name']}: {t['rate']:.0%} of {t['n']} ({t['measure']}), against {t['reference_label']}"
     return head + ". This is a link in your own numbers, not proof of a cause."
+
+
+def levers_for(stage, rows, cfg=None, today=None) -> list:
+    """The stage's levers, leaving out any whose condition doesn't hold (widen-location: a remote-only search)."""
+    out = []
+    for l in LEVERS[stage]:
+        if l.get("when") == "remote_only" and not channel_rates(rows, cfg, today)["remote_only"]:
+            continue
+        out.append(l)
+    return out
+
+
+# ---------------------------------------------------------------- 1.9.0: bad luck or a problem, timeline, channels
+LUCK_MIN_AGE = 7        # days before an application counts as quiet
+LUCK_FLOOR = 0.05       # the rate assumed until the user's own history is big enough: the low end of 5-10%
+LUCK_OWN_N = 20         # mature applications needed before the user's own rate is used
+
+
+def _applied(r):
+    return _date(r.get("applied_date"))
+
+
+def own_rate(rows, cfg=None, today=None):
+    """(rate, k, n): the user's reply rate on applications old enough to judge, or None while it's thin."""
+    st = settings(cfg)
+    today = today or dt.date.today()
+    mature = [r for r in rows if is_application(r) and _applied(r) and (today - _applied(r)).days >= st["mature"]["hearing_back"]]
+    k = sum(1 for r in mature if responded(r))
+    return (k / len(mature) if len(mature) >= LUCK_OWN_N and k else None), k, len(mature)
+
+
+def _one_in(chance: float) -> str:
+    if chance >= 0.5:
+        return "more often than not"
+    return f"about 1 time in {max(2, round(1 / chance))}"
+
+
+def luck(rows, cfg=None, today=None) -> dict:
+    """Is a quiet stretch bad luck or a reason to change something? The chance of this many applications in a row
+    with no reply, at the user's own rate once there's enough history (else 5%). Huntr's guide: one quiet week
+    can be bad luck; two mean change something (fit, resume or how you apply)."""
+    st = settings(cfg)
+    today = today or dt.date.today()
+    apps = [r for r in rows if is_application(r) and _applied(r)]
+    replied = [r for r in apps if responded(r)]
+    last = max((_applied(r) for r in replied), default=None)
+    quiet = sorted((r for r in apps if (last is None or _applied(r) > last) and not responded(r)
+                    and (today - _applied(r)).days >= LUCK_MIN_AGE), key=_applied)
+    n = len(quiet)
+    p, k, m = own_rate(rows, cfg, today)
+    basis = f"your own rate, {k} of {m}" if p else "5%, the low end of the 5 to 10% worth aiming for"
+    p = p or LUCK_FLOOR
+    weeks = (today - _applied(quiet[0])).days // 7 if quiet else 0
+    chance = (1 - p) ** n
+    plural = "s" if n != 1 else ""
+    if n < 5 and weeks >= 2:
+        verdict = "pace"
+        line = (f"{n} application{plural} in {weeks} weeks with no reply: too few to judge. Sending more, up to your "
+                f"weekly target of {st['weekly_target']}, is the first change.")
+    elif n < 5:
+        verdict = "early"
+        line = f"{n} application{plural} since the last reply: too few to read anything into yet." if n else ""
+    elif chance < 0.125:
+        verdict = "change"
+        line = (f"{n} applications over {weeks} quiet week{'s' if weeks != 1 else ''}: at {p:.0%} that happens only "
+                f"{_one_in(chance)}. Time to change one thing: fit, resume or how you apply.")
+    elif weeks >= 2 and n >= 10:
+        verdict = "change"
+        line = (f"{n} applications over {weeks} quiet weeks. The odds alone ({_one_in(chance)} at {p:.0%}) could still "
+                "be luck, but after two quiet weeks it's worth changing one thing: fit, resume or how you apply.")
+    else:
+        verdict = "luck"
+        line = (f"{n} applications since the last reply: at {p:.0%} that happens {_one_in(chance)}. "
+                "Likely bad luck: keep going.")
+    return {"verdict": verdict, "line": line, "quiet_applications": n, "quiet_weeks": weeks,
+            "rate": round(p, 3), "rate_basis": basis, "chance": round(chance, 3), "since_reply": last.isoformat() if last else ""}
+
+
+def search_start(rows, cfg=None):
+    cfg = load_config() if cfg is None else cfg
+    d = _date((cfg.get("coach") or {}).get("search_started"))
+    if d:
+        return d
+    days = [x for r in rows for x in (_date(r.get("date_found")), _applied(r)) if x]
+    return min(days) if days else None
+
+
+def timeline(rows, cfg=None, today=None) -> dict:
+    today = today or dt.date.today()
+    t = all_benchmarks().get("timeline") or {}
+    start = search_start(rows, cfg)
+    if not start or not t:
+        return {"day": None, "line": ""}
+    day = (today - start).days + 1
+    first_iv, first_offer = t.get("days_to_first_interview"), t.get("days_to_first_offer")
+    src = f"Huntr's median, {t.get('period', t.get('date', '?'))}"
+    if any(reached(r, "offer") for r in rows):
+        line = f"Day {day} of your search, with an offer in hand."
+    elif any(reached(r, "interviews") for r in rows):
+        line = f"Day {day} of your search. Interviews have started; the typical first offer comes around day {first_offer} ({src})."
+    else:
+        line = (f"Day {day} of your search. Typically the first interview comes around day {first_iv} and the first "
+                f"offer around day {first_offer} ({src}): plan for three to four months.")
+    return {"day": day, "started": start.isoformat(), "line": line,
+            "typical_first_interview": first_iv, "typical_first_offer": first_offer}
+
+
+VIA_NAMES = {"employer": "employer site", "ats": "ATS page", "board": "job boards", "linkedin": "LinkedIn"}
+
+
+def channel_rates(rows, cfg=None, today=None) -> dict:
+    """Reply rates by where the user applied, where they found the role and the work model, beside Huntr's
+    interview rates for the same groups. Only groups with enough old-enough applications are compared."""
+    st = settings(cfg)
+    today = today or dt.date.today()
+    ref = all_benchmarks().get("rates") or {}
+    apps = [r for r in rows if is_application(r) and _applied(r)]
+    mature = [r for r in apps if (today - _applied(r)).days >= st["mature"]["hearing_back"]]
+
+    def group(name, members, refd):
+        k = sum(1 for r in members if responded(r))
+        n = len(members)
+        return {"group": name, "n": n, "k": k, "rate": _rate(k, n), "enough": n >= st["min_sample"],
+                "typical": refd.get("value") if refd else None, "source": (refd or {}).get("source", "")}
+
+    out = {"overall": group("all applications", mature, None), "groups": []}
+    tgt = ref.get("target") or {}
+    out["overall"].update({"target_low": tgt.get("low"), "target_high": tgt.get("high"), "source": tgt.get("source", "")})
+    for via, d in (ref.get("by_via") or {}).items():
+        out["groups"].append(group(VIA_NAMES.get(via, via), [r for r in mature if (r.get("applied_via") or "").lower() == via], d))
+    for src, d in (ref.get("by_source") or {}).items():
+        out["groups"].append(group(f"found on {src.title()}", [r for r in mature if src in (r.get("source") or "").lower()], d))
+    wm = ref.get("by_work_model") or {}
+    out["groups"].append(group("remote roles", [r for r in mature if (r.get("work_model") or "").lower() == "remote"], wm.get("remote")))
+    out["groups"].append(group("hybrid and onsite roles", [r for r in mature if (r.get("work_model") or "").lower() in
+                                                             ("hybrid", "onsite", "on-site")], wm.get("hybrid_or_onsite")))
+    recent = [r for r in apps if (today - _applied(r)).days <= 90]
+    remote = sum(1 for r in recent if (r.get("work_model") or "").lower() == "remote")
+    out["remote_share"] = round(remote / len(recent), 2) if recent else None
+    out["remote_only"] = bool(len(recent) >= st["min_sample"] and remote / len(recent) >= 0.8)
+    lines = []
+    o = out["overall"]
+    if o["enough"] and o["target_low"] is not None:
+        lines.append(f"Replies: {o['k']} of {o['n']} applications ({o['rate']:.0%}); worth aiming for "
+                     f"{o['target_low']:.0%} to {o['target_high']:.0%} (Huntr's guide, Nov 2026).")
+    parts = [f"{g['group']} {g['k']} of {g['n']} ({g['rate']:.0%}; typical {g['typical']:.1%})"
+             for g in out["groups"] if g["enough"] and g["typical"] is not None]
+    if parts:
+        lines.append("By channel: " + ", ".join(parts) + ". Typical rates are interviews per application from Huntr's "
+                     "users: reference points, not rules.")
+    out["lines"] = lines
+    return out
+
+
+def week(rows, cfg=None, today=None) -> dict:
+    return {"luck": luck(rows, cfg, today), "timeline": timeline(rows, cfg, today),
+            "channels": channel_rates(rows, cfg, today)}
 
 
 # ---------------------------------------------------------------- interview evidence
@@ -548,7 +715,8 @@ def note_data(cfg=None, rows=None, today=None) -> dict:
     b = bottleneck(rows, cfg, today)
     out = {"month": today.strftime("%Y-%m"), "funnel_30": funnel(rows, cfg, today, 30), "funnel_90": funnel(rows, cfg, today, 90),
            "funnel_all": funnel(rows, cfg, today), "bottleneck": b, "experiments": check(rows, cfg, today),
-           "interview_evidence": interview_evidence(), "debriefs_due": debriefs_due(today), "max_words": 250}
+           "interview_evidence": interview_evidence(), "debriefs_due": debriefs_due(today), "max_words": 250,
+           "week": week(rows, cfg, today)}
     try:
         from review import pace
         _, runs = read_csv(ROOT / "data" / "run-log.csv")
@@ -684,6 +852,14 @@ def main(argv):
             print("setup added to interviews/frameworks.md (sharpen it into steps)")
         if res["offer_full_debrief"]:
             print("a 1 or 2: offer the full debrief ('debrief <company>') while it's fresh")
+        return 0
+    if cmd == "week":
+        w = week(rows)
+        if js:
+            print(json.dumps(w, indent=1)); return 0
+        for line in [w["luck"]["line"], w["timeline"]["line"]] + w["channels"]["lines"]:
+            if line:
+                print(line)
         return 0
     if cmd == "done":
         cfg = load_config()

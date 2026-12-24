@@ -1,5 +1,5 @@
 {
-  "version": "1.8.1",
+  "version": "1.9.0",
   "owner": {
     "name": "",
     "first_name": "",
@@ -141,7 +141,8 @@
     "interview_checkin_bdays": 5,
     "interview_last_bdays": 12,
     "close_after_bdays": 25,
-    "feedback_ask": true
+    "feedback_ask": true,
+    "note_on_apply": false
   },
   "pace": {
     "weekly_target_applications": 8,
@@ -168,6 +169,7 @@
       "screen_to_interview": 0.5
     },
     "experiment_weeks": 3,
+    "search_started": "",
     "last_note": ""
   },
   "sources": {

@@ -62,7 +62,7 @@ For each named interviewer: current title and team, time there, prior companies 
 - **"drill me"** (or "mock interview"): run the drills live, one prompt at a time, score the setup first and then the answer with the rubric, log the session. See `references/drills-and-debrief.md`.
 - **"debrief <company>"**, ideally within an hour of the call: the user tells it from memory; score, rewrite the weakest answer, name one fix, ask the debrief question ("What setup, laid down in the first two minutes, would have made this easy?") and write the answer into `interviews/frameworks.md`, log it, update the tracker (`python3 tools/tracker.py update <id> --status <stage> --next_step "..." --next_step_due <date>`).
 - **Quick debrief**, for when the full one won't happen: three answers, usually replying to the digest the morning after: how it went (1 to 5), the question that threw them, and the setup that would have helped. Log it with `python3 tools/coach.py quick-debrief "<Company>" --read N --question "..." --setup "..."`; then turn the setup into three to five steps in `interviews/frameworks.md`. A 1 or 2 gets an offer of the full debrief; never more than one ask.
-- **Thank-you:** same day, by email, following the outreach skill's thank-you shape, with one specific thing from the conversation. A draft the user sends.
+- **Thank-you:** same day, by email, following the outreach skill's "Thank-you after an interview" shape: one specific thing from the conversation, then one piece of work (the clearer answer from the debrief, one thing they didn't get to say, or a work sample). A draft the user sends.
 
 ## Rules
 

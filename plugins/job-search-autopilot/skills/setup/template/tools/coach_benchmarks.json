@@ -17,5 +17,80 @@
       "date": "2026",
       "covers": "employer-side offers per candidate interviewed: 10.4% for business roles, 7.3% for technical roles"
     }
+  },
+  "rates": {
+    "about": "Interview rates per application from Huntr users' tracked applications. Huntr compares groups without controlling for role or seniority: reference points, never rules.",
+    "target": {
+      "source": "Huntr, The Ultimate Job Search Guide (2026)",
+      "url": "https://huntr.co/blog/job-search-guide",
+      "date": "2026-11",
+      "low": 0.05,
+      "high": 0.1,
+      "covers": "the application-to-interview rate Huntr suggests aiming for"
+    },
+    "by_via": {
+      "employer": {
+        "source": "Huntr, The Ultimate Job Search Guide (2026)",
+        "url": "https://huntr.co/blog/job-search-guide",
+        "date": "2026-11",
+        "value": 0.06,
+        "covers": "applications on an employer's own career site, Q3 2026"
+      },
+      "ats": {
+        "source": "Huntr, The Ultimate Job Search Guide (2026)",
+        "url": "https://huntr.co/blog/job-search-guide",
+        "date": "2026-11",
+        "value": 0.048,
+        "covers": "applications on an ATS page, Q3 2026"
+      },
+      "board": {
+        "source": "Huntr, The Ultimate Job Search Guide (2026)",
+        "url": "https://huntr.co/blog/job-search-guide",
+        "date": "2026-11",
+        "value": 0.034,
+        "covers": "applications through job boards, Q3 2026"
+      },
+      "linkedin": {
+        "source": "Huntr, The Ultimate Job Search Guide (2026)",
+        "url": "https://huntr.co/blog/job-search-guide",
+        "date": "2026-11",
+        "value": 0.036,
+        "covers": "applications through LinkedIn, Oct 2025 to Sep 2026"
+      }
+    },
+    "by_source": {
+      "google": {
+        "source": "Huntr, The Ultimate Job Search Guide (2026)",
+        "url": "https://huntr.co/blog/job-search-guide",
+        "date": "2026-11",
+        "value": 0.099,
+        "covers": "roles found through Google's job search, Oct 2025 to Sep 2026"
+      }
+    },
+    "by_work_model": {
+      "remote": {
+        "source": "Huntr, The Ultimate Job Search Guide (2026)",
+        "url": "https://huntr.co/blog/job-search-guide",
+        "date": "2026-11",
+        "value": 0.034,
+        "covers": "remote-only roles, Q3 2026"
+      },
+      "hybrid_or_onsite": {
+        "source": "Huntr, The Ultimate Job Search Guide (2026)",
+        "url": "https://huntr.co/blog/job-search-guide",
+        "date": "2026-11",
+        "value": 0.053,
+        "covers": "hybrid and onsite roles, Q3 2026"
+      }
+    }
+  },
+  "timeline": {
+    "source": "Huntr, The Ultimate Job Search Guide (2026)",
+    "url": "https://huntr.co/blog/job-search-guide",
+    "date": "2026-11",
+    "days_to_first_interview": 52,
+    "days_to_first_offer": 102,
+    "covers": "median Huntr user in Q3 2026; search time rose in 3 of the 4 quarters before",
+    "period": "Q3 2026"
   }
 }

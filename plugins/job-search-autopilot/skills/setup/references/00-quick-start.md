@@ -46,7 +46,7 @@ Before reading their mail, if Gmail is connected and `safety.gmail_send_blocked`
 
 ## 7. Close (under a minute)
 
-Show, in this order: the package (where it is, the one thing to check before sending), the warm paths, and the first setup step from `python3 tools/quickstart.py next`. Say plainly that nothing is scheduled yet: tomorrow, "run my job search now" does a full run, and each day's digest brings one setup step of five minutes or less (each can be skipped). "Continue setup" any time does the next step now. `python3 tools/quickstart.py status` and `python3 tools/doctor.py` list what's left.
+Show, in this order: the package (where it is, the one thing to check before sending), the warm paths, and the first setup step from `python3 tools/quickstart.py next`. Say plainly that nothing is scheduled yet: tomorrow, "run my job search now" does a full run, and each day's digest brings one setup step of five minutes or less (each can be skipped). "Continue setup" any time does the next step now. One line on what to expect: searches take three to four months for most people (the typical first offer comes around day 102), and Friday's digest says whether a quiet week is bad luck or a reason to change something. `python3 tools/quickstart.py status` and `python3 tools/doctor.py` list what's left.
 
 Rebuild the dashboard (`python3 tools/build_dashboard.py`) and open or send it.
 
