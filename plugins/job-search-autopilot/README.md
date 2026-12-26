@@ -166,8 +166,16 @@ The setup skill copies a workspace template (folders, starter files and the scri
 | `tools/insights.py` | The monthly look at what's working: answer rates by where you applied, who got you in, fit, speed, cover letter and source, with suggestions you approve |
 | `tools/feedback.py` | Builds a feedback report with emails, phones, links, names and companies removed, and a counts-only outcome card |
 
+## Privacy
+
+[Privacy policy](https://github.com/gehrm-ca/job-search-autopilot/blob/main/PRIVACY.md). In short: your data stays in your folder and your own Claude account; the plugin has no server and collects nothing.
+
+## Two editions
+
+This is the full edition: it runs scripts on your computer. Anthropic's plugin directory lists scripts only from Verified organizations, so there is also a directory edition with the same skills written as instructions only (`directory/job-search-autopilot` in the repository). It has no code, checks its work by reading instead of by program, builds no dashboard and never submits an application. Both use the same folder layout: a folder started there keeps working here, and setup adds the scripts.
+
 ## No guarantees
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.9.0.
+Version 1.10.0.

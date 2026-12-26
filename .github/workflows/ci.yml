@@ -31,6 +31,8 @@ jobs:
         run: python scripts/check_versions.py
       - name: Tool fingerprints are current
         run: python scripts/build_manifest.py --check
+      - name: The directory edition's shared files are current
+        run: python scripts/build_directory_edition.py --check
       - name: Tests
         run: python --version && python -m pytest -q
       - name: Build the zip

@@ -2,6 +2,21 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.10.0 (2026-12-26)
+
+**A directory edition with no code, so the plugin can be listed in Anthropic's plugin directory.** The developer portal validated 1.9.0 and blocked it on a rule its published checklist doesn't list: files that run are accepted only from Verified organizations. Everyone else may submit only Markdown, text, JSON, YAML and images. The full edition is 20 Python scripts, so it can't be listed as it is. This release adds a second edition that can, and fixes the other findings in both.
+
+- **New: `directory/job-search-autopilot`**, eight skills as written instructions only (setup, outreach, tailor, daily-run, apply, interview-prep, offer, coach), a manifest, an icon and a license. No scripts, hooks, servers or installs.
+- **What it gives up, said plainly.** Its checks are done by reading: Claude follows written steps (`skills/tailor/references/checks.md`) and records each result in the package's `trace.md`, and tells the user no program verified it. It never submits an application or sends anything: the gates behind the full edition's autopilot are programs, so this edition is co-pilot only. It doesn't open LinkedIn; the user runs three searches and pastes the names back. No dashboard, no Word or PDF builder of its own, no proof page, no feedback report.
+- **Same folder, both editions.** It creates the same files with the same names and columns, and the full edition's setup now takes over a folder that has a config but no `tools/` folder. A test writes a tracker row by hand and reads it with `tracker.py`.
+- **Built from the full edition where the words are shared.** `scripts/build_directory_edition.py` copies 16 references and the workspace templates, rewriting only the lines that named a script, and fails if a source line it rewrites has changed. `--check` runs in CI. The eight SKILL.md files are written by hand.
+- **`tests/test_directory_edition.py` (25 tests)** holds the portal's rule as stated on 2026-12-26: allowed file kinds, nothing starting with `#!`, sizes, no command, script name, credential or `@` in any Markdown file, quoted descriptions, no code outside a fenced block, no placeholder that reads as an HTML tag, an icon of the right size, and the listing fields. Cisco's skill scanner now runs on both editions.
+- **The other findings, fixed in both editions:** an icon (a square 1024-pixel PNG, `icon` in `plugin.json`); a privacy policy link (`privacyPolicyUrl`, and a Privacy section in each README); and the setup skill's description, which had a colon that YAML could misread.
+- **Two findings stay in the full edition** and are recorded in `docs/directory-submission.md`: "may use a credential from the user's machine" and "contains a download-and-run command". Both most likely come from the word lists `checks.py` uses to recognize a posting that asks for those things; it does neither. They matter only if the full edition is submitted after a Verified request.
+- **PRIVACY.md** now says what is handled, who can see it and how long it is kept, for both editions. **SECURITY.md** has a section on the directory edition, including that reading can't see invisible characters in a posting.
+- `docs/directory-submission.md` is rewritten for the portal's real form: the new folder and tag, the four data-handling choices and why, and the four statements to confirm.
+- Nothing in the full edition's tools changed. Tests 328 → 353.
+
 ## 1.9.0 (2026-12-24)
 
 **Know when to change something.** A quiet week is usually bad luck; two in a row are a reason to change one thing. The Coach now says which, built on Huntr's job search guide (Nov 2026, from its users' tracked applications), and two habits after applying and after interviews get stronger. From the reviewed ideas in "Job Search Autopilot: next release candidate".

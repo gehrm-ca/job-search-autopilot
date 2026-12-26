@@ -1,8 +1,34 @@
-# Directory submission: ready answers (not submitted)
+# Directory submission: what to submit, and the answers
 
-Prepared for 1.7.0, updated for 1.8.0. Submitting is the maintainer's step: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and acceptance of the Anthropic Software Directory Terms and Policy. The 1.7 plan was to submit after the first pilot week; since 1.7.1 and 1.8.0 (security checks, signed releases, no network code) the recommendation is to submit without waiting, and fold pilot findings into the next release.
+Updated for 1.10.0 (2026-12-26). Status: not submitted. A draft of the full edition was validated in the portal and set aside (below). Submitting is the maintainer's step: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
 
 Steps: https://claude.com/docs/plugins/submit · Checklist: https://claude.com/docs/plugins/pre-submission-checklist
+
+## What happened on the first try
+
+On 2026-12-26 the portal validated the full edition (`plugins/job-search-autopilot` at v1.9.0) and found one blocking rule that the published checklist doesn't list:
+
+> Files outside the allowed list or over the size limit accepted only from Verified organizations.
+
+For an organization without Verified status, a plugin folder may hold only Markdown, text, JSON, YAML and PNG, JPEG, GIF or WebP images, with files other than images under 500 KiB together. It may not hold a file that starts with `#!`, a file that the plugin's text names in a command, or anything in the list the portal prints with the finding. The full edition is 20 Python scripts, a dashboard template and data files, so it can't be listed without Verified status.
+
+Two ways forward, and both are in hand:
+
+1. **Submit the directory edition** (`directory/job-search-autopilot`): eight of the full edition's twelve skills, rewritten as instructions only, with no code. It was built to pass that rule; `tests/test_directory_edition.py` holds the rule as the portal stated it.
+2. **Request Verified status** for the full edition: in the portal, Submissions, then Help and appeals, then Request verified. Anthropic's page says a request needs a paid plan and a proven domain, and that a person at Anthropic decides it. A domain ties the listing to whoever owns it, so weigh that against staying unnamed.
+
+## The other findings, and what changed
+
+| Finding on v1.9.0 | Result | What 1.10.0 does |
+|---|---|---|
+| Files outside the allowed list | Blocking | The directory edition has none: Markdown, one JSON manifest, one PNG, a license |
+| May use a credential from the user's machine | Will be refused | The directory edition has no code and names no credential, environment value or key file. In the full edition the likely cause is the word list its scam detector uses to recognize a posting that asks for such files; it reads none. That stays, and would need explaining in an appeal |
+| No icon | Warning | A square 1024-pixel PNG at `.claude-plugin/icon.png`, with `icon` set in `plugin.json`, in both editions. The portal reads it the first time a plugin is saved or submitted, so a new submission picks it up |
+| Contains a download-and-run command | Warning | Same cause and same answer as the credential finding: the detector's word list in `checks.py`. The directory edition has no such words |
+| Frontmatter value may be misread (`skills/setup/SKILL.md`) | Note | The description had a colon in it. Reworded in the full edition; every description in the directory edition is in double quotes |
+| No privacy policy URL | Warning | `privacyPolicyUrl` in both `plugin.json` files, and a Privacy link in both READMEs, pointing at PRIVACY.md |
+
+The portal's Validate button is the authority. Nobody but the maintainer can press it, so the first validation of the directory edition is the real test of these fixes.
 
 ## Source
 
@@ -10,36 +36,53 @@ Steps: https://claude.com/docs/plugins/submit · Checklist: https://claude.com/d
 |---|---|
 | What would you like to submit? | Plugin bundle |
 | Repository | `gehrm-ca/job-search-autopilot` |
-| Plugin path | `plugins/job-search-autopilot` |
-| Branch or tag | leave empty (follows `main`), or a release tag such as `v1.8.0` |
+| Plugin path | `directory/job-search-autopilot` |
+| Branch or tag | `v1.10.0` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
+
+Delete the earlier draft for `plugins/job-search-autopilot` first. One submission covers one repository and folder, so the new folder is a new submission.
 
 ## Data handling
 
-| Question | Answer |
-|---|---|
-| Does the plugin read or store personal data? | Yes. It reads the user's resume, writing samples, job-search email (through their own Gmail connector; setup has them block its send tool, so the plugin reads and drafts only), their LinkedIn connections export, and the names and email domains of people they emailed. It stores what it writes (career story, tracker, packages, notes, interview guides, a network map without email addresses) as files in the job-search folder on the user's own computer. |
-| Does it send data to services other than its declared connectors? | No. None of its scripts can reach the internet (enforced by a test on every change). In autopilot mode Claude submits applications to employers' own forms through the user's browser, within the user's limits. No server, no telemetry. Every note and email is a draft the user sends. |
-| How long is data kept? | Until the user deletes the job-search folder or the files in it. The plugin keeps nothing anywhere else. |
-| Is it intended for people under 18? | No. |
+The form has four questions with fixed choices.
+
+| Question | Answer | Why |
+|---|---|---|
+| Does it read or store personal data? | **Reads and stores** | It reads the user's resume, job-search email (through their own Gmail connector) and the people they name, and writes a career story, a tracker, tailored resumes and notes into a folder on the user's own computer |
+| Does it send data to services other than its declared connectors? | **Yes — listed in README** | Claude's web search and browser open job postings and company pages; with Gmail connected, notes are saved as drafts in the user's own mailbox; and on "apply", an employer's own form is filled in for the user to submit. The README's "What it runs, reads and sends" lists each. The plugin itself has no server and sends nothing |
+| How long is data kept? | **Not retained** | The plugin keeps nothing. Everything is in the user's folder until they delete it |
+| Intended for people under 18? | **No** | |
 
 ## Compliance
 
-- Contact email: the maintainer's address (set it in the portal; not stored in this repository).
-- The four acknowledgements: read them in the portal before selecting.
+Four statements to confirm. For the directory edition all four can be confirmed truthfully:
 
-## Readiness against the checklist (1.8.0)
+- The terms and policy: read both before ticking.
+- "The plugin's privacy policy accurately describes the data it handles": PRIVACY.md covers both editions.
+- "The plugin does not exfiltrate credentials or execute code outside its declared MCP servers": the directory edition has no code and no servers. (The full edition has Claude run Python scripts, so this statement isn't true of it as worded.)
+- Contact about the submission: the maintainer's address, set in the portal and not shown publicly. It isn't stored in this repository.
+
+## Review and submit
+
+Untick "Auto-publish passing versions" for now, so a new version goes live only when the maintainer publishes it.
+
+## If validation finds something new
+
+Send the finding's title, its result (Blocking, Will be refused, Policy hold, Warning or Note) and the file it names. The usual fixes:
+
+- A word or pattern in a Markdown file: reword it, add the pattern to `COMMANDS` in `tests/test_directory_edition.py` so it can't come back, and rebuild.
+- A hold on the name ("Name may be confused with an existing listing"): it is made of common words. Answer the reviewer with the repository link and its history.
+- A hold for a reviewer is not a rejection: a person at Anthropic reads the version before it goes live.
+
+## Readiness of the directory edition (1.10.0)
 
 | Check | Status |
 |---|---|
-| `.claude-plugin/plugin.json` in the plugin folder, name `job-search-autopilot` (lowercase, hyphens, no reserved words) | Yes |
-| `description`, `author`, `version`, `license` set | Yes (MIT; `LICENSE` file in the plugin folder too) |
-| README in the plugin folder, 40+ words | Yes |
-| README says what the plugin runs, reads and sends | Yes ("What it runs, reads and sends") |
-| No `.DS_Store`, `Thumbs.db`, `__MACOSX`; no symlinks, submodules or LFS | Yes (`__pycache__` is git-ignored) |
-| Every non-image file under 256 KiB; 512 files or fewer; no PDFs, zips or other binaries in the plugin folder | Yes (the guide PDF and the zip live outside the plugin folder) |
-| No hooks, MCP servers or package launchers | Yes: the skills only tell Claude to run the scripts |
-| No credentials in any file | Yes: the plugin needs no passwords, tokens or keys |
-| `claude plugin validate .claude-plugin/marketplace.json` | Passes (run before each release) |
-| Security review material | SECURITY.md (what it can do, how that is enforced, scanner results), `docs/audit-guide.md`, build-provenance attestations and `SHA256SUMS.txt` on each release; CodeQL, Bandit and Cisco's skill scanner on every change |
-
-Name check to do in the portal: "Job Search Autopilot" is generic-sounding and could be held as **Name may be confused with an existing listing**; if so, answer the reviewer with the repository link and history.
+| Only Markdown, JSON and PNG files, plus the license | Yes (34 text files and one image) |
+| No file starts with `#!`; no hooks, servers, commands, agents or package files | Yes |
+| Files other than images under 500 KiB together, each under 256 KiB | Yes (about 190 KiB in all) |
+| `plugin.json`: name, version, description, author, license, icon, privacy policy URL | Yes |
+| README of 40 words or more that says what the plugin runs, reads and sends | Yes |
+| Every skill description is one quoted line | Yes |
+| No command, script name, credential or `@` in any Markdown file | Yes (`tests/test_directory_edition.py`) |
+| `claude plugin validate directory/job-search-autopilot` | Passes |
+| Tried in a fresh Claude session with the plugin installed | Not yet: see `evals/v1.10.0.md` |

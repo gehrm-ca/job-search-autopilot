@@ -46,14 +46,19 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - name: Scan the skills (static analyzers only; nothing is sent anywhere)
+      - name: Scan the skills of both editions (static analyzers only; nothing is sent anywhere)
         run: |
-          uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
-            plugins/job-search-autopilot/skills --recursive --format markdown --detailed --output skill-scan.md
+          for skills in plugins/job-search-autopilot/skills directory/job-search-autopilot/skills; do
+            uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
+              "$skills" --recursive --format markdown --detailed --output scan-part.md
+            cat scan-part.md >> skill-scan.md
+          done
           cat skill-scan.md >> "$GITHUB_STEP_SUMMARY"
           cat skill-scan.md
-          uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
-            plugins/job-search-autopilot/skills --recursive --format summary --fail-on-severity high
+          for skills in plugins/job-search-autopilot/skills directory/job-search-autopilot/skills; do
+            uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
+              "$skills" --recursive --format summary --fail-on-severity high
+          done
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

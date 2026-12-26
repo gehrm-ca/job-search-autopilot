@@ -56,10 +56,11 @@ In Claude Code: `/plugin install job-search-autopilot --marketplace gehrm-ca/job
 | Path | What it is |
 |---|---|
 | `.claude-plugin/marketplace.json` | The marketplace listing |
-| `plugins/job-search-autopilot/` | The plugin: skills (setup, daily-run, tailor, apply, outreach, be-found, interview-prep, offer, coach, dashboard, review, feedback) and the workspace template with its Python tools |
+| `directory/job-search-autopilot/` | The directory edition: eight of the skills as instructions only, with no code, for Anthropic's plugin directory (which lists scripts only from Verified organizations). Checks are done by reading, and it never submits or sends |
+| `plugins/job-search-autopilot/` | The plugin (full edition): skills (setup, daily-run, tailor, apply, outreach, be-found, interview-prep, offer, coach, dashboard, review, feedback) and the workspace template with its Python tools |
 | `tests/` | The release test set: a made-up person with a 400-person made-up network, three made-up quick-start personas, seven sample postings (including a likely ghost job and a scam), a clean and a deliberately broken package, and the automated tests |
 | `RELEASE-EVAL.md` | The end-to-end check Claude runs on the test set before a release |
-| `scripts/` | Build the zip, check versions, make a test sandbox, and the privacy scrub |
+| `scripts/` | Build the zip, check versions, make a test sandbox, build the directory edition's shared files, and the privacy scrub |
 | `docs/` | The printable setup guide (PDF) and the README diagrams |
 | `guide/` | Sources for the guide and the diagrams (`render.py`, `render_diagrams.py`) |
 

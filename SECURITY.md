@@ -10,6 +10,19 @@ Use GitHub's private vulnerability reporting: the repository's **Security** tab,
 
 A Claude plugin: instructions for Claude (the `SKILL.md` files and their `references/`) and small Python scripts that run in your own job-search folder (`tools/`, Python's standard library plus `python-docx` for resumes). It has no server, no account, no telemetry, no hooks, no MCP servers and no code that runs on its own.
 
+## The directory edition: no code at all
+
+Anthropic's plugin directory lists files that run only from Verified organizations. The edition submitted there (`directory/job-search-autopilot`) is eight skills written in Markdown, a manifest, an icon and a license. It has no scripts, hooks, servers, commands or installs, so nothing below about what the code can do applies to it: there is no code.
+
+What that changes:
+
+- **Checks are done by reading.** The full edition's checks are a program (`checks.py`). In the directory edition Claude follows written steps (`skills/tailor/references/checks.md`) and records each result in the package's `trace.md`. That is weaker: a careful reader can miss what a program can't, and invisible characters in a posting can't be seen by reading at all. The edition says so to the user, in the README and after every package.
+- **It never submits or sends.** The gates that let the full edition's autopilot press Submit are programs. Without them, this edition is co-pilot only: notes are drafts, and a filled application form is left for the user to submit.
+- **It doesn't open LinkedIn.** The user runs their own searches and pastes the names back.
+- **`tests/test_directory_edition.py` pins it:** only Markdown, JSON and image files; nothing that starts with `#!`; no command, script name, credential or `@` in any Markdown file; every skill description quoted; no instruction to submit; and the files built from the full edition (`scripts/build_directory_edition.py`) up to date. Cisco's skill scanner runs on its skills in CI as well.
+
+A folder started with the directory edition uses the same layout as the full edition, and the full edition's setup adds the scripts to it.
+
 ## Where your data goes
 
 | Destination | When | What |

@@ -1,0 +1,25 @@
+{
+  "name": "job-search-autopilot",
+  "displayName": "Job Search Autopilot",
+  "version": "1.10.0",
+  "description": "Get in through people, not just applications. Finds who you already know at each target company, drafts the ask in your voice and tailors an honest resume. Every note is a draft you send.",
+  "author": {
+    "name": "Job Search Autopilot"
+  },
+  "keywords": [
+    "job search",
+    "resume",
+    "cover letter",
+    "networking",
+    "referrals",
+    "interview prep",
+    "career"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/gehrm-ca/job-search-autopilot",
+  "repository": "https://github.com/gehrm-ca/job-search-autopilot",
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/gehrm-ca/job-search-autopilot/blob/main/PRIVACY.md",
+  "documentationUrl": "https://github.com/gehrm-ca/job-search-autopilot#readme",
+  "supportUrl": "https://github.com/gehrm-ca/job-search-autopilot/issues"
+}

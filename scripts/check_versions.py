@@ -5,7 +5,8 @@
 
 Checks plugins/job-search-autopilot/.claude-plugin/plugin.json, the marketplace entry in
 .claude-plugin/marketplace.json, the workspace template's settings/config.json, the "Version x.y.z."
-line in the plugin README, and the newest heading in CHANGELOG.md. With --tag (a release), the tag
+line in the plugin README, the directory edition's plugin.json and README (directory/job-search-autopilot),
+and the newest heading in CHANGELOG.md. With --tag (a release), the tag
 must match too.
 """
 import json
@@ -15,6 +16,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PLUGIN = REPO / "plugins" / "job-search-autopilot"
+EDITION = REPO / "directory" / "job-search-autopilot"
 
 
 def versions():
@@ -25,6 +27,9 @@ def versions():
     v["template config"] = json.loads((PLUGIN / "skills" / "setup" / "template" / "settings" / "config.json").read_text())["version"]
     m = re.search(r"^Version (\d+\.\d+\.\d+)\.$", (PLUGIN / "README.md").read_text(), re.M)
     v["plugin README"] = m.group(1) if m else None
+    v["directory plugin.json"] = json.loads((EDITION / ".claude-plugin" / "plugin.json").read_text())["version"]
+    m = re.search(r"^Version (\d+\.\d+\.\d+)\.", (EDITION / "README.md").read_text(), re.M)
+    v["directory README"] = m.group(1) if m else None
     m = re.search(r"^## \[?(\d+\.\d+\.\d+)", (REPO / "CHANGELOG.md").read_text(), re.M)
     v["CHANGELOG.md"] = m.group(1) if m else None
     return v
@@ -36,7 +41,7 @@ def main(argv):
         v["tag"] = argv[argv.index("--tag") + 1].lstrip("v")
     ok = len(set(v.values())) == 1 and None not in v.values()
     for k, x in v.items():
-        print(f"{k:<18}{x}")
+        print(f"{k:<24}{x}")
     print("versions agree" if ok else "VERSION MISMATCH")
     return 0 if ok else 1
 
