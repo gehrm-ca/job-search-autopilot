@@ -500,7 +500,7 @@ def test_the_faq_is_in_the_readme_the_guide_and_the_health_check(blank_ws):
 
 def test_the_pilot_kit_and_directory_answers_are_ready_but_nothing_is_submitted():
     sub = (REPO / "docs" / "directory-submission.md").read_text()
-    assert "not submitted" in sub
+    assert "Status: published" in sub and "The full edition is not submitted" in sub
     for q in ("read or store personal data", "send data to services other than", "How long is data kept",
               "under 18"):
         assert q in sub, q

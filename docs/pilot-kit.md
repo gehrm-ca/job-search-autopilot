@@ -37,5 +37,5 @@ Release criteria the pilot settles: a median of ten minutes or less to the first
 ## After week one
 
 - Rewrite "When setup gets stuck" (plugin README) and "If something isn't working" (the guide) from the top problems.
-- Decide on the directory submission (`docs/directory-submission.md`).
+- Fix what strangers would hit first in the directory edition too: it has been in Anthropic's plugin directory since 2026-12-27 (`docs/directory-submission.md`).
 - Re-run the user panel (`evals/panel/`) against 1.7 if the pilot raised anything the panel would catch.

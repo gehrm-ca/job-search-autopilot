@@ -1,6 +1,6 @@
 # Directory submission: what to submit, and the answers
 
-Updated for 1.10.0 (2026-12-26). Status: not submitted. A draft of the full edition was validated in the portal and set aside (below). Submitting is the maintainer's step: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
+Updated 2026-12-27. **Status: published.** The directory edition, v1.10.0, was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
 
 Steps: https://claude.com/docs/plugins/submit · Checklist: https://claude.com/docs/plugins/pre-submission-checklist
 
@@ -12,10 +12,10 @@ On 2026-12-26 the portal validated the full edition (`plugins/job-search-autopil
 
 For an organization without Verified status, a plugin folder may hold only Markdown, text, JSON, YAML and PNG, JPEG, GIF or WebP images, with files other than images under 500 KiB together. It may not hold a file that starts with `#!`, a file that the plugin's text names in a command, or anything in the list the portal prints with the finding. The full edition is 20 Python scripts, a dashboard template and data files, so it can't be listed without Verified status.
 
-Two ways forward, and both are in hand:
+Two ways forward:
 
-1. **Submit the directory edition** (`directory/job-search-autopilot`): eight of the full edition's twelve skills, rewritten as instructions only, with no code. It was built to pass that rule; `tests/test_directory_edition.py` holds the rule as the portal stated it.
-2. **Request Verified status** for the full edition: in the portal, Submissions, then Help and appeals, then Request verified. Anthropic's page says a request needs a paid plan and a proven domain, and that a person at Anthropic decides it. A domain ties the listing to whoever owns it, so weigh that against staying unnamed.
+1. **Submit the directory edition** (done) (`directory/job-search-autopilot`): eight of the full edition's twelve skills, rewritten as instructions only, with no code. It was built to pass that rule; `tests/test_directory_edition.py` holds the rule as the portal stated it.
+2. **Request Verified status** for the full edition (not requested): in the portal, Submissions, then Help and appeals, then Request verified. Anthropic's page says a request needs a paid plan and a proven domain, and that a person at Anthropic decides it. A domain ties the listing to whoever owns it, so weigh that against staying unnamed.
 
 ## The other findings, and what changed
 
@@ -28,7 +28,15 @@ Two ways forward, and both are in hand:
 | Frontmatter value may be misread (`skills/setup/SKILL.md`) | Note | The description had a colon in it. Reworded in the full edition; every description in the directory edition is in double quotes |
 | No privacy policy URL | Warning | `privacyPolicyUrl` in both `plugin.json` files, and a Privacy link in both READMEs, pointing at PRIVACY.md |
 
-The portal's Validate button is the authority. Nobody but the maintainer can press it, so the first validation of the directory edition is the real test of these fixes.
+## How 1.10.0 went
+
+| Step | Result |
+|---|---|
+| Validate | Nothing blocking and nothing refused. Directory lints and the name and publisher checks passed. Four warnings, all on listing fields in `plugin.json` that Claude Code itself ignores (`icon`, and three more); no action needed |
+| Security scan | Passed within minutes, "with directory policy warnings". Their text wasn't recorded; it is on the plugin's Review tab, under "Other findings from the automatic checks" |
+| Publish | By the maintainer on 2026-12-27; live in the directory the same day |
+
+The portal's Validate button is the authority, and only the maintainer can press it.
 
 ## Source
 
@@ -39,7 +47,9 @@ The portal's Validate button is the authority. Nobody but the maintainer can pre
 | Plugin path | `directory/job-search-autopilot` |
 | Branch or tag | `v1.10.0` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
 
-Delete the earlier draft for `plugins/job-search-autopilot` first. One submission covers one repository and folder, so the new folder is a new submission.
+One submission covers one repository and folder. The folder can't be changed after submitting; the tag can.
+
+**A new version:** publish the GitHub release first, then change the tracked tag on the plugin's Settings tab to the new one. That starts a new validation and scan, and the live version stays up meanwhile. When it passes, select Publish. Never move a published tag.
 
 ## Data handling
 
@@ -85,4 +95,4 @@ Send the finding's title, its result (Blocking, Will be refused, Policy hold, Wa
 | Every skill description is one quoted line | Yes |
 | No command, script name, credential or `@` in any Markdown file | Yes (`tests/test_directory_edition.py`) |
 | `claude plugin validate directory/job-search-autopilot` | Passes |
-| Tried in a fresh Claude session with the plugin installed | Not yet: see `evals/v1.10.0.md` |
+| Tried in a fresh Claude session with the plugin installed | Yes, once, with the made-up test person: see `evals/v1.10.0.md` |

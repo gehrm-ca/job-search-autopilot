@@ -10,6 +10,8 @@ Then it runs itself in Claude: it finds roles that fit, confirms them and screen
 
 **Easy to check, not just to trust.** None of the plugin's scripts can reach the internet, and a test fails the build if one ever could. Every change runs CodeQL, Bandit and Cisco's open-source skill scanner, plus a set of job postings and emails written to trick an AI into sending your data. Releases are signed, so `gh attestation verify` shows a zip was built from this code. After install, "check my safety" confirms your tools match the release and lists everything that has left your computer. See [SECURITY.md](SECURITY.md).
 
+**Two editions.** The [directory edition](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) is in Anthropic's plugin directory: eight of the skills as written instructions, with no code. The full edition, described on this page, adds the scripts, the dashboard, Word and PDF resumes and autopilot, and installs from this repository. Both use the same job-search folder.
+
 This repository is a Claude plugin marketplace with one plugin: [`plugins/job-search-autopilot`](plugins/job-search-autopilot). Its [README](plugins/job-search-autopilot/README.md) is the user guide.
 
 ## How it works
@@ -38,14 +40,16 @@ The digest arrives as an email draft or a phone notification from the Claude app
 
 ## Install
 
-You need a paid Claude plan and the Claude desktop app.
+**The quickest start, with no code:** open [Job Search Autopilot in Anthropic's plugin directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) (you need to be signed in to Claude) and add it. Claude checks its work by reading, notes are drafts, and it never submits an application.
 
-1. In Claude, open **Customize** in the sidebar, then **Plugins**.
+**The full edition** needs a paid Claude plan and the Claude desktop app. Install one edition, not both.
+
+1. In Claude, open **Plugins** in the sidebar (some accounts still show **Customize**, then **Plugins**).
 2. Choose **Add marketplace** and enter `gehrm-ca/job-search-autopilot`.
 3. Install **Job Search Autopilot** from it.
 4. Make an empty folder for the search (for example `Documents/Job Search`), start a new task, connect the folder (the **+** menu, then **Add folder**) and say **"set up my job search"**.
 
-New versions: click **Update** on the marketplace in Customize > Plugins. Your job-search folder is never touched by an update; the next "continue setup" adds anything new without overwriting your files.
+New versions: click **Update** on the marketplace in **Plugins**. Your job-search folder is never touched by an update; the next "continue setup" adds anything new without overwriting your files.
 
 No marketplace? Each [release](https://github.com/gehrm-ca/job-search-autopilot/releases) has `job-search-autopilot.zip` (upload it with **Add > Upload plugin**) and a printable setup guide.
 
@@ -56,7 +60,7 @@ In Claude Code: `/plugin install job-search-autopilot --marketplace gehrm-ca/job
 | Path | What it is |
 |---|---|
 | `.claude-plugin/marketplace.json` | The marketplace listing |
-| `directory/job-search-autopilot/` | The directory edition: eight of the skills as instructions only, with no code, for Anthropic's plugin directory (which lists scripts only from Verified organizations). Checks are done by reading, and it never submits or sends |
+| `directory/job-search-autopilot/` | The directory edition: eight of the skills as instructions only, with no code, listed in Anthropic's plugin directory (which takes scripts only from Verified organizations). Checks are done by reading, and it never submits or sends |
 | `plugins/job-search-autopilot/` | The plugin (full edition): skills (setup, daily-run, tailor, apply, outreach, be-found, interview-prep, offer, coach, dashboard, review, feedback) and the workspace template with its Python tools |
 | `tests/` | The release test set: a made-up person with a 400-person made-up network, three made-up quick-start personas, seven sample postings (including a likely ghost job and a scam), a clean and a deliberately broken package, and the automated tests |
 | `RELEASE-EVAL.md` | The end-to-end check Claude runs on the test set before a release |
