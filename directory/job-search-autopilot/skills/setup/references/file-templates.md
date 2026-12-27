@@ -277,7 +277,7 @@ Rules that came from your edits. When you change a draft before sending it, the 
 ```
 # Career corpus
 
-Everything true about your career, in more detail than any resume. Every tailored resume, cover letter and note is written from this file and nothing else. Gaps are marked ❓ and filled through short interviews ("work on my master resume", "next role").
+Everything true about your career, in more detail than any resume. Every tailored resume, cover letter and note is written from this file and nothing else. Gaps are marked ❓ and filled through short interviews ("work on my career story", "next role").
 
 ## Status
 
@@ -449,7 +449,7 @@ company,tier,careers_url,ats,why,notes
 
 ```json
 {
-  "version": "1.10.0",
+  "version": "1.10.1",
   "owner": {
     "name": "",
     "first_name": "",

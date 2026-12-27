@@ -13,7 +13,7 @@ Copy the template (SKILL.md Step 0, items 1 to 3; connectors are checked in item
 Open with three lines on what the plugin can and can't do (SKILL.md Step 0, item 5: only this folder; the scripts can't reach the internet; nothing sent but drafts you send; Claude's own processing by Anthropic). Then ask for all five at once, in plain words:
 1. Their resume (upload, or paste it).
 2. The role they want, in a sentence ("a senior data analyst on a retail team").
-3. Three companies they'd love to work for, or "suggest some".
+3. Three companies they'd love to work for, or "suggest some" (then look at up to eight employers and suggest the three with the newest matching postings, none older than 30 days, with each posting's age; with fewer than three, say so and ask them to name the rest).
 4. Where: a city, remote, or both.
 5. One must-have ("at least $95K base", "no night shifts", "fully remote").
 
@@ -42,7 +42,7 @@ Pick the best of the three (fit to the role sentence and the must-have) and foll
 
 ## 6. Who they know there (1 minute)
 
-Before reading their mail, if Gmail is connected and `safety.gmail_send_blocked` isn't true, ask them to block Gmail's send tool (Customize, Connectors, Gmail, tool permissions; 30 seconds) and record it. Ask: "Do you know anyone at <A>, <B> or <C>, even a little?" Record each name in `data/contacts.csv` with how they know them. With Gmail connected, search sent mail for each company's email domain (read-only; names and domains only, per the outreach skill's `references/network-map.md`) and write what you find to `data/email-contacts.csv`. Then `python3 tools/paths.py build` and `python3 tools/paths.py best "<Company>"` for each. Show one line per company: the best way in and why, or "no one yet" with its first suggestion.
+Before reading their mail, if Gmail is connected and `safety.gmail_send_blocked` isn't true, ask them to block Gmail's send tool (Plugins in the sidebar, or Customize on some accounts, then Gmail, tool permissions; 30 seconds) and record it. Ask: "Do you know anyone at <A>, <B> or <C>, even a little?" Record each name in `data/contacts.csv` with how they know them. With Gmail connected, search sent mail for each company's email domain (read-only; names and domains only, per the outreach skill's `references/network-map.md`) and write what you find to `data/email-contacts.csv`. Then `python3 tools/paths.py build` and `python3 tools/paths.py best "<Company>"` for each. Show one line per company: the best way in and why, or "no one yet" with its first suggestion.
 
 ## 7. Close (under a minute)
 

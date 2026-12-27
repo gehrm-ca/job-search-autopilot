@@ -151,7 +151,7 @@ def main(argv):
             add("warn", "Safety", "Telegram was removed in 1.8.0, but some of it is still here", 'say "remove Telegram"')
         elif c["gmail_send_blocked"] is not True and not c["local_only"]:
             add("warn", "Safety", "tools match the release; Gmail's send tool isn't confirmed Blocked",
-                'say "check my safety" (two clicks in Customize, Connectors)')
+                'say "check my safety" (two clicks under Plugins, Gmail in Claude)')
         else:
             add("ok", "Safety", "tools match the release; none can reach the internet; Gmail can't send")
     except Exception:

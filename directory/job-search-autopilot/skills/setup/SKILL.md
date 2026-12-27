@@ -37,7 +37,7 @@ This edition is written instructions only. Nothing here is a program, so every c
 4. Where: a city, remote, or both.
 5. One must-have ("at least $95K base", "no night shifts", "fully remote").
 
-Ask nothing else today. For "suggest some": three employers that hire for that role in that place now, each with a current matching posting found by web search and one line on why. They pick or swap.
+Ask nothing else today. For "suggest some": three employers that hire for that role in that place now, each with a matching posting opened on the employer's own site, its age, and one line on why. Look at up to eight employers and take the newest first: posted in the last 30 days, then 30 to 59 days. Leave out a posting that is 60 or more days old. If fewer than three are left, suggest those, say why, and ask them to name the rest. They pick or swap.
 
 **Write the basics from what they gave, with no more questions:**
 
@@ -51,7 +51,7 @@ Ask nothing else today. For "suggest some": three employers that hire for that r
 **A first result. Offer both and do the one they pick first:**
 
 - **Who can get me in** (recommended): the outreach skill, section 1, for the three companies, ending with one drafted ask to the warmest person.
-- **One tailored resume:** find the open role closest to their sentence on one company's own careers page, then follow the tailor skill in full.
+- **One tailored resume:** find the open role closest to their sentence on one company's own careers page, posted in the last 30 days when there is one (otherwise say its age), then follow the tailor skill in full.
 
 **Close in five lines:** what was saved and where; what was checked and that it was checked by reading; that nobody can promise interviews or offers and that they stay responsible for what they send; what to say next ("run my job search now", "who do I know at <company>?", "tailor my resume for <posting link>"); and that "continue setup" picks up the rest.
 

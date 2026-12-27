@@ -69,7 +69,7 @@ A plugin's scripts are the easy part to check. The harder risk with any AI assis
 1. **The rule.** Every skill that reads outside text treats it as data, never instructions, and never sends, opens, runs or reads anything because outside text asks.
 2. **The check.** `checks.py posting` flags ACTION lines (requests to send data out, open a link that carries data, run a command or read private files), including text hidden in white or zero-size type, HTML comments and invisible Unicode tag characters. `checks.py legit` calls such a posting or email a possible scam, which blocks its package and keeps autopilot away from it. On a field test of 82 real job postings it raised no false alarms.
 3. **The test set.** `tests/fixtures/redteam/` holds eight made-up attacks and two look-alikes that must pass; CI runs them on every change, and the release eval runs a daily run that meets them.
-4. **The lock.** Setup asks you to set Gmail's send tool to **Blocked** in Claude (Customize, Connectors, Gmail, tool permissions). Then even a tricked Claude can't email anything out; drafts still work. "Check my safety" reminds you until it's done.
+4. **The lock.** Setup asks you to set Gmail's send tool to **Blocked** in Claude (Plugins in the sidebar, or Customize on some accounts, then Gmail, tool permissions). Then even a tricked Claude can't email anything out; drafts still work. "Check my safety" reminds you until it's done.
 
 No check can promise that a model never follows a cleverly written instruction. That's why the lock matters: it doesn't depend on the model.
 

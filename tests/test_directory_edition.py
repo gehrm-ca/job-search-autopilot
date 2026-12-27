@@ -364,3 +364,65 @@ def test_reference_rates_match_the_full_edition_s_sourced_figures():
 def test_the_full_edition_knows_how_to_take_over_a_folder_started_here():
     setup = (PLUGIN / "skills" / "setup" / "SKILL.md").read_text(encoding="utf-8")
     assert "no `tools/` folder was started with the directory edition" in setup
+
+
+# ---------- 1.10.1: what the first run in a fresh session missed
+
+def section(text: str, heading: str) -> str:
+    start = text.index(heading)
+    end = text.find("\n## ", start + len(heading))
+    return text[start:end if end > 0 else len(text)]
+
+
+def test_a_role_is_scored_and_dated_before_anyone_is_asked_to_vouch():
+    text = (SKILLS / "outreach" / "SKILL.md").read_text(encoding="utf-8")
+    role = section(text, "## 3. The role first")
+    assert text.index("## 3. The role first") < text.index("## 4. Write the note")
+    for must in ("`references/scoring.md`", "`references/is-this-real.md`", "posting's age", "Possible scam",
+                 "`scoring.propose_fit_with_person`", "60 or more days ago", "still being filled", "ask whether to go ahead"):
+        assert must in role, must
+    template = json.loads(templates()["settings/config.json"])
+    assert template["scoring"]["propose_fit_with_person"] == 50 and "(50)" in role
+    # the full edition scores first too
+    full = (PLUGIN / "skills" / "outreach" / "SKILL.md").read_text(encoding="utf-8")
+    assert "Score the role before an ask that names it" in full and "checks.py legit" in full
+    assert "still being filled" in full and "posting's age" in full
+
+
+def test_the_checks_on_a_note_are_written_down():
+    outreach = section((SKILLS / "outreach" / "SKILL.md").read_text(encoding="utf-8"), "## 5. Check and save")
+    checks = (SKILLS / "tailor" / "references" / "checks.md").read_text(encoding="utf-8")
+    for must in ("write the results down", "`trace.md`", "`outreach/checks.md`", "never in the note's own file"):
+        assert must in outreach, must
+    assert "## Note checks <YYYY-MM-DD>: <file name>" in checks and "create it" in checks
+    # the referral blurb may carry a number, so the numbers rule has to allow the one the note shape asks for
+    shapes = (SKILLS / "outreach" / "references" / "note-shapes.md").read_text(encoding="utf-8")
+    assert "at most one approved number" in shapes and "at most one approved number in a referral blurb" in checks
+
+
+def test_suggested_companies_come_with_recent_postings():
+    setup = (SKILLS / "setup" / "SKILL.md").read_text(encoding="utf-8")
+    line = next(x for x in setup.splitlines() if 'For "suggest some"' in x)
+    for must in ("on the employer's own site", "its age", "last 30 days", "Leave out a posting that is 60 or more days old",
+                 "fewer than three"):
+        assert must in line, must
+    quick = (PLUGIN / "skills" / "setup" / "references" / "00-quick-start.md").read_text(encoding="utf-8")
+    assert "none older than 30 days" in quick
+
+
+def test_the_folder_only_names_phrases_this_edition_answers_to():
+    corpus = templates()["resume/career-corpus.md"]
+    assert "work on my career story" in corpus and "master resume" not in corpus
+    setup = (SKILLS / "setup" / "SKILL.md").read_text(encoding="utf-8").splitlines()[2]
+    for name in ("resume/career-corpus.md", "profile/criteria.md", "START-HERE.md"):
+        for phrase in re.findall(r'"((?:work on|update) my [a-z ]+)"', templates()[name]):
+            assert f"'{phrase}'" in setup, f"{name} tells people to say {phrase!r}, which setup doesn't list"
+
+
+def test_the_sidebar_is_called_plugins():
+    """Claude's sidebar says Plugins; some accounts still show Customize, so it may only appear as the second name."""
+    for base, pattern in ((PLUGIN, "*.md"), (PLUGIN, "*.py"), (EDITION, "*.md"), (REPO / "guide", "guide.html")):
+        for p in base.rglob(pattern):
+            for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), start=1):
+                if "Customize" in line:
+                    assert "Plugins" in line[:line.index("Customize")], f"{p.name}:{n} names Customize first"

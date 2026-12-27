@@ -1,6 +1,6 @@
 # Directory submission: what to submit, and the answers
 
-Updated 2026-12-27. **Status: published.** The directory edition, v1.10.0, was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
+Updated 2026-12-27. **Status: published.** The directory edition was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The first version there was v1.10.0; v1.10.1 follows by the steps under "A new version". The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
 
 Steps: https://claude.com/docs/plugins/submit · Checklist: https://claude.com/docs/plugins/pre-submission-checklist
 
@@ -45,11 +45,17 @@ The portal's Validate button is the authority, and only the maintainer can press
 | What would you like to submit? | Plugin bundle |
 | Repository | `gehrm-ca/job-search-autopilot` |
 | Plugin path | `directory/job-search-autopilot` |
-| Branch or tag | `v1.10.0` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
+| Branch or tag | The newest release's tag, such as `v1.10.1` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
 
 One submission covers one repository and folder. The folder can't be changed after submitting; the tag can.
 
-**A new version:** publish the GitHub release first, then change the tracked tag on the plugin's Settings tab to the new one. That starts a new validation and scan, and the live version stays up meanwhile. When it passes, select Publish. Never move a published tag.
+**A new version:**
+
+1. Publish the GitHub release first, with its tag.
+2. In the developer portal, open the plugin, then Settings. Change "Tracked branch or tag" to the new tag and select Save. That starts a new validation and scan. The live version stays up meanwhile.
+3. When the new version shows Approved on the Versions tab, select Publish.
+
+Don't change the tag again while a publish request is waiting: that cancels it. Never move a published tag. A version that fails the security scan holds up later ones until an Anthropic reviewer clears the plugin, so run every check here first.
 
 ## Data handling
 

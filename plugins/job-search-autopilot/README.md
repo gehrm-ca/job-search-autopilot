@@ -25,7 +25,7 @@ You choose **co-pilot** (Claude prepares everything; you approve and click Submi
 ## Install (5 minutes)
 
 1. You need a paid Claude plan and the **Claude desktop app** (Mac, Windows or Linux) from claude.com/download. Claude runs the scripts in its own workspace; there is nothing else to install on your computer.
-2. In Claude, open **Customize** in the sidebar, then **Plugins**. Choose **Add marketplace**, enter `gehrm-ca/job-search-autopilot`, then install **Job Search Autopilot** from it. New versions arrive when you click **Update** on that marketplace. (Or, from a zip someone sent you: **Add > Upload plugin** and choose the zip.)
+2. In Claude, open **Plugins** in the sidebar (some accounts still show **Customize**, then **Plugins**). Choose **Add marketplace**, enter `gehrm-ca/job-search-autopilot`, then install **Job Search Autopilot** from it. New versions arrive when you click **Update** on that marketplace. (Or, from a zip someone sent you: **Add > Upload plugin** and choose the zip.)
    In Claude Code instead: `/plugin install job-search-autopilot --marketplace gehrm-ca/job-search-autopilot`.
 3. Create an empty folder for your search, for example `Documents/Job Search`.
 4. In the Claude desktop app, start a new task, connect that folder (the **+** menu, then **Add folder**), and say: **"set up my job search"**.
@@ -108,7 +108,7 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 - **Runs** small Python scripts in your job-search folder (`tools/`, standard library plus python-docx for resumes). Optional: LibreOffice for PDF copies of resumes, and your own Chrome, Edge or LibreOffice to turn the proof page into a PDF (a local file only, with Chrome's background networking turned off).
 - **Reads**, through connectors you turn on: Gmail (read, and drafts it never sends), Google Calendar (optional), and a browser for job pages and LinkedIn (read-only, within a small page budget). Claude's own web search and fetch read job postings and company pages.
 - **Sends** nothing by itself. None of its scripts can reach the internet; a test fails the build if one ever could. In autopilot, Claude submits applications to employers' own forms within your limits. Nothing else leaves your computer: no server, no telemetry, and every note and email is a draft you send yourself. What Claude reads to do the work is processed by Anthropic, like any Claude conversation.
-- **Check it yourself:** say "check my safety". It confirms your tools match the release's fingerprints, confirms none of them can reach the internet and nothing is installed outside the folder, and lists everything that has left your computer. Set Gmail's send tool to Blocked in Claude (Customize, Connectors, Gmail, tool permissions) and nothing can be emailed even by mistake; setup asks you to. Local-only mode turns off autopilot, Gmail drafts and publishing. More in [SECURITY.md](https://github.com/gehrm-ca/job-search-autopilot/blob/main/SECURITY.md).
+- **Check it yourself:** say "check my safety". It confirms your tools match the release's fingerprints, confirms none of them can reach the internet and nothing is installed outside the folder, and lists everything that has left your computer. Set Gmail's send tool to Blocked in Claude (Plugins in the sidebar, or Customize on some accounts, then Gmail, tool permissions) and nothing can be emailed even by mistake; setup asks you to. Local-only mode turns off autopilot, Gmail drafts and publishing. More in [SECURITY.md](https://github.com/gehrm-ca/job-search-autopilot/blob/main/SECURITY.md).
 
 ## When setup gets stuck
 
@@ -116,7 +116,7 @@ Say "check my setup" first: it lists what's missing and what to say to fix it. T
 
 - **"Your job-search folder isn't reachable."** The run happened without your computer. Open the Claude desktop app on the computer that has the folder, connect it (the **+** menu, **Add folder**) and say "run my job search now".
 - **Python or python-docx is missing.** Install Python 3.9 or newer from python.org, then say "continue setup"; Claude installs python-docx for you.
-- **Gmail isn't connected.** Connect it in Customize, Connectors. Without it, roles come from career pages and web search only, and the digest can't be emailed.
+- **Gmail isn't connected.** Connect it under Plugins in the sidebar (Customize, Connectors on some accounts). Without it, roles come from career pages and web search only, and the digest can't be emailed.
 - **Your LinkedIn export has names only.** Since December 20, 2026, LinkedIn's export leaves companies out. Your sent email fills in many; for your top companies, Claude asks "who do you know at these?"
 - **The daily run didn't happen.** The computer was asleep or the app was closed. Turn on "Require this computer" for the scheduled task if your account offers it, or say "run my job search now".
 - **It uses too much of my plan.** Say "switch to light mode" or "no search on weekends".
@@ -178,4 +178,4 @@ This is the full edition: it runs scripts on your computer. Anthropic's plugin d
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.10.0.
+Version 1.10.1.

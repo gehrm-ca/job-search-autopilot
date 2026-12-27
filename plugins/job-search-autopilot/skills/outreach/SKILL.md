@@ -19,6 +19,8 @@ Build it once in setup and rebuild weekly: `python3 tools/paths.py build`, from 
 
 Run `python3 tools/paths.py best "<Company>" --role "<title>" --json`. It ranks the ways in: a person there with the strongest warm tie (refer), someone who can introduce (intro), alumni and connections there (catch-up), then the recruiter. Show the `why` with each ask so the user can check it. With no path, say so and offer its suggestions. Never invent a person, title or link. The hiring manager is a path only when the posting names them or the user's own browsing found them; label "likely" with the evidence when inferred.
 
+**Score the role before an ask that names it.** Someone who refers the user puts their own name on it. If the tracker row has no `fit`, open the posting at the employer, score it (the daily-run skill's `references/scoring.md`) and run `python3 tools/checks.py legit` on it first. Possible scam: no note. Fit below 50, or a knockout: say so and ask before drafting. Posted 60 or more days ago: draft it, and offer a version whose one question is whether the role is still being filled. Give the fit line and the posting's age in the same message as the draft.
+
 ## 3. The relationship read (before any draft)
 
 At most three lookups per person: the path's `why`; an existing thread (Gmail; LinkedIn messages if a browser can read them) for the history and the register; their profile against the user's for a shared employer or school. Write a `Relationship:` line for every note: what was found and whether it is confirmed or inferred. New people go into `contacts.csv` with `tie` and `how_we_know`.

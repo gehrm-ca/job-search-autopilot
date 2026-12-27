@@ -9,7 +9,7 @@
   "coach_benchmarks.json": "0254325a0d4437e67aae0531a82e54efb809293c0a29ee6bc912fca94a6e5b53",
   "common.py": "2ea18bf707c45944c904548c63a5821924fc1495b41bf4cc9c2f52a34e4709b1",
   "dashboard_template.html": "e44e08179f4f5b45492cbaa271e84aac13601326559e34c646520814b79f3ce8",
-  "doctor.py": "c92b8d45b50a33ec9454214b26fc115a3f8b915ede590080222b3f8323514c1d",
+  "doctor.py": "efee9fa6027a269cb2dc00b31d80a64a1e83a3e672f2eb2f088db6f09fc75bf0",
   "feedback.py": "a1d6bfe2249e9e60f4c7e670d73d2d95677bb77d1bbf8e7130ca9c063d9163fd",
   "insights.py": "8d63538ba2abb3dc596adb1c4b17127a6288109fd3b38968aa8dd07e5c55df92",
   "match_connections.py": "73023911a66d36a9fed187ae074e258a3872d374323ca5e789c8ffb48af71622",
@@ -21,8 +21,8 @@
   "render_digest.py": "47bf728262aa31afca46f1dcc0b7f0d70b22d3877e106fa28ed964d87c1a7894",
   "review.py": "46a89347da3ec81ba2a790b3ecbb2786d16698e61d45db246e21cd7daa6d0b73",
   "run_plan.py": "ab9fab94b45d721d022fb1f103c352c41f6f6ba3cbfa46258961918fd5dbdabc",
-  "safety.py": "9b9f8029be40d73361c73ba19f96a6c31d26e4ae6e9277d460620dac5a5e81a6",
+  "safety.py": "cc5db45cfe0c447db8dab83c52df8691aca0ab0356a0e4327fb8b027f7d9e7bc",
   "tracker.py": "ca439f6ccc383d997a37c8ccadbd0b20d7dd606207ee9797d8ca78224373164b"
  },
- "version": "1.10.0"
+ "version": "1.10.1"
 }

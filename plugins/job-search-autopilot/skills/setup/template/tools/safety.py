@@ -232,7 +232,7 @@ def report(c: dict) -> int:
     if c["gmail_send_blocked"] is True:
         print("OK    Gmail        you set Gmail's send tool to Blocked: Claude can draft but can't send")
     else:
-        print("WARN  Gmail        Gmail's send tool isn't confirmed Blocked. In Claude: Customize, Connectors, Gmail, "
+        print("WARN  Gmail        Gmail's send tool isn't confirmed Blocked. In Claude: Plugins (or Customize), Gmail, "
               "tool permissions: set send to Blocked (drafts still work). Then say \"I blocked Gmail sending\".")
     if c["local_only"]:
         print("note  Mode         local only: no autopilot, no Gmail drafts, nothing published")
@@ -282,8 +282,8 @@ def main(argv: list) -> int:
     if cmd == "remove":
         print(f"""To remove everything Job Search Autopilot added:
 1. The job-search folder: {ROOT} (all your data is here; delete it when you no longer need it).
-2. The plugin: in Claude, Customize, Plugins, Job Search Autopilot, Uninstall.
-3. Connectors you turned on only for this (Gmail, Calendar): Customize, Connectors, Disconnect.
+2. The plugin: in Claude, Plugins (or Customize, Plugins), Job Search Autopilot, Remove (or Uninstall).
+3. Connectors you turned on only for this (Gmail, Calendar): Plugins (or Customize, Connectors), Disconnect.
 4. Scheduled tasks: in Claude, Scheduled, delete "Daily job search".
 5. Only if you used Telegram before 1.8.0: python3 tools/safety.py retire-telegram shows what it left.
 Nothing else is installed: no server, no account with us, no other files outside the folder.""")

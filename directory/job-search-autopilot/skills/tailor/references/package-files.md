@@ -8,7 +8,7 @@ One folder per role: `applications/<Company>_<Short_Role>/`.
 | `job.json` | The facts about the posting |
 | `resume-content.md` | The tailored resume, as plain text |
 | `cover-letter.md` | The letter, when one is needed |
-| `trace.md` | Fit, the lead story, where every bullet and number came from, Not claimed, the check results and the review |
+| `trace.md` | Fit, the lead story, where every bullet and number came from, Not claimed, the check results (the package's and each note's) and the review |
 | `answers.md` | Form answers, when the apply skill prepares them |
 | `notes/` | Drafted notes to people, one file each |
 

@@ -171,6 +171,7 @@ TEMPLATES = [
     ("profile/style-rules.md", []),
     ("resume/career-corpus.md", [
         (" (`checks.py` reads this section)", ""),
+        ('("work on my master resume", "next role")', '("work on my career story", "next role")'),
     ]),
     ("resume/approved-numbers.md", [
         ("`tools/checks.py` flags any other number before anything is listed or sent.",

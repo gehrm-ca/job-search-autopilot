@@ -2,6 +2,18 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.10.1 (2026-12-27)
+
+**Fixes from the first run of the directory edition in a fresh session.** The run passed; these are the four things it did less well than it should, plus two small ones found while fixing them.
+
+- **A role is scored before anyone is asked to vouch for it.** Before a note that names a role, Claude opens the posting at the employer, works out the fit and reads whether it looks real, then gives the fit line and the posting's age in the same message as the draft. A possible scam gets no note; a fit below 50 is named before drafting; a posting 60 or more days old comes with a version that asks whether the role is still being filled. Both editions.
+- **Checks on a note are written down** (directory edition), in the package's `trace.md` or in `outreach/checks.md`, with the relationship line, so the user can see them. The full edition checks notes with a program.
+- **Suggested companies come with recent postings.** "Suggest some" looks at up to eight employers and takes the newest postings first, with each one's age. The directory edition leaves out anything 60 or more days old; the full edition keeps its 30-day limit. With fewer than three, Claude says so and asks for the rest.
+- **The career story file names the right phrase** (directory edition): "work on my career story", not the full edition's "work on my master resume".
+- **The referral blurb and the numbers check agree** (directory edition). The blurb may carry one approved number, and the check said close ties get none.
+- **Claude's sidebar says Plugins now**, not Customize. The install steps, the Gmail lock, the guide and "check my safety" say Plugins first and mention Customize for accounts that still show it.
+- Tests 353 → 358.
+
 ## 1.10.0 (2026-12-26)
 
 **A directory edition with no code, so the plugin can be listed in Anthropic's plugin directory.** The developer portal validated 1.9.0 and blocked it on a rule its published checklist doesn't list: files that run are accepted only from Verified organizations. Everyone else may submit only Markdown, text, JSON, YAML and images. The full edition is 20 Python scripts, so it can't be listed as it is. This release adds a second edition that can, and fixes the other findings in both.

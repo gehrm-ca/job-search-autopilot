@@ -35,7 +35,23 @@ Show the result as a short table for each company: the person, how they know the
 
 At most three lookups per person: how the user says they know them; an existing email thread, for the history and the tone; their public work profile against the user's for a shared employer or school. Write a `Relationship:` line for every note: what was found, and whether it is confirmed or inferred.
 
-## 3. Write the note
+## 3. The role first (any note that names a role)
+
+Someone who refers the user puts their own name on it, so know what is being asked for before drafting. If any of these isn't on file for the role, do it now:
+
+1. **The posting,** opened at the employer and saved in the role's package folder as `job-description.md` and `job.json` (the tailor skill's `references/package-files.md`).
+2. **The fit,** worked out with the daily-run skill's `references/scoring.md`: the number and fit line go in the tracker's `fit` and `notes` cells and at the top of the package's `trace.md`.
+3. **The "Is this real?" read,** with the posting's age (the daily-run skill's `references/is-this-real.md`), in the tracker's `legit` cell.
+
+What they decide:
+
+- **Possible scam:** no note. Say why.
+- **Fit below `scoring.propose_fit_with_person`** (50), or a knockout: say so and ask whether to go ahead before drafting.
+- **Posted 60 or more days ago:** draft it, and offer a version whose one question is whether the role is still being filled.
+
+Give the user the fit line and the age in the same message as the draft, in one line: "Fit 81: meets 6 of 8, partly 1; gap: card issuing. Posted September 3, 85 days ago, so it may be filled." With no date on the posting, say that.
+
+## 4. Write the note
 
 Follow `references/note-shapes.md` for the shape that fits (asks first: refer, intro, catch-up, reconnect), `profile/voice.md` for how the user sounds, and `profile/style-rules.md` for learned rules (they win over defaults). The essentials:
 
@@ -46,15 +62,15 @@ Follow `references/note-shapes.md` for the shape that fits (asks first: refer, i
 - No day words ("today", "Monday"); no attachment promised unless one is attached.
 - Recruiters get fit and logistics; hiring managers get relevance and impact. Never the same note to both.
 
-## 4. Check and save
+## 5. Check and save
 
-Run the note checks in the tailor skill's `references/checks.md` on every draft and fix every finding. Save each note in the role's package as `notes/<nn>-<first-last>-<channel>.txt` (channel: connection, message, inmail or email; asks with no role go in `outreach/`). For an email, the first line is `Subject: ...`.
+Run the note checks in the tailor skill's `references/checks.md` on every draft, fix every finding, and write the results down: in the package's `trace.md`, or in `outreach/checks.md` for an ask with no role. The `Relationship:` line goes there too, never in the note's own file. A note with no written results isn't ready to show. Save each note in the role's package as `notes/<nn>-<first-last>-<channel>.txt` (channel: connection, message, inmail or email; asks with no role go in `outreach/`). For an email, the first line is `Subject: ...`.
 
 When Gmail is connected and the channel is email, a Gmail draft may be created for the user to send. Never send it. Add one line to `data/outbox-log.md` for every draft created outside the folder: the date, "Gmail draft", who it is to, and what it is.
 
 Record the ask in the person's row in `data/contacts.csv`: `status` ("ask drafted"), and in `notes` the kind of ask and the role.
 
-## 5. After they send
+## 6. After they send
 
 - Sent: set `status` to "ask sent" and `last_contact` to the date. A referral or intro ask for a role holds that role's application for two days, so the referral can land first.
 - An answer (a reply, an intro or a referral each count as a conversation started): record it, then draft a thank-you, whatever the outcome.
