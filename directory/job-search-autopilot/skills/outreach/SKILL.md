@@ -66,7 +66,7 @@ Follow `references/note-shapes.md` for the shape that fits (asks first: refer, i
 
 Run the note checks in the tailor skill's `references/checks.md` on every draft, fix every finding, and write the results down: in the package's `trace.md`, or in `outreach/checks.md` for an ask with no role. The `Relationship:` line goes there too, never in the note's own file. A note with no written results isn't ready to show. Save each note in the role's package as `notes/<nn>-<first-last>-<channel>.txt` (channel: connection, message, inmail or email; asks with no role go in `outreach/`). For an email, the first line is `Subject: ...`.
 
-When Gmail is connected and the channel is email, a Gmail draft may be created for the user to send. Never send it. Add one line to `data/outbox-log.md` for every draft created outside the folder: the date, "Gmail draft", who it is to, and what it is.
+The note stays in the folder. Create a Gmail draft only when the user asks for one and Gmail is connected. Never send it. Add one line to `data/outbox-log.md` for every draft created outside the folder: the date, "Gmail draft", who it is to, and what it is.
 
 Record the ask in the person's row in `data/contacts.csv`: `status` ("ask drafted"), and in `notes` the kind of ask and the role.
 

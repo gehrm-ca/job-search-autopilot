@@ -1,6 +1,6 @@
 # Directory submission: what to submit, and the answers
 
-Updated 2026-12-27. **Status: published.** The directory edition was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The first version there was v1.10.0; v1.10.1 follows by the steps under "A new version". The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
+Updated 2026-12-27. **Status: published.** The directory edition was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The first version there was v1.10.0. The policy check refused v1.10.1 (below), so v1.10.2 is the next to send, by the steps under "A new version". The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
 
 Steps: https://claude.com/docs/plugins/submit · Checklist: https://claude.com/docs/plugins/pre-submission-checklist
 
@@ -36,7 +36,20 @@ Two ways forward:
 | Security scan | Passed within minutes, "with directory policy warnings". Their text wasn't recorded; it is on the plugin's Review tab, under "Other findings from the automatic checks" |
 | Publish | By the maintainer on 2026-12-27; live in the directory the same day |
 
-The portal's Validate button is the authority, and only the maintainer can press it.
+## The refusal of 1.10.1
+
+An automatic check refused v1.10.1 on 2026-12-27 under "Directory policy", with one finding: **Needs a person's approval**. The live version was unaffected, and the security scan passed. The message lists examples and names no line:
+
+> it might send data elsewhere [...] have Claude or the user install another plugin, or make a lasting change
+
+What is known:
+
+- The passages closest to those examples were already in v1.10.0, which passed. Another project reports the same files approved one day and refused two days later (https://github.com/nolawi/codegrowth/issues/240), so the check can change its mind.
+- Others got the same finding for a README that told people to install a fuller plugin (https://github.com/yungSNAT/Laconic/pull/374).
+
+v1.10.2 removes the passages in the directory edition that match: the section about the full edition, the scheduled task, the suggestion to change a Gmail setting, and Gmail drafts made without being asked. If it is refused too, open the finding's own details first (they may name a file), then appeal: an appeal is decided by a person, and this one is open until 2027-06-27.
+
+The portal's Validate button is the authority, and only the maintainer can press it. It doesn't run the policy check; that runs after a version is sent.
 
 ## Source
 
@@ -45,7 +58,7 @@ The portal's Validate button is the authority, and only the maintainer can press
 | What would you like to submit? | Plugin bundle |
 | Repository | `gehrm-ca/job-search-autopilot` |
 | Plugin path | `directory/job-search-autopilot` |
-| Branch or tag | The newest release's tag, such as `v1.10.1` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
+| Branch or tag | The newest release's tag, such as `v1.10.2` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
 
 One submission covers one repository and folder. The folder can't be changed after submitting; the tag can.
 

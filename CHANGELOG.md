@@ -2,6 +2,15 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.10.2 (2026-12-27)
+
+**The directory's policy check refused 1.10.1, so this removes what its message describes.** The finding was "Needs a person's approval". It gives examples (sending data elsewhere, having the user install another plugin, a lasting change to the user's machine) and names no line, so the cause isn't known for certain. None of these passages was new in 1.10.1; all of them were in 1.10.0, which passed. All changes are in the directory edition; the full edition keeps its own steps, which its users chose by installing it.
+
+- **No second plugin.** The README no longer describes the full edition, setup no longer sends anyone to it, and the listing's home and documentation links open this edition's own pages.
+- **No lasting changes.** Setup no longer offers to create a scheduled task, and no longer suggests changing a Claude setting (blocking Gmail's send tool). The rule that Claude never sends stays.
+- **A Gmail draft only on request.** Notes stay in the folder unless the user asks for a draft in Gmail. PRIVACY.md says the same.
+- A test holds these. Tests 358 → 359. The four fixes from 1.10.1 are included.
+
 ## 1.10.1 (2026-12-27)
 
 **Fixes from the first run of the directory edition in a fresh session.** The run passed; these are the four things it did less well than it should, plus two small ones found while fixing them.

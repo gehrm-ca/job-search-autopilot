@@ -426,3 +426,25 @@ def test_the_sidebar_is_called_plugins():
             for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), start=1):
                 if "Customize" in line:
                     assert "Plugins" in line[:line.index("Customize")], f"{p.name}:{n} names Customize first"
+
+
+# ---------- 1.10.2: the directory's policy check refused 1.10.1 with "Needs a person's approval"
+
+def test_nothing_matches_the_examples_the_policy_check_gives():
+    """The refusal names no line. Its examples: sending data elsewhere, fetching instructions from a server, having
+    Claude or the user install another plugin, and a lasting change to the user's machine. The edition does none of
+    these, so no passage may read as if it did."""
+    text = {rel(p): p.read_text(encoding="utf-8") for p in MD}
+    joined = "\n".join(text.values()).lower()
+    for phrase in ("full edition", "marketplace\n", "add marketplace", "another plugin", "install the", "connector settings",
+                   "send tool", "gmail_send_blocked", "scheduling tools", "schedule my", "offer a scheduled task", "check silently"):
+        assert phrase not in joined, phrase
+    readme, setup = text["README.md"], text["skills/setup/SKILL.md"]
+    assert "**Changes:** only the files in the folder you connect" in readme
+    assert "It changes none of their Claude settings" in setup
+    assert "only when the user asks for one and Gmail is connected" in text["skills/outreach/SKILL.md"]
+    # the listing's own links go to this edition's pages, not to the page that installs the other one
+    m = json.loads((EDITION / ".claude-plugin" / "plugin.json").read_text())
+    for key in ("homepage", "documentationUrl"):
+        assert m[key].split("/main/")[1].startswith("directory/job-search-autopilot"), key
+        assert (REPO / m[key].split("/main/")[1]).exists(), key
