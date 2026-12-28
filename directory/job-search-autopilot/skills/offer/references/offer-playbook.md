@@ -7,7 +7,7 @@ What happens from the first mention of an offer to the first day of the new job.
 - Claude drafts; the user decides, says and sends. No acceptance, decline, counter or number goes to an employer from Claude.
 - The user's current or past pay stays private. If a recruiter asks for it, the user can say: "I'd rather focus on this role. I'm looking for a package at the top of the band, and I'll share specifics once I have the offer in writing." (Many US states and cities bar employers from asking; the user doesn't need to cite that.)
 - Say "an offer" only about one that has been extended, and "a deadline" only when it's in writing. Never invent a competing offer, number or deadline.
-- Every figure carries a status in `offers.csv`: `estimate` (public data), `scenario` (a counter being weighed), `verbal` (said on a call; the user's notes), `written`, `countered`, `final`, then `accepted` or `declined`.
+- Every figure carries a status in `data/offers.csv`: `estimate` (public data), `scenario` (a counter being weighed), `verbal` (said on a call; the user's notes), `written`, `countered`, `final`, then `accepted` or `declined`.
 
 ## 1. Intake: the nine items
 
@@ -36,7 +36,7 @@ Also worth noting: retirement match, when health coverage starts, paid time off.
 
 ## 3. Compare
 
-Rewrite `offers/compare.md` after any change to `offers.csv`. For each offer, work out and show, with the arithmetic on its own line:
+Rewrite `offers/compare.md` after any change to `data/offers.csv`. For each offer, work out and show, with the arithmetic on its own line:
 
 - base, and its place in the band;
 - the bonus target in dollars (a percent of base becomes dollars);
@@ -50,13 +50,13 @@ Rewrite `offers/compare.md` after any change to `offers.csv`. For each offer, wo
 
 A blank cell is never zero: leave any value that needs it unworked and name what is missing. Do the arithmetic twice, and say that it was done by hand.
 
-Private-company equity is discounted because it may never turn into cash; the discounts by type are in `offers.equity_discount` in `settings/config.json` (public-company stock units count in full; late-stage private 0.6; mid-stage 0.4; early-stage and options 0.2), and the user can change them.
+Private-company equity is discounted because it may never turn into cash; the discounts by type are the `equity_discount` values under `offers` in `settings/config.json` (public-company stock units count in full; late-stage private 0.6; mid-stage 0.4; early-stage and options 0.2), and the user can change them.
 
 ## 4. Counter: once, by email
 
 - **When:** after the full offer is in writing, and well before the deadline.
 - **Shape, at most 150 words:** thanks and a clear statement that they want the role; the ask in exact numbers (base, sign-on, equity or a combination); one reason in the user's words (the scope they bring, what they'd leave behind, a competing written offer if there is one; no figures from their current job); the timeline. Add "If we can get there, I'm ready to sign" only when the user means it.
-- **Market data first:** the posted pay range for this role (the package's `job-description.md`), the company's other postings for the same level, and reported pay for the level on Levels.fyi (or Glassdoor for roles Levels.fyi doesn't cover), each with its link and date in `offers/compare.md`. Use them to set the ask, not as a quote: "the posted range for the role" is fine to mention; a stranger's reported salary isn't.
+- **Market data first:** the posted pay range for this role (the package's saved posting), the company's other postings for the same level, and reported pay for the level on Levels (or Glassdoor for roles Levels doesn't cover), each with its link and date in `offers/compare.md`. Use them to set the ask, not as a quote: "the posted range for the role" is fine to mention; a stranger's reported salary isn't.
 - **Where the room usually is:** base moves least, often only within the band; sign-on and equity move more; a title or level change moves everything. Ask for the top of the band only if the user's experience supports it.
 - **Never:** a second counter, a number the user hasn't approved, an offer that doesn't exist, an ultimatum.
 - After the reply, the row becomes `countered` or `final`, and the comparison is rewritten.
@@ -81,4 +81,4 @@ All drafts, for the user to send:
 - **Withdrawal notes** to every live process, at most 60 words: thanks; they've accepted another role; glad to stay in touch (outreach skill, "Withdrawal").
 - **Thank-you notes** to the people who helped: referrers (tracker rows with a `referrer` and no `referrer_thanked` date), people who forwarded an application, and recruiters worth keeping (outreach skill, "Thank the referrer"). At most 60 words, each naming what the person did. Then write the date in the row's `referrer_thanked` cell.
 - **Decline other offers** only after the accepted one is signed and its contingencies have cleared.
-- **Records:** tracker statuses to Withdrawn or Declined as each send shows up in Gmail; the accepted row in `offers.csv` becomes `accepted`, the others `declined`; one closing line in `offers/decision.md` if it exists.
+- **Records:** tracker statuses to Withdrawn or Declined as each send shows up in Gmail; the accepted row in `data/offers.csv` becomes `accepted`, the others `declined`; one closing line in `offers/decision.md` if it exists.

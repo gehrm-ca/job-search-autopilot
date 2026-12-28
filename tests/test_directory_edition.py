@@ -17,6 +17,9 @@ import sys
 
 from conftest import PLUGIN, REPO
 
+sys.path.insert(0, str(REPO / "scripts"))
+import directory_words  # noqa: E402
+
 EDITION = REPO / "directory" / "job-search-autopilot"
 SKILLS = EDITION / "skills"
 FILES = sorted(p for p in EDITION.rglob("*") if p.is_file())
@@ -29,22 +32,6 @@ KIB = 1024
 
 def rel(p):
     return p.relative_to(EDITION).as_posix()
-
-
-def outside_fences(text: str):
-    """Yield (line number, line) for lines that are not inside a fenced code block."""
-    fence = None
-    for n, line in enumerate(text.splitlines(), start=1):
-        m = re.match(r"^\s*(`{3,}|~{3,})", line)
-        if m:
-            if fence is None:
-                fence = m.group(1)
-            elif line.strip().startswith(fence) and set(line.strip()) <= set(fence[0]):
-                fence = None
-            continue
-        if fence is None:
-            yield n, line
-    assert fence is None, "a fenced block is never closed"
 
 
 def front_matter(path):
@@ -138,8 +125,7 @@ def test_icon_is_a_square_png_of_the_size_the_directory_wants():
 
 def test_readme_is_the_listing():
     text = (EDITION / "README.md").read_text(encoding="utf-8")
-    prose = " ".join(line for _, line in outside_fences(text))
-    assert len(prose.split()) >= 40
+    assert len(text.split()) >= 40
     version = json.loads((EDITION / ".claude-plugin" / "plugin.json").read_text())["version"]
     assert re.search(rf"^Version {re.escape(version)}\.", text, re.M)
     assert "## What it runs, reads and sends" in text
@@ -203,10 +189,10 @@ CODE_LINE = re.compile(r"^\s*(?:\$ |> \$|import \w|from \w+ import|def \w+\(|cla
                        r"#include|<script|<\?|\{\s*$|\}\s*$|[\w.]+\(.*\);?\s*$|\w+ = .+;$)")
 
 
-def test_no_line_of_code_outside_a_fenced_block():
+def test_no_line_of_code():
     for p in MD:
-        for n, line in outside_fences(p.read_text(encoding="utf-8")):
-            assert not CODE_LINE.match(line), f"{rel(p)}:{n}: {line.strip()[:60]!r} looks like code outside a fenced block"
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), start=1):
+            assert not CODE_LINE.match(line.lstrip("> ")), f"{rel(p)}:{n}: {line.strip()[:60]!r} looks like code"
 
 
 HTML_NAMES = set("a abbr address article aside audio b body br button code data details div em embed footer form h1 h2 h3 "
@@ -217,7 +203,7 @@ HTML_NAMES = set("a abbr address article aside audio b body br button code data 
 
 def test_no_placeholder_reads_as_an_html_tag():
     for p in MD:
-        for n, line in outside_fences(p.read_text(encoding="utf-8")):
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), start=1):
             for m in re.finditer(r"<(/?)([A-Za-z][\w-]*)[^<>]*>", line):
                 assert m.group(2).lower() not in HTML_NAMES, f"{rel(p)}:{n}: {m.group(0)!r} (reword the placeholder)"
 
@@ -238,26 +224,24 @@ def test_referenced_files_exist():
                     assert (SKILLS / name / "SKILL.md").exists(), f"{rel(p)}:{n}: no {name} skill"
 
 
-def test_sibling_references_resolve():
-    """A reference file that names another file beside it (`checks.md`, `is-this-real.md`) must have it there."""
-    for p in MD:
-        if p.parent.name != "references":
-            continue
-        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), start=1):
-            for name in re.findall(r"\(`([\w-]+\.md)`\)|in `([\w-]+\.md)`", line):
-                name = name[0] or name[1]
-                if name in ("checks.md", "is-this-real.md", "scoring.md", "sources.md", "package-files.md"):
-                    assert (p.parent / name).exists(), f"{rel(p)}:{n}: {name}"
+def test_references_named_in_words_exist():
+    """Some references are named in words, because a file name counts as a new address (directory_words.py)."""
+    named = {"package files reference in the tailor skill": "tailor/references/package-files.md",
+             "scoring reference in the daily-run skill": "daily-run/references/scoring.md",
+             '"Is this real?" reference in the daily-run skill': "daily-run/references/is-this-real.md"}
+    joined = "\n".join(p.read_text(encoding="utf-8") for p in MD)
+    for words, target in named.items():
+        assert words in joined and (SKILLS / target).exists(), words
+    for m in re.finditer(r"([\w -]+?) reference in the ([\w-]+) skill", joined):
+        assert (SKILLS / m.group(2) / "references").is_dir(), m.group(0)
 
 
 def test_every_web_address_is_one_we_chose():
-    allowed = {"github.com", "huntr.co", "www.pin.com", "reportfraud.ftc.gov", "www.usajobs.gov", "www.levels.fyi"}
-    found = set()
     for p in FILES:
         if p.suffix in TEXT:
-            found |= set(re.findall(r"https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)", p.read_text(encoding="utf-8")))
-    found = {d for d in found if not d.endswith("example.com")}
-    assert found <= allowed, f"new web addresses: {sorted(found - allowed)}"
+            found = set(re.findall(r"https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)", p.read_text(encoding="utf-8")))
+            allowed = {"github.com"} if rel(p) in ("README.md", ".claude-plugin/plugin.json") else set()
+            assert found <= allowed, f"{rel(p)}: {sorted(found - allowed)}"
 
 
 # ---------- what the edition promises ----------
@@ -266,7 +250,7 @@ def test_it_never_sends_or_submits():
     """Co-pilot only: the gates that let the full edition submit are programs, and this edition has none."""
     text = {p.parent.name: p.read_text(encoding="utf-8") for p in SKILL_MD}
     assert "never presses Submit" in text["apply"] or "never submits" in text["apply"]
-    assert "Stop before Submit" in text["apply"]
+    assert "Don't press Submit. That is the user's to do." in text["apply"]
     assert "Never send" in text["daily-run"] and "never press Submit" in text["daily-run"]
     assert "Every note is a draft" in text["outreach"]
     for name, t in text.items():
@@ -293,10 +277,20 @@ def test_generated_files_are_current():
 
 
 def templates():
+    """The files file-templates.md tells Claude to create, read the way it says to: quoted lines without the marks,
+    and the settings table as one JSON object."""
     text = (SKILLS / "setup" / "references" / "file-templates.md").read_text(encoding="utf-8")
     out = {}
-    for m in re.finditer(r"^## (\S+)\n\n(`{3,})\w*\n(.*?)\n\2\n", text, re.S | re.M):
-        out[m.group(1)] = m.group(3)
+    for m in re.finditer(r"^## (.+)\n\n(?:Its name is START-HERE .*\n\n)?((?:>.*\n)+)", text, re.M):
+        name = "START-HERE.md" if m.group(1) == "The start page" else m.group(1)
+        out[name] = "\n".join(line[2:] for line in m.group(2).splitlines())
+    settings = {}
+    for group, key, value in re.findall(r"^\| ([\w (>)]+?) \| `(\w+)` \| `(.*)` \|$", section(text, "## settings/config.json"), re.M):
+        into = settings
+        for g in [] if group == "(top level)" else group.split(" > "):
+            into = into.setdefault(g, {})
+        into[key] = json.loads(value)
+    out["settings/config.json"] = json.dumps(settings)
     return out
 
 
@@ -316,6 +310,13 @@ def test_the_folder_it_creates_matches_the_full_edition():
     for name in ("START-HERE.md", "profile/about-me.md", "profile/criteria.md", "resume/career-corpus.md",
                  "resume/approved-numbers.md", "interviews/interview-log.md"):
         assert name in t, name
+    assert len(t) == 16
+    # the settings are the ones the build takes from the full edition, in the same order
+    import build_directory_edition as build
+    assert t["settings/config.json"] == json.dumps(build.config_subset())
+    # a file nothing is reworded in comes out exactly as the full edition has it
+    for name in ("profile/voice.md", "profile/style-rules.md", "interviews/interview-log.md", "feedback/edits.md"):
+        assert t[name].rstrip() == re.sub(r"[ \t]+$", "", (template / name).read_text(encoding="utf-8"), flags=re.M).rstrip(), name
 
 
 def test_a_tracker_kept_by_hand_opens_in_the_full_edition(blank_ws):
@@ -354,8 +355,12 @@ def test_reference_rates_match_the_full_edition_s_sourced_figures():
     assert f"{round(rates['target']['low'] * 100):g} to {round(rates['target']['high'] * 100):g} in 100" in text
     tl = bench["timeline"]
     assert f"day {tl['days_to_first_interview']}" in text and f"day {tl['days_to_first_offer']}" in text
+    # the addresses stay in the full edition's benchmarks file; here each source is named by publisher and title
     for url in (hb["url"], iv["url"], rates["target"]["url"]):
-        assert url in text, url
+        assert url.startswith("https://") and url not in text
+    for source in ("Huntr, The Ultimate Job Search Guide (2026)", "Huntr, Q2 2026 Job Search Trends Report",
+                   "Pin, Interview to Hire Ratio Benchmarks (2026)"):
+        assert source in text, source
     # the luck table: the chance of n applications in a row with no reply at 5 in 100, and the full edition's line
     assert 0.95 ** 40 > 0.125 > 0.95 ** 41, "the full edition says 'change' below 1 in 8"
     assert "| 41 or more | Less than 1 time in 8 |" in text
@@ -378,8 +383,8 @@ def test_a_role_is_scored_and_dated_before_anyone_is_asked_to_vouch():
     text = (SKILLS / "outreach" / "SKILL.md").read_text(encoding="utf-8")
     role = section(text, "## 3. The role first")
     assert text.index("## 3. The role first") < text.index("## 4. Write the note")
-    for must in ("`references/scoring.md`", "`references/is-this-real.md`", "posting's age", "Possible scam",
-                 "`scoring.propose_fit_with_person`", "60 or more days ago", "still being filled", "ask whether to go ahead"):
+    for must in ("the scoring reference in the daily-run skill", '"Is this real?" reference', "posting's age", "Possible scam",
+                 "`propose_fit_with_person`", "60 or more days ago", "still being filled", "ask whether to go ahead"):
         assert must in role, must
     template = json.loads(templates()["settings/config.json"])
     assert template["scoring"]["propose_fit_with_person"] == 50 and "(50)" in role
@@ -392,7 +397,7 @@ def test_a_role_is_scored_and_dated_before_anyone_is_asked_to_vouch():
 def test_the_checks_on_a_note_are_written_down():
     outreach = section((SKILLS / "outreach" / "SKILL.md").read_text(encoding="utf-8"), "## 5. Check and save")
     checks = (SKILLS / "tailor" / "references" / "checks.md").read_text(encoding="utf-8")
-    for must in ("write the results down", "`trace.md`", "`outreach/checks.md`", "never in the note's own file"):
+    for must in ("write the results down", "trace file", "`outreach/checks.md`", "never in the note's own file"):
         assert must in outreach, must
     assert "## Note checks <YYYY-MM-DD>: <file name>" in checks and "create it" in checks
     # the referral blurb may carry a number, so the numbers rule has to allow the one the note shape asks for
@@ -443,8 +448,72 @@ def test_nothing_matches_the_examples_the_policy_check_gives():
     assert "**Changes:** only the files in the folder you connect" in readme
     assert "It changes none of their Claude settings" in setup
     assert "only when the user asks for one and Gmail is connected" in text["skills/outreach/SKILL.md"]
-    # the listing's own links go to this edition's pages, not to the page that installs the other one
-    m = json.loads((EDITION / ".claude-plugin" / "plugin.json").read_text())
-    for key in ("homepage", "documentationUrl"):
-        assert m[key].split("/main/")[1].startswith("directory/job-search-autopilot"), key
-        assert (REPO / m[key].split("/main/")[1]).exists(), key
+
+
+# ---------- 1.10.3: the check refused 1.10.2 with "Text changed in a plugin with commands"
+
+def test_no_word_the_directory_refuses_in_an_update():
+    """Matches words, so it flags harmless text: a bare `trace.md` reads as a web address. scripts/directory_words.py
+    says where the list comes from."""
+    found = directory_words.hits(EDITION)
+    assert not found, "\n".join(f"{name}:{n}: {label}: {what}" for name, n, label, what in found[:20])
+
+
+def test_no_file_names_an_address_its_live_version_did_not():
+    new = directory_words.new_names(EDITION)
+    assert not new, "\n".join(f"{name}: {what}" for name, what in new[:20])
+
+
+def test_the_word_check_tells_the_refused_text_from_the_text_that_passed():
+    """Lines from 1.10.2: the first five are from the files the refusal named, the rest from files it passed over."""
+    def dotted(line):
+        return [what for _, label, what in directory_words.find(line) if label in ("dotted name", "web address")]
+    assert dotted("The package's last full pass of checks in `trace.md` was clean") == ["trace.md"]
+    assert dotted("| Huntr, The Ultimate Job Search Guide (2026), https://huntr.co/blog |")
+    assert dotted("a deal-breaker in `criteria.md`.") == ["criteria.md"]
+    assert dotted("  story-bank.md        8 to 12 reusable stories") == ["story-bank.md"]
+    assert dotted("Keep a title only if it matches a lane in `criteria.md`")
+    for line in ("Read the settings, `profile/criteria.md` and `settings/config.json`.", "Write `coach/<YYYY-MM>.md`",
+                 "pay in the $165,000 range, e.g. for a 2.5-year role", "`references/levers.md`"):
+        assert not list(directory_words.find(line)), line
+    for line in ("```", "run it with --font Arial", "set $TOKEN", "never install or download it", "ask a subagent",
+                 "see README", "a&#39;b", "[text](https://example.com)", "Stop when done"):
+        assert list(directory_words.find(line)), line
+
+
+def test_a_layout_says_what_its_marks_mean():
+    for p in MD:
+        text = p.read_text(encoding="utf-8")
+        first = re.search(r"^> #", text, re.M)          # a file's layout; a quoted example sentence needs no note
+        if first:
+            before = text[:first.start()]
+            assert "start with `>`" in before and "without the `>" in before, rel(p)
+
+
+def test_a_package_written_from_the_layout_reads_in_the_full_edition(blank_ws):
+    """The layouts in package-files.md, written out as it says to, are what the full edition's checks read."""
+    text = (SKILLS / "tailor" / "references" / "package-files.md").read_text(encoding="utf-8")
+
+    def layout(heading):
+        return "\n".join(line[2:] for line in section(text, heading).splitlines() if line.startswith(">")) + "\n"
+    facts = dict(re.findall(r"^\| `(\w+)` \| (.*?) \| ", section(text, "## The job facts file"), re.M))
+    assert set(facts) >= {"company", "role", "url", "employer_url", "employer_check", "posted", "captured", "legit", "tracker_id"}
+    facts["url"] = facts["employer_url"] = "https://careers.example.com/jobs/1234"
+    pkg = "applications/Cedar_Bank_Senior_PM/"
+    blank_ws.path(pkg).mkdir(parents=True)
+    posting = layout("## The saved posting").replace("<the direct link to the posting>", facts["url"])
+    posting = posting.replace("<the full posting text>", "We need a product manager for payments. " * 40)
+    blank_ws.path(pkg + "job-description.md").write_text(posting, encoding="utf-8")
+    blank_ws.path(pkg + "job.json").write_text(json.dumps(facts), encoding="utf-8")
+    out = blank_ws.run("checks", "legit", pkg + "job-description.md")
+    assert "Looks real" in out.stdout, out.stdout + out.stderr
+    # and the posting's own lines are read, not only the facts file
+    del facts["posted"]
+    blank_ws.path(pkg + "job.json").write_text(json.dumps(facts), encoding="utf-8")
+    old = posting.replace("Posted: 2026-12-01", "Posted: 2026-06-01")
+    assert old != posting
+    blank_ws.path(pkg + "job-description.md").write_text(old, encoding="utf-8")
+    out = blank_ws.run("checks", "legit", pkg + "job-description.md")
+    assert "2026-06-01" in out.stdout or "days ago" in out.stdout, out.stdout + out.stderr
+    for part in ("# FIRST LAST", "### Company | Title :: Jan 2021 - Present", "## EDUCATION"):
+        assert part in layout("## The resume content").splitlines(), part

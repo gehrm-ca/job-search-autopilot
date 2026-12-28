@@ -2,7 +2,7 @@
 
 Get in through people, not just applications. Finds who you already know at each target company, drafts the ask in your voice and tailors an honest resume. Every note is a draft you send.
 
-Version 1.10.2. Written instructions for Claude, with no code.
+Version 1.10.3. Written instructions for Claude, with no code.
 
 A referral is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
 
@@ -48,4 +48,4 @@ Claude does these checks by reading, following written steps, and records each r
 
 ## License
 
-MIT. [Source](https://github.com/gehrm-ca/job-search-autopilot/tree/main/directory/job-search-autopilot). Questions and problems: [open an issue](https://github.com/gehrm-ca/job-search-autopilot/issues).
+MIT. [Source](https://github.com/gehrm-ca/job-search-autopilot). Questions and problems: [open an issue](https://github.com/gehrm-ca/job-search-autopilot/issues).

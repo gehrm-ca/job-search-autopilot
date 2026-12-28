@@ -4,7 +4,7 @@
 
 | Round | Drills |
 |---|---|
-| Recruiter screen | 60 to 90 second pitch; why this company; why leave the current or last role; pay (ask for the band, then the user's approach from `about-me.md`); logistics; one "tell me about something you owned" |
+| Recruiter screen | 60 to 90 second pitch; why this company; why leave the current or last role; pay (ask for the band, then the user's approach from `profile/about-me.md`); logistics; one "tell me about something you owned" |
 | Hiring manager | The role's top three needs, each as "tell me about a time"; first 90 days; a view on their product from the prep sheet's customer complaints; working with engineering, design or the business; a disagreement |
 | Product sense or design | 2 to 3 prompts on their real product, each insight pushed down the depth ladder; one worked outline |
 | Case or analytics | A two-segment case worked with the segment grid; a metric drop to diagnose with root-cause branches; a north-star metric and its inputs; an experiment design with guardrails; an estimate; math warm-up with realistic numbers, labeled as practice |
@@ -13,7 +13,7 @@
 | Behavioral | Five prompts tied to the company's stated values, each matched to a story; one failure; one conflict |
 | Panel or final | Per interviewer, the hard question they're likely to ask; the closing pitch |
 
-Each drill: **prompt**, **what they're testing**, **answer outline** in the user's words (3 to 8 bullets), **trap to avoid**. Go past questions already in the guide to the follow-up and the curveball. When `interview-log.md` shows a question asked at another company that fits, include it.
+Each drill: **prompt**, **what they're testing**, **answer outline** in the user's words (3 to 8 bullets), **trap to avoid**. Go past questions already in the guide to the follow-up and the curveball. When `interviews/interview-log.md` shows a question asked at another company that fits, include it.
 
 | AI interviewer | The format first (it's a recorded or scored conversation with software, not a person): the time limit per answer, whether retakes are allowed, what is scored. Then 5 short structured answers (answer first, one example, one number), each timed at the stated limit; one "tell me about yourself"; one curveball where the honest answer is "I haven't done that; here's the closest thing". |
 | One-way video | Camera at eye level, light in front, a plain background, notes off screen. 5 prompts answered to a timer (usually 1 to 3 minutes each) with one retake each; review one recording together for pace and filler words. Remind them of the completion deadline. |
@@ -30,7 +30,7 @@ Each drill: **prompt**, **what they're testing**, **answer outline** in the user
 | Credibility | One real number from the approved list; your part vs the team's; gaps named | No number, a stretched number, or a "we" that hides your part |
 | Differentiation | Sounds like you: a detail only you'd know, a point of view | Could be anyone's answer; rehearsed phrasing |
 
-**Setup first.** Before scoring the answer, note whether the user laid down the round's setup (`frameworks.md`) without being prompted: `setup: yes`, `setup: prompted` or `setup: none` in the Note column. No setup caps Structure at 3.
+**Look for the setup first.** Before scoring the answer, note whether the user laid down the round's setup (`references/frameworks.md`) without being prompted: `setup: yes`, `setup: prompted` or `setup: none` in the Note column. No setup caps Structure at 3.
 
 **Depth on product answers.** Tag how far each insight went on the depth ladder, with the pushes it took (`L2; L4 after 2 pushes`). Stopping at level 1 or 2 caps Relevance at 3 (the "so what" never came); nothing specific to this product caps Differentiation at 3. Level 4 counts only when the lever is on file.
 
@@ -65,21 +65,21 @@ Take whatever they answer and log it in `interviews/interview-log.md` as a quick
 
 ## Log format (`interviews/interview-log.md`, newest first)
 
-```
-### <YYYY-MM-DD> · <Company> · <round> · <interview | drill>
-Who: <names and titles> · Length: <minutes> · Format: <phone / video / onsite / case>
+Lines that start with `>` show a file's layout. Write the file without the `>` marks.
 
-| # | Question, as asked | Answer, in one line | You | Sub | Str | Rel | Cred | Diff | Overall | Note |
-|---|---|---|---|---|---|---|---|---|---|---|
-
-**Reusable move:** <the setup that would have made it easy, as it went into frameworks.md>
-**Weakest answer, rewritten:** ...
-**One fix for the next round:** ...
-**Learned:** ...
-**For the thank-you:** ...
-**Next:** ...
-```
+> ### <YYYY-MM-DD> · <Company> · <round> · <interview | drill>
+> Who: <names and titles> · Length: <minutes> · Format: <phone / video / onsite / case>
+>
+> | # | Question, as asked | Answer, in one line | You | Sub | Str | Rel | Cred | Diff | Overall | Note |
+> |---|---|---|---|---|---|---|---|---|---|---|
+>
+> **Reusable move:** <the setup that would have made it easy, as it went into your frameworks file>
+> **Weakest answer, rewritten:** ...
+> **One fix for the next round:** ...
+> **Learned:** ...
+> **For the thank-you:** ...
+> **Next:** ...
 
 After each entry, update the Patterns section at the top: the lowest dimension across the last three entries, setup first (how often the user set up unprompted), depth on product answers (the usual level and pushes), questions asked at more than one company, stories that landed, answers to rework, and any gap of 2 or more between their score and the rubric's (it shows which answers feel better than they land).
 
-A quick debrief is one entry: `### <YYYY-MM-DD> · <Company> · <round> · quick debrief`, then one line with the read, the question and the setup (the tool writes it).
+A quick debrief is one entry: `### <YYYY-MM-DD> · <Company> · <round> · quick debrief`, then one line with the read, the question and the setup.

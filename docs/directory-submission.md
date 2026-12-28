@@ -1,6 +1,6 @@
 # Directory submission: what to submit, and the answers
 
-Updated 2026-12-27. **Status: published.** The directory edition was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The first version there was v1.10.0. The policy check refused v1.10.1 (below), so v1.10.2 is the next to send, by the steps under "A new version". The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
+Updated 2026-12-28. **Status: published.** The directory edition was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The first version there was v1.10.0. The policy check refused v1.10.1 and v1.10.2 (below), so v1.10.3 is the next to send, by the steps under "A new version". The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
 
 Steps: https://claude.com/docs/plugins/submit · Checklist: https://claude.com/docs/plugins/pre-submission-checklist
 
@@ -47,7 +47,34 @@ What is known:
 - The passages closest to those examples were already in v1.10.0, which passed. Another project reports the same files approved one day and refused two days later (https://github.com/nolawi/codegrowth/issues/240), so the check can change its mind.
 - Others got the same finding for a README that told people to install a fuller plugin (https://github.com/yungSNAT/Laconic/pull/374).
 
-v1.10.2 removes the passages in the directory edition that match: the section about the full edition, the scheduled task, the suggestion to change a Gmail setting, and Gmail drafts made without being asked. If it is refused too, open the finding's own details first (they may name a file), then appeal: an appeal is decided by a person, and this one is open until 2027-06-27.
+v1.10.2 removes the passages in the directory edition that match: the section about the full edition, the scheduled task, the suggestion to change a Gmail setting, and Gmail drafts made without being asked. The finding didn't come back on v1.10.2.
+
+## The refusal of 1.10.2
+
+Refused on 2026-12-27 with one finding, **Text changed in a plugin with commands**. This one names files and says what it matches:
+
+> code blocks, install, download, or shell commands, package manager names
+
+It goes on to list names of settings or credentials files, variables, web addresses, hook names, agent file names, option flags, steps that start another AI agent, character codes, and links that aren't plain. The way out it gives is to remove all of those, or undo the text changes. It also says that it matches words and can flag harmless text.
+
+It named five files, each for "download, web address, or link". Comparing them with the five files before and between them in the list that it didn't name shows what it matched:
+
+| | A bare `name.md` | A web address |
+|---|---|---|
+| The five named files | In four | In the fifth |
+| The five passed over | None | Only the README's plain links |
+
+Paths with a folder in front, names ending in .csv or .json, and dotted settings names were in files it passed over. The list may stop at five files, so nothing is known about the rest.
+
+What other authors report about the same check:
+
+- Any code block holds up every later text change (https://github.com/imsaif/design-with-claude/pull/65).
+- A sister rule, "Names a new web address", compares each file with the live version and counts a new `.md` name as an address (https://github.com/vetkuro/race-engineer/pull/26).
+- Links in `plugin.json` passed for some and not for others. Ours weren't named.
+
+v1.10.3 removes everything on the list from the directory edition. `scripts/directory_words.py` checks for it, and compares each file with the live version (`scripts/directory_live_names.json`).
+
+**If v1.10.3 is refused:** if the finding names a word that the script misses, fix it once and add the word. If it names nothing new, appeal. An appeal is decided by a person, one is allowed for each refusal, and the reason to give is that the plugin holds no code and the words it matched are file names in the user's own folder.
 
 The portal's Validate button is the authority, and only the maintainer can press it. It doesn't run the policy check; that runs after a version is sent.
 
@@ -58,7 +85,7 @@ The portal's Validate button is the authority, and only the maintainer can press
 | What would you like to submit? | Plugin bundle |
 | Repository | `gehrm-ca/job-search-autopilot` |
 | Plugin path | `directory/job-search-autopilot` |
-| Branch or tag | The newest release's tag, such as `v1.10.2` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
+| Branch or tag | The newest release's tag, such as `v1.10.3` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
 
 One submission covers one repository and folder. The folder can't be changed after submitting; the tag can.
 
@@ -67,6 +94,7 @@ One submission covers one repository and folder. The folder can't be changed aft
 1. Publish the GitHub release first, with its tag.
 2. In the developer portal, open the plugin, then Settings. Change "Tracked branch or tag" to the new tag and select Save. That starts a new validation and scan. The live version stays up meanwhile.
 3. When the new version shows Approved on the Versions tab, select Publish.
+4. Once it is live, run `python3 scripts/directory_words.py --pin vX.Y.Z` and commit the result, so the next version is compared with it.
 
 Don't change the tag again while a publish request is waiting: that cancels it. Never move a published tag. A version that fails the security scan holds up later ones until an Anthropic reviewer clears the plugin, so run every check here first.
 
@@ -98,7 +126,7 @@ Untick "Auto-publish passing versions" for now, so a new version goes live only 
 
 Send the finding's title, its result (Blocking, Will be refused, Policy hold, Warning or Note) and the file it names. The usual fixes:
 
-- A word or pattern in a Markdown file: reword it, add the pattern to `COMMANDS` in `tests/test_directory_edition.py` so it can't come back, and rebuild.
+- A word or pattern in a Markdown file: reword it, add the pattern to `scripts/directory_words.py` so it can't come back, and rebuild.
 - A hold on the name ("Name may be confused with an existing listing"): it is made of common words. Answer the reviewer with the repository link and its history.
 - A hold for a reviewer is not a rejection: a person at Anthropic reads the version before it goes live.
 

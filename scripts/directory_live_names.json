@@ -1,0 +1,320 @@
+{
+ "live": "v1.10.0",
+ "files": {
+  ".claude-plugin/plugin.json": [
+   "PRIVACY.md",
+   "github.com",
+   "https://github.com/gehrm-ca/job-search-autopilot",
+   "https://github.com/gehrm-ca/job-search-autopilot#readme",
+   "https://github.com/gehrm-ca/job-search-autopilot/blob/main/PRIVACY.md",
+   "https://github.com/gehrm-ca/job-search-autopilot/issues",
+   "icon.png"
+  ],
+  "README.md": [
+   "PRIVACY.md",
+   "github.com",
+   "https://github.com/gehrm-ca/job-search-autopilot",
+   "https://github.com/gehrm-ca/job-search-autopilot/blob/main/PRIVACY.md",
+   "https://github.com/gehrm-ca/job-search-autopilot/issues"
+  ],
+  "skills/apply/SKILL.md": [
+   "about-me.md",
+   "answers.md",
+   "checks.md",
+   "criteria.md",
+   "job.json",
+   "outbox-log.md",
+   "trace.md"
+  ],
+  "skills/coach/SKILL.md": [
+   "contacts.csv",
+   "experiments.md",
+   "interview-log.md",
+   "levers.md",
+   "pace.weekly_target_applications",
+   "reference-rates.md",
+   "tracker.csv"
+  ],
+  "skills/coach/references/levers.md": [
+   "criteria.md"
+  ],
+  "skills/coach/references/reference-rates.md": [
+   "https://huntr.co/blog/job-search-guide",
+   "https://huntr.co/research/job-search-trends-q2-2026",
+   "https://www.pin.com/blog/interview-to-hire-ratio-benchmarks/",
+   "huntr.co",
+   "www.pin.com"
+  ],
+  "skills/daily-run/SKILL.md": [
+   "about-me.md",
+   "access.asks_per_day",
+   "access.cold_per_day",
+   "access.nudge_days",
+   "checks.md",
+   "config.json",
+   "criteria.md",
+   "file-templates.md",
+   "followups.applied_days",
+   "followups.interview_checkin_bdays",
+   "interview-log.md",
+   "is-this-real.md",
+   "pace.rest_days",
+   "pace.weekly_target_applications",
+   "pace.weekly_target_people",
+   "scoring.md",
+   "sources.md",
+   "tracker.csv",
+   "volume.cold_apps_per_week"
+  ],
+  "skills/daily-run/references/is-this-real.md": [
+   "job.json"
+  ],
+  "skills/daily-run/references/scoring.md": [
+   "about-me.md",
+   "career-corpus.md",
+   "contacts.csv",
+   "criteria.md",
+   "file-templates.md",
+   "is-this-real.md",
+   "scoring.max_posting_age_days",
+   "scoring.propose_fit_cold",
+   "scoring.propose_fit_first_degree",
+   "scoring.propose_fit_with_person",
+   "tracker.csv",
+   "volume.cold_apps_per_week",
+   "volume.company_window_days",
+   "volume.max_open_per_company",
+   "volume.reapply_after_rejection_days"
+  ],
+  "skills/daily-run/references/sources.md": [
+   "criteria.md",
+   "scoring.max_posting_age_days",
+   "target-companies.csv"
+  ],
+  "skills/interview-prep/SKILL.md": [
+   "approved-numbers.md",
+   "career-corpus.md",
+   "checks.md",
+   "company-prep-sheet.md",
+   "company-prep.md",
+   "contacts.csv",
+   "drills-and-debrief.md",
+   "file-templates.md",
+   "formats.md",
+   "frameworks.md",
+   "interview-log.md",
+   "job-description.md",
+   "questions-to-ask.md",
+   "round-guide.md",
+   "sources.md",
+   "story-bank.md",
+   "trace.md"
+  ],
+  "skills/interview-prep/references/company-prep-sheet.md": [
+   "company-prep.md",
+   "formats.md",
+   "layoffs.fyi",
+   "questions-to-ask.md",
+   "sources.md",
+   "trace.md"
+  ],
+  "skills/interview-prep/references/drills-and-debrief.md": [
+   "about-me.md",
+   "frameworks.md",
+   "interview-log.md"
+  ],
+  "skills/interview-prep/references/formats.md": [],
+  "skills/interview-prep/references/frameworks.md": [
+   "drills-and-debrief.md",
+   "frameworks.md",
+   "round-guide.md",
+   "story-bank.md"
+  ],
+  "skills/interview-prep/references/questions-to-ask.md": [
+   "criteria.md",
+   "interview-log.md"
+  ],
+  "skills/interview-prep/references/round-guide.md": [
+   "about-me.md",
+   "company-prep.md",
+   "drills-and-debrief.md",
+   "e.g",
+   "formats.md",
+   "frameworks.md",
+   "interview-log.md",
+   "questions-to-ask.md",
+   "story-bank.md",
+   "trace.md"
+  ],
+  "skills/interview-prep/references/sources.md": [
+   "Levels.fyi",
+   "interview-log.md",
+   "layoffs.fyi",
+   "teamblind.com"
+  ],
+  "skills/offer/SKILL.md": [
+   "checks.md",
+   "compare.md",
+   "config.json",
+   "criteria.md",
+   "decision.md",
+   "file-templates.md",
+   "offer-playbook.md",
+   "offers.csv"
+  ],
+  "skills/offer/references/offer-playbook.md": [
+   "Levels.fyi",
+   "compare.md",
+   "config.json",
+   "criteria.md",
+   "decision.md",
+   "job-description.md",
+   "offers.csv",
+   "offers.equity_discount"
+  ],
+  "skills/outreach/SKILL.md": [
+   "career-corpus.md",
+   "checks.md",
+   "contacts.csv",
+   "edits.md",
+   "note-shapes.md",
+   "outbox-log.md",
+   "style-rules.md",
+   "voice.md"
+  ],
+  "skills/outreach/references/note-shapes.md": [
+   "checks.md",
+   "contacts.csv",
+   "criteria.md",
+   "voice.md"
+  ],
+  "skills/setup/SKILL.md": [
+   "about-me.md",
+   "approved-numbers.md",
+   "career-corpus.md",
+   "checks.md",
+   "config.json",
+   "criteria.md",
+   "file-templates.md",
+   "outbox-log.md",
+   "safety.gmail_send_blocked",
+   "target-companies.csv",
+   "voice.md"
+  ],
+  "skills/setup/references/file-templates.md": [
+   "START-HERE.md",
+   "about-me.md",
+   "approved-numbers.md",
+   "career-corpus.md",
+   "compare.md",
+   "config.json",
+   "contacts.csv",
+   "criteria.md",
+   "e.g",
+   "edits.md",
+   "frameworks.md",
+   "interview-log.md",
+   "offers.csv",
+   "outbox-log.md",
+   "package-files.md",
+   "story-bank.md",
+   "style-rules.md",
+   "target-companies.csv",
+   "trace.md",
+   "tracker.csv",
+   "voice.md"
+  ],
+  "skills/setup/references/voice.md": [
+   "e.g",
+   "edits.md",
+   "sample-1.txt",
+   "style-rules.md",
+   "voice.md"
+  ],
+  "skills/tailor/SKILL.md": [
+   "approved-numbers.md",
+   "career-break.md",
+   "career-corpus.md",
+   "checks.md",
+   "config.json",
+   "cover-letter.md",
+   "cover_letter.when",
+   "federal.md",
+   "file-templates.md",
+   "is-this-real.md",
+   "job-description.md",
+   "job.json",
+   "package-files.md",
+   "resume-content.md",
+   "resume-rules.md",
+   "scoring.md",
+   "trace.md",
+   "tracker.csv",
+   "veterans.md"
+  ],
+  "skills/tailor/references/career-break.md": [
+   "resume.graduation_year",
+   "resume.years_of_history",
+   "situation.career_break"
+  ],
+  "skills/tailor/references/checks.md": [
+   "about-me.md",
+   "approved-numbers.md",
+   "career-corpus.md",
+   "cover-letter.md",
+   "is-this-real.md",
+   "job-description.md",
+   "job.json",
+   "resume-content.md",
+   "resume.years_of_history",
+   "style-rules.md",
+   "trace.md",
+   "voice.md"
+  ],
+  "skills/tailor/references/cover-letter.md": [
+   "checks.md",
+   "config.json",
+   "cover-letter.md",
+   "cover_letter.max_words",
+   "cover_letter.when",
+   "linkedin.com",
+   "voice.md",
+   "yourportfolio.com"
+  ],
+  "skills/tailor/references/federal.md": [
+   "Login.gov",
+   "answers.md",
+   "usajobs.gov"
+  ],
+  "skills/tailor/references/package-files.md": [
+   "answers.md",
+   "careers.example.com",
+   "cover-letter.md",
+   "github.com",
+   "https://careers.example.com/jobs/1234",
+   "job-description.md",
+   "job.json",
+   "linkedin.com",
+   "resume-content.md",
+   "trace.md",
+   "yourportfolio.example.com"
+  ],
+  "skills/tailor/references/resume-rules.md": [
+   "about-me.md",
+   "approved-numbers.md",
+   "e.g",
+   "github.com",
+   "resume.graduation_year",
+   "resume.years_of_history",
+   "site.com",
+   "style-rules.md",
+   "trace.md"
+  ],
+  "skills/tailor/references/veterans.md": [
+   "about-me.md",
+   "acronyms.md",
+   "approved-numbers.md",
+   "situation.availability"
+  ]
+ }
+}

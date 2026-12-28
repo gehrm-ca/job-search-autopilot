@@ -35,7 +35,7 @@ No ask at all, not even for time. The point is that the next note isn't the firs
 Thank them for the specific thing (the referral, the intro, their time, or simply replying), say what happens next if anything, and offer to return the favor. Then record "thanked" in the person's row in `data/contacts.csv`.
 
 **They reached out** (a recruiter or hiring manager wrote first; within a day, up to 120 words, after "Is this real?" passes)
-"Hi <name>, thanks for reaching out about the <role> role. I'm looking for <the lane from criteria.md in plain words: title, domain> roles, <the work model and place>, and this sounds close. I'm free <three windows with the time zone>. Two questions before we talk: <what's the range budgeted for the role?> and <who would I be working with, and what's the process?> <sign-off>"
+"Hi <name>, thanks for reaching out about the <role> role. I'm looking for <the lane from their criteria in plain words: title, domain> roles, <the work model and place>, and this sounds close. I'm free <three windows with the time zone>. Two questions before we talk: <what's the range budgeted for the role?> and <who would I be working with, and what's the process?> <sign-off>"
 Pay: never the user's number first. If the role misses a must-have, say so kindly in one line instead of offering times.
 
 ## Other notes
@@ -75,7 +75,7 @@ Subject: `<role title>: <headline story in six words or fewer>` (never "Quick qu
 "Hi <first name>, <why them, one line>. I applied for the <job title> role (<req>): <posting link>. <One story, at most one number.> If you have a few minutes, I'd love to hear what you're looking for. <sign-off>" Then a one-line signature: name, phone, LinkedIn.
 
 **Reply to a recruiter** (same thread, within a day; up to 80 words)
-Answer what they asked in the first line: three time windows over the next few business days with the time zone, the document or link, or the plain answer. Pay asked first: "Happy to talk pay. Could you share the range budgeted for the role?" (the range from `criteria.md` only if they ask again). On the first reply to a new process, add one process question: "Could you share how many rounds there are, the timeline, and whether there's a take-home?" Then the sign-off. Save it with `reply` in the file name (`<nn>-<first-last>-reply-<channel>.txt`) and, for email, a `Subject: Re: ...` first line: the day-word check skips replies, which go out right away and often must name days. Give dates with the days ("Tue Dec 15, 10:00 to 12:00 Central").
+Answer what they asked in the first line: three time windows over the next few business days with the time zone, the document or link, or the plain answer. Pay asked first: "Happy to talk pay. Could you share the range budgeted for the role?" (the range from `profile/criteria.md` only if they ask again). On the first reply to a new process, add one process question: "Could you share how many rounds there are, the timeline, and whether there's a take-home?" Then the sign-off. Save it with `reply` in the file name (`<nn>-<first-last>-reply-<channel>.txt`) and, for email, a `Subject: Re: ...` first line: the day-word check skips replies, which go out right away and often must name days. Give dates with the days ("Tue Dec 15, 10:00 to 12:00 Central").
 
 **Nudge** (one only, after 5 business days with no reply; in the same thread)
 "Hi <name>, floating this back up: <role and story in 15 words or fewer>. No pressure either way. <sign-off>"

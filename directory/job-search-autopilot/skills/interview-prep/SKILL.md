@@ -10,21 +10,19 @@ Prep turns a booked call into a plan: know the company, know the people, have th
 
 ## Files (in the job-search folder)
 
-```
-interviews/
-  interview-log.md                 schedule, debriefs, drill scores, patterns (read it before every guide and drill)
-  story-bank.md                    8 to 12 reusable stories, built once from the corpus
-  frameworks.md                    setups to lay down before answering: the starting set, plus the user's own from debriefs
-  <Company>/
-    company-prep.md                the company prep sheet
-    <YYYY-MM-DD>-<round>.md        one guide per round
-```
+| File | What it holds |
+|---|---|
+| `interviews/interview-log.md` | The schedule, debriefs, drill scores and patterns (read it before every guide and drill) |
+| `interviews/story-bank.md` | 8 to 12 reusable stories, built once from the corpus |
+| `interviews/frameworks.md` | Setups to lay down before answering: the starting set, plus the user's own from debriefs |
+| `interviews/<Company>/company-prep.md` | The company prep sheet |
+| `interviews/<Company>/<YYYY-MM-DD>-<round>.md` | One guide per round |
 
 Folder names follow the applications folders: the company with spaces as underscores (`Lumen_Pay`). If the interview files don't exist yet, create them from the setup skill's `references/file-templates.md`.
 
 ## 1. Gather what's known (always first)
 
-- The tracker row, the package in `applications/` (`job-description.md`, the resume that was sent, `trace.md`), and the notes and threads with the recruiter.
+- The tracker row, the package in `applications/` (the saved posting, the resume that was sent, the trace file), and the notes and threads with the recruiter.
 - The interview: date and time with the time zone, format and length, who (names only from the invite, the scheduling email or the user; an unnamed interviewer stays "not named yet"), the round type, and any rules (no AI tools, recorded, a take-home). If any of these is missing and the user is here, ask once in one message. If the process itself is unclear, draft the questions for the recruiter from `references/formats.md`, "Ask early".
 - `interviews/interview-log.md`: patterns, the one fix from the last debrief, questions asked elsewhere.
 - `interviews/story-bank.md`: build it now if it is empty (`references/round-guide.md`, "Story bank").

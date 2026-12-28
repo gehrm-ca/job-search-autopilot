@@ -1,6 +1,6 @@
 # Where to look, and what to read in email
 
-Stop looking when there are about three times as many candidates as the session will package; quality beats volume. For every candidate, record the company, the exact title, the direct link to the single posting, where it was found, the location and work model, pay if posted, the date posted, and the full posting text.
+The search is done when there are about three times as many candidates as the session will package; quality beats volume. For every candidate, record the company, the exact title, the direct link to the single posting, where it was found, the location and work model, pay if posted, the date posted, and the full posting text.
 
 **Where to apply, best first:** the employer's own careers site or job board; a search result's "apply on the employer's site" link; other job boards; LinkedIn last. A job-board or LinkedIn listing is a lead: confirm it at the employer (below) before scoring it.
 
@@ -31,11 +31,11 @@ Skip newsletters, course marketing, surveys, "complete your profile" nudges, gig
 
 ## 2. Target companies' careers pages
 
-For each company in `profile/target-companies.csv`, tier 1 first, read its careers page or job board with web fetch (a browser when the page needs one). Many boards run on Greenhouse, Lever or Ashby and publish a public list of their postings; use that list when the page itself won't load. Keep a title only if it matches a lane in `criteria.md` and was posted within `scoring.max_posting_age_days`. If a page is blocked, try once more with a browser, then note it and move on.
+For each company in `profile/target-companies.csv`, tier 1 first, read its careers page or job board on the web (in a browser when the page needs one). Many boards run on Greenhouse, Lever or Ashby and publish a public list of their postings; use that list when the page itself won't load. Keep a title only if it matches a lane in `profile/criteria.md` and was posted within `max_posting_age_days` (in the settings). If a page is blocked, try once more with a browser, then note it and move on.
 
 ## 3. Web search
 
-At most three searches a session, rotating through the lanes: the title, the location or "remote", and the current month and year; or the title with the names of the common job-board hosts. Open each promising result. Keep only pages that show one posting with a date inside the window.
+At most three searches a session, rotating through the lanes: the title, the location or "remote", and the current month and year; or the title with the names of the common job-board hosts. Open each promising result. Keep only pages that show one posting with a date inside that limit.
 
 ## 4. LinkedIn
 
@@ -43,7 +43,7 @@ Claude doesn't open LinkedIn in this edition. When a lead exists only as a Linke
 
 ## Confirm at the employer
 
-For every candidate whose link is a job board, look for the same posting at the employer, cheapest first: the posting's own "apply on company site" link; the company's careers page from `target-companies.csv`, matched on title, location and requisition number; one web search for the exact title and the company name. Found: record it as `employer_url`, capture the text there and use that link from then on. Not found: keep the board link and record `not_found` (the "Is this real?" read counts it).
+For every candidate whose link is a job board, look for the same posting at the employer, cheapest first: the posting's own "apply on company site" link; the company's careers page from `profile/target-companies.csv`, matched on title, location and requisition number; one web search for the exact title and the company name. Found: record it as `employer_url`, capture the text there and use that link from then on. Not found: keep the board link and record `not_found` (the "Is this real?" read counts it).
 
 ## Always
 

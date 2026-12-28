@@ -20,7 +20,7 @@ Record the answers in the tracker row's notes and the round guide's At a glance.
 - **Identity checks.** Many employers now confirm the person on the call is the person who applied (fake candidates are a real problem for them). Expect camera on throughout, sometimes a photo ID held to the camera or a verification link from a known service. Keep the ID nearby. The resume, the LinkedIn profile and what the user says must agree on employers, titles, dates and location. A "recruiter" asking for an ID scan before any interview, or the "Is this real?" check reading the role as a possible scam, is a reason to stop and check, not to send it.
 - Never read answers off the screen; interviewers notice. The walk-in card is read before the call, then closed.
 
-## AI interviewer (a voice or chat agent runs the round)
+## AI interviewer (a voice or chat program runs the round)
 
 - Treat it as a structured screen: the questions are usually fixed and scored against the posting's requirements. Answer the question asked, first line first, in about 60 to 90 seconds, one story with its result. Use the posting's words where they are true.
 - It's recorded and transcribed: say numbers, names and titles clearly.

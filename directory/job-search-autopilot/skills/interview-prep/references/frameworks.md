@@ -3,8 +3,8 @@
 An answer is easy when the setup is down in the first two minutes: the grid before the math, the user's approach before the story, the business lever before the next idea. These are setups, not scripts. The user lays them down and doesn't announce them: "I'll use RICE here" sounds rehearsed, and interviewers score the thinking, not the acronym.
 
 How they're used:
-- **Guides** name the one or two setups the round needs, in a "Set it up first" section worked on this company's likely prompt, and put one line on the walk-in card (`round-guide.md`).
-- **Drills** score the setup before the answer (`drills-and-debrief.md`).
+- **Guides** name the one or two setups the round needs, in a "Set it up first" section worked on this company's likely prompt, and put one line on the walk-in card (`references/round-guide.md`).
+- **Drills** score the setup before the answer (`references/drills-and-debrief.md`).
 - **Debriefs** end with the debrief question below. The answer goes into the user's own `interviews/frameworks.md`, which starts with this set and grows.
 
 ## Which setup for which round
@@ -78,7 +78,7 @@ For behavioral questions. Before the story, say the repeatable approach in one s
 - **Story:** the situation in a line, what the user did (their part, not the team's), the result with one approved number.
 - **Learning line:** "Next time I'd bring the risk team in during the first week, not the sixth."
 
-Each story in `story-bank.md` carries its How line and learning line. Both come from what the user actually did and said; one Claude infers from the story is marked "(confirm)" until the user agrees.
+Each story in `interviews/story-bank.md` carries its How line and learning line. Both come from what the user actually did and said; one Claude infers from the story is marked "(confirm)" until the user agrees.
 
 ## Meet-and-greet plan
 For a 30 to 45 minute call where a manager decides whether the user fits their team.

@@ -2,20 +2,20 @@
 
 Two questions decide what gets proposed: **Can they truthfully meet what the posting asks?** (fit) and **Is there a person who can get their application read?** (access). Preferences from `profile/criteria.md` only break ties.
 
-Run "Is this real?" (`is-this-real.md`) on every posting first, so a scam that also fails a knockout is still named as a scam.
+Run "Is this real?" (`references/is-this-real.md`) on every posting first, so a scam that also fails a knockout is still named as a scam.
 
 ## 1. Knockouts
 
 Skip the role, with the reason, if any of these holds:
 
-- A company or title on the never-propose lists, or a deal-breaker in `criteria.md`.
-- Location or work model outside what `criteria.md` allows.
+- A company or title on the never-propose lists, or a deal-breaker in `profile/criteria.md`.
+- Location or work model outside what `profile/criteria.md` allows.
 - Pay is posted and its top is below the base floor. With no pay posted, estimate from the company's other postings or public salary data and mark it "pay unposted".
 - A hard requirement the corpus can't support (a license, a clearance, a degree, a certification, a minimum of hands-on skill), or an application question they couldn't answer truthfully at the level asked.
 - Their situation, from `profile/about-me.md`: no visa sponsorship when they need it, citizenship or a clearance they don't hold, full-time only when they want part-time.
-- Posted longer ago than `scoring.max_posting_age_days` in the settings (7 by default), or already closed.
+- Posted longer ago than `max_posting_age_days` in the settings (7 by default), or already closed.
 - The tracker already has this role (the same requisition, or the same title at the same company): they applied, passed or were turned down. Read the company's rows before proposing anything there.
-- The tracker shows `volume.max_open_per_company` open applications at this company (2 by default) in the last `volume.company_window_days` days (60), or a rejection for a similar role there within `volume.reapply_after_rejection_days` days (90). Many applications to one company lower the odds of each, and recruiters see them all.
+- The tracker shows `max_open_per_company` open applications at this company (2 by default) in the last `company_window_days` days (60), or a rejection for a similar role there within `reapply_after_rejection_days` days (90). Many applications to one company lower the odds of each, and recruiters see them all.
 
 **Exception:** when a recruiter reached out or someone has offered to refer them, propose it anyway and name the knockout in the role's line, so the user decides.
 
@@ -27,7 +27,7 @@ Write the fit line: `meets 6 of 8; gaps: SQL at scale, healthcare domain`. Prefe
 
 Weigh the work, not only the list: when the posting's responsibilities or field are far from anything in the corpus, cap fit at 70 however many listed requirements match, and say why. Transferable skills count as "partly", not "supported", unless the corpus shows the same work.
 
-A posting that fits well (75 or more) but sits outside every lane in `criteria.md` gets one line: "Try this title? <job title> (<why it fits>)". Never shortlist it on its own.
+A posting that fits well (75 or more) but sits outside every lane in `profile/criteria.md` gets one line: "Try this title? <job title> (<why it fits>)". Never shortlist it on its own.
 
 ## 3. Access (the best one wins)
 
@@ -44,11 +44,11 @@ Record who, and how the user knows them, in the tracker's `contact` cell. Never 
 
 ## 4. Propose or not
 
-Shortlist the role when:
+Shortlist the role when one of these holds (the names are settings):
 
-- access is `inbound`, `referral` or `hm-post`, and fit is at least `scoring.propose_fit_with_person` (50 by default); or
-- access is `former-employer` or `1st-degree`, and fit is at least `scoring.propose_fit_first_degree` (60); or
-- access is `none`, fit is at least `scoring.propose_fit_cold` (75), and the week's cold applications are under `volume.cold_apps_per_week` (10).
+- access is `inbound`, `referral` or `hm-post`, and fit is at least `propose_fit_with_person` (50 by default); or
+- access is `former-employer` or `1st-degree`, and fit is at least `propose_fit_first_degree` (60); or
+- access is `none`, fit is at least `propose_fit_cold` (75), and the week's cold applications are under `cold_apps_per_week` (10).
 
 Everything else is recorded as Found (worth keeping an eye on) or Skipped (with the reason).
 

@@ -20,13 +20,13 @@ Read `data/tracker.csv` and `data/contacts.csv` and count by hand, for the last 
 | First calls | Rows that reached Screening |
 | Interviews | Rows that reached Interviewing or Final round |
 | Offers | Rows that reached Offer or Accepted |
-| Conversations started | People in `contacts.csv` who replied, introduced or referred, plus employers who replied |
+| Conversations started | People in `data/contacts.csv` who replied, introduced or referred, plus employers who replied |
 
 Split the applications by how they went in: with a person (a referral, an intro, a recruiter who wrote first) and cold. That split usually says more than any other number.
 
 ## 2. Decide what to say
 
-- **Too little to judge.** Fewer than 20 applications: say so in one line, give the counts, and compare nothing with a reference. The first change is usually sending at the weekly pace in `pace.weekly_target_applications`, with asks to people first.
+- **Too little to judge.** Fewer than 20 applications: say so in one line, give the counts, and compare nothing with a reference. The first change is usually sending at the weekly pace in the settings (`weekly_target_applications`), with asks to people first.
 - **Conversations first.** Conversations started is the leading measure; the stages after it lag by weeks. Flat for two weeks with few replies: the change is more asks to people the user knows.
 - **Bad luck or a problem.** Use the table in `references/reference-rates.md` for the number of applications in a row with no reply. Within ordinary luck: say so, and don't propose a change for a quiet stretch alone. Beyond it: name the stage to look at.
 - **Where it leaks.** With 20 or more applications, compare each stage's rate with the reference in `references/reference-rates.md`, always with the sample beside it ("2 of 31") and the source of the reference. The stage furthest below its reference is this month's focus. A stage with no sourced reference is compared only with the user's own earlier weeks.
@@ -45,18 +45,14 @@ Pick the lever from `references/levers.md` that fits the stage and the person. O
 
 ## 4. The coach's note (monthly, or on "coach me")
 
-Write `coach/<YYYY-MM>.md`, at most 250 words, in plain words:
+Write `coach/<YYYY-MM>.md`, at most 250 words, in plain words. The title is "Coach's note" with the month and year. Then one line for each of these, in this order, each starting with its label:
 
-```
-# Coach's note, <Month YYYY>
-
-Conversations started: <n> in 30 days (<n> answered asks, <n> employer replies).
-What's working: <one or two lines, with counts>
-Where it leaks: <the stage, the count, the reference and its source; or "not enough yet">
-Quiet stretch: <bad luck or a reason to change, with the count>
-This month's change: <the lever, what changes, the check date>
-Stop doing: <one thing the counts say isn't paying off, or leave out>
-```
+- **Conversations started:** <n> in 30 days (<n> answered asks, <n> employer replies).
+- **What's working:** one or two lines, with counts.
+- **Where it leaks:** the stage, the count, the reference and its source; or "not enough yet".
+- **Quiet stretch:** bad luck or a reason to change, with the count.
+- **This month's change:** the lever, what changes, the check date.
+- **To drop:** one thing the counts say isn't paying off, or leave the line out.
 
 ## Rules
 

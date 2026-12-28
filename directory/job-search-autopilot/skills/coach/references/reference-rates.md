@@ -1,13 +1,13 @@
 # Reference rates
 
-Published figures to set beside the user's own counts. Each has its source, its date and who it covers. They compare groups without controlling for role or seniority, so they are reference points, never rules. Never state a figure that isn't in this file or in the user's own tracker, and always name the source with it.
+Published figures to set beside the user's own counts. Each has its source, its date and who it covers. They compare groups without controlling for role or seniority, so they are reference points, never rules. Never state a figure that isn't in this file or in the user's own tracker, and always name the source with it. Each source can be found by searching for its publisher and title.
 
 ## Applications that led to an interview
 
 | What | Rate | Source |
 |---|---|---|
-| A rate worth aiming for | 5 to 10 in 100 | Huntr, The Ultimate Job Search Guide (2026), https://huntr.co/blog/job-search-guide |
-| With a tailored resume | 5.7 in 100 | Huntr, Q2 2026 Job Search Trends Report, https://huntr.co/research/job-search-trends-q2-2026 |
+| A rate worth aiming for | 5 to 10 in 100 | Huntr, The Ultimate Job Search Guide (2026) |
+| With a tailored resume | 5.7 in 100 | Huntr, Q2 2026 Job Search Trends Report |
 | Without one | 3.1 in 100 | The same report |
 | Applied on the employer's own careers site | 6 in 100 | Huntr's guide, Q3 2026 |
 | Applied on an applicant-tracking page | 4.8 in 100 | Huntr's guide, Q3 2026 |
@@ -23,7 +23,7 @@ These cover applications tracked by Huntr's users.
 
 | What | Rate | Source |
 |---|---|---|
-| Business roles | 10.4 in 100 candidates interviewed | Ashby Talent Trends, as summarized by Pin (2026), https://www.pin.com/blog/interview-to-hire-ratio-benchmarks/ |
+| Business roles | 10.4 in 100 candidates interviewed | Ashby Talent Trends, as summarized by Pin, Interview to Hire Ratio Benchmarks (2026) |
 | Technical roles | 7.3 in 100 | The same |
 
 These are counted from the employer's side.

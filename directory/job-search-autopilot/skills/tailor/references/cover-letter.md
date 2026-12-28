@@ -1,6 +1,6 @@
 # Cover letters
 
-Write one only when the form requires it, unless `cover_letter.when` in `settings/config.json` says "always". Short and specific beats long and warm: at most `cover_letter.max_words` (default 250) words, three short paragraphs, in the user's voice (`profile/voice.md`).
+Write one only when the form requires it, unless the cover letter setting (`when` under `cover_letter` in `settings/config.json`) says "always". Short and specific beats long and warm: at most `max_words` in the same settings (default 250), three short paragraphs, in the user's voice (`profile/voice.md`).
 
 ## Shape
 
@@ -13,25 +13,25 @@ Write one only when the form requires it, unless `cover_letter.when` in `setting
 - Salutation: the hiring manager's name only when the posting names them; otherwise "Dear Hiring Team,".
 - One specific line about the company only if it comes from the posting or the company's own announcement; never invented, never generic praise.
 - No resume prose repeated sentence for sentence; no "passionate", "perfect fit", "dream job", "I am writing to express my interest".
-- Every number is on the approved list (the numbers check in `checks.md`).
+- Every number is on the approved list (the numbers check in `references/checks.md`).
 
-## File format (`cover-letter.md`)
+## File format
 
-```
-# FIRST LAST
-contact: City, ST | email | linkedin.com/in/you | yourportfolio.com
-date: auto
-to: Hiring Team
-to: Company Name
+Lines that start with `>` show a file's layout. Write the file without the `>` marks.
 
-Dear Hiring Team,
-
-Paragraph one.
-
-Paragraph two.
-
-Paragraph three.
-
-Best regards,
-First Last
-```
+> # FIRST LAST
+> contact: City, ST | email | <LinkedIn address> | <portfolio address>
+> date: auto
+> to: Hiring Team
+> to: Company Name
+>
+> Dear Hiring Team,
+>
+> Paragraph one.
+>
+> Paragraph two.
+>
+> Paragraph three.
+>
+> Best regards,
+> First Last

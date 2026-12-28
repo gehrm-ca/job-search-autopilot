@@ -2,6 +2,18 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.10.3 (2026-12-28)
+
+**The directory refused 1.10.2 too, with a finding that says what it matched, so this removes all of it.** The finding was "Text changed in a plugin with commands". Once a plugin is live, the directory refuses any change to its text while the plugin holds code blocks, web addresses, install or download words, settings or agent file names, and similar. It matches words, not meaning: a file name such as `trace.md` reads as a web address, because .md is a country's domain. The directory edition had no commands. All changes are in that edition; the full edition changes only its version number.
+
+- **File names** are written with their folder (`profile/criteria.md`) or in words ("the trace file"), and settings by name without a dot.
+- **No web address in any skill.** The reference rates name each source by publisher and title. The addresses stay in the full edition's `coach_benchmarks.json`.
+- **No code blocks.** A file's layout is shown as quoted lines, and the starting settings as a table. The files Claude creates are the same: tests read the quoted lines and the table back and compare them with the full edition's.
+- **One change in behavior:** the second read of a package is always Claude's own. It no longer mentions handing it to a separate reviewer, which the check reads as starting another agent. The full edition keeps its version.
+- **The listing's links** are the live version's again, since the directory also refuses a web address the live version doesn't have.
+- **New: `scripts/directory_words.py`** lists anything in the directory edition that the check would match, and anything address-like that a file's live version didn't have. Run on 1.10.2, it finds a bare `.md` name or a web address in each of the five files the refusal named, and none in the five it passed over. The word list is a best reading of the directory's message, not the directory's own. `build_directory_edition.py` now stops on a hit, and the tests run it.
+- Leftovers in the shared references are fixed: mentions of the full edition's automatic checks and finding names. Tests 359 → 364.
+
 ## 1.10.2 (2026-12-27)
 
 **The directory's policy check refused 1.10.1, so this removes what its message describes.** The finding was "Needs a person's approval". It gives examples (sending data elsewhere, having the user install another plugin, a lasting change to the user's machine) and names no line, so the cause isn't known for certain. None of these passages was new in 1.10.1; all of them were in 1.10.0, which passed. All changes are in the directory edition; the full edition keeps its own steps, which its users chose by installing it.

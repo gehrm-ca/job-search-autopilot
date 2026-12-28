@@ -13,8 +13,8 @@ These produce the kind of resume recruiters read in 30 seconds and applicant tra
 
 - `# FIRST LAST`
 - `tagline:` the posting's title family plus two or three domains the posting cares about, e.g. `SENIOR PRODUCT MANAGER | PAYMENTS & RISK PLATFORMS`. Never a generic "Experienced Professional".
-- `contact:` city and state (or "Remote, US"), phone, email, LinkedIn URL, and the portfolio or personal site from `profile/about-me.md` when there is one. Never a street address.
-- `links:` (optional second line) for work links that matter to this role, labeled: `Portfolio: site.com/work | GitHub: github.com/you`. Always include the portfolio for design, engineering, writing and research roles, and the specific case study or repo when it matches the posting. The builder makes every address clickable.
+- `contact:` city and state (or "Remote, US"), phone, email, LinkedIn address, and the portfolio or personal site from `profile/about-me.md` when there is one. Never a street address.
+- `links:` (optional second line) for work links that matter to this role, labeled: `Portfolio: <portfolio address> | GitHub: <GitHub address>`. Always include the portfolio for design, engineering, writing and research roles, and the specific case study or repo when it matches the posting. Make every address clickable.
 
 ## Section order
 
@@ -31,7 +31,7 @@ Three or four sentences, 60 to 90 words, no "I":
 1. `<Role family> leader with <N>+ years <doing the posting's core job> across <2 to 4 industries>.`
 2. What they do, in the posting's verbs (this is where posting vocabulary belongs).
 3. Scale: team size, budget, users, markets, using approved numbers.
-4. Optional: credentials the posting asks for.
+4. Optional: certifications the posting asks for.
 
 ## Core capabilities
 
@@ -52,19 +52,19 @@ The rules scale with the corpus, never the other way round:
 - Numbers sit inside the sentence, never as a leading "+38%". No arrows, no "0→1" (write "0-to-1"), no bold inside bullets.
 - Name the stakeholder functions the posting names. Never internal code names or confidential figures.
 - Per role: 3 to 5 bullets for the two most recent, 2 to 3 for the next, 1 to 2 for older ones. Lead each role with the bullet most relevant to the posting.
-- The lead story from `trace.md` appears in the first role where it fits, and in the profile or selected impact.
+- The lead story from the trace file appears in the first role where it fits, and in the profile or selected impact.
 
 ## Honesty and over-tailoring
 
 - A requirement the corpus doesn't support is never claimed. Put the strongest adjacent evidence forward instead; the cover letter (if any) may name the gap.
 - Posting language is welcome in the tagline, profile verbs and capabilities. Bullets stay in the user's own words: six or more words copied from the posting is flagged.
 - Only numbers from `resume/approved-numbers.md`, phrased as approved; estimates carry "about" or "~".
-- Write like a person: short, concrete, the user's own words. Words that read as machine-written (see AI TELL in the checks) make a reader doubt everything else on the page.
+- Write like a person: short, concrete, the user's own words. Words that read as machine-written (see the plain-words check) make a reader doubt everything else on the page.
 
 ## Leave out
 
-Photos, date of birth, marital status, full street address, salary history, "references available on request", objective statements, graduation years older than 15 years (`resume.graduation_year`: "auto" leaves them off, "hide" always, "show" never; checked automatically), detail on roles older than `resume.years_of_history` years (default 15: those go in one "Earlier experience" line with employers and titles, no bullets), and anything listed under "Never say or claim" in `profile/about-me.md` (short phrases there are checked automatically in every resume, letter and note; longer lines are rules to follow).
+Photos, date of birth, marital status, full street address, salary history, "references available on request", objective statements, graduation years older than 15 years (unless the user asks to show them), detail on roles older than `years_of_history` in the settings (default 15: those go in one "Earlier experience" line with employers and titles, no bullets), and anything listed under "Never say or claim" in `profile/about-me.md` (each phrase there is checked in every resume, letter and note; longer lines are rules to follow).
 
 ## Government and academic resumes
 
-Some public-sector postings (for example US federal roles) expect month/year dates, hours per week and location for every role, and run longer. Use `meta:` lines under each role and `--font Arial`, keep two pages as the target, and ask the user for any missing hours or grades rather than guessing.
+Some public-sector postings (for example US federal roles) expect month/year dates, hours per week and location for every role, and run longer. Use `meta:` lines under each role and the Arial font, keep two pages as the target, and ask the user for any missing hours or grades rather than guessing.
