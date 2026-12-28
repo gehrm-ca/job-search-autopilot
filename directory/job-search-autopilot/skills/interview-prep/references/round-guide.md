@@ -1,6 +1,6 @@
 # Round guide
 
-Saved in `interviews/<Company>/` as `<YYYY-MM-DD>-<round>.md` (round: recruiter-screen, hiring-manager, product-sense, case, technical, portfolio-review, behavioral, panel, final). Sections in this order; leave out any that don't apply to the round.
+Saved in the company's folder inside `interviews`, as a Markdown file named `<YYYY-MM-DD>-<round>` (round: recruiter-screen, hiring-manager, product-sense, case, technical, portfolio-review, behavioral, panel, final). Sections in this order; leave out any that don't apply to the round.
 
 Lines that start with `>` show a file's layout. Write the file without the `>` marks.
 
@@ -10,7 +10,7 @@ Lines that start with `>` show a file's layout. Write the file without the `>` m
 >
 > ## Walk-in card
 > - **When and who:** <the time, format, names and titles, length>
-> - **Format:** <one line from `references/formats.md`: "Video, camera on, ID nearby; link tested at 9:50" / "AI interviewer, recorded: answer first, 90 seconds each">
+> - **Format:** <one line from the formats reference: "Video, camera on, ID nearby; link tested at 9:50" / "AI interviewer, recorded: answer first, 90 seconds each">
 > - **Rule:** <e.g. "No AI tools during the call; don't record it." or "Camera on; take-home due Friday">
 > - **Leave with:** <the one thing to learn or secure, e.g. the timeline and next step>
 > - **Open with:** "<the first line of the pitch>"
@@ -27,10 +27,10 @@ Lines that start with `>` show a file's layout. Write the file without the `>` m
 > Table: role and level, team, round and what it tests, who, format and length, pay as posted (never quoted as their own number), location and office rules, where the process stands, open items.
 >
 > ## Carry forward
-> Only when `interviews/interview-log.md` has entries: the one fix from the last debrief, the weakest dimension lately, questions asked elsewhere that fit this round, stories that landed. Each with its date.
+> Only when the interview log has entries: the one fix from the last debrief, the weakest dimension lately, questions asked elsewhere that fit this round, stories that landed. Each with its date.
 >
 > ## Company in brief
-> Five lines from the prep sheet, and where it is (`company-prep`, in `interviews/<Company>/`).
+> Five lines from the prep sheet, and where it is (`company-prep`, in the company's folder).
 >
 > ## Who you're meeting
 > Table per interviewer: role and tenure · background · what they care about (with evidence) · shared ties · how to play it. Unnamed: the likely profile, labeled "likely".
@@ -45,13 +45,13 @@ Lines that start with `>` show a file's layout. Write the file without the `>` m
 > Table: what the role needs (from the posting) · story from `interviews/story-bank.md` · the point to land · the number (approved only). One row per top requirement, plus the honest answer for a requirement they don't fully meet.
 >
 > ## Set it up first
-> The one or two setups this round needs (`references/frameworks.md`, and the user's own under "Yours" in `interviews/frameworks.md`), each as three to five steps worked on a likely prompt from this company: the grid with this business's segments, the ladder on this product, the How line for the story they'll most likely ask for. Leave it out for a recruiter screen. Used, never announced: no framework names in anything the user will say.
+> The one or two setups this round needs (the frameworks reference, and the user's own under "Yours" in `interviews/frameworks.md`), each as three to five steps worked on a likely prompt from this company: the grid with this business's segments, the ladder on this product, the How line for the story they'll most likely ask for. Leave it out for a recruiter screen. Used, never announced: no framework names in anything the user will say.
 >
 > ## Likely questions, with answer outlines
 > 6 to 10 questions for this round type, each with a 3 to 5 bullet outline in the user's words and the follow-up to expect.
 >
 > ## Practice drills
-> From `references/drills-and-debrief.md` for this round (full+drills, or when asked). Each: prompt, what they're testing, answer outline, trap to avoid. "Say 'drill me: <company>' to run them live."
+> From the drills reference for this round (full+drills, or when asked). Each: prompt, what they're testing, answer outline, trap to avoid. "Say 'drill me: <company>' to run them live."
 >
 > ## Your resume, line by line
 > The lines in the resume they received that an interviewer is most likely to probe, with the true detail behind each (from the package's trace file and the corpus).
@@ -77,8 +77,8 @@ Lines that start with `>` show a file's layout. Write the file without the `>` m
 | Portfolio review | Craft and decision-making | 2 projects, each told as problem, constraints, decisions, trade-offs, result; what you'd do differently |
 | Behavioral | How you work | Stories for their stated values (conflict, failure, influence, ambiguity, leading without authority), each opened with its How line, a learning line ready |
 | Panel or final | Consistency across people | Per interviewer, what they'll press on and the story to use; the closing case for the hire |
-| AI interviewer or one-way video | The same requirements, scored from a recording | Fixed questions likely: answer first, 60 to 90 seconds each, timed practice, clear numbers and names (`references/formats.md`) |
-| Take-home | Real work under their constraints | Scope and time limit, what's judged, AI-tool rules, a one-page summary first (`references/formats.md`) |
+| AI interviewer or one-way video | The same requirements, scored from a recording | Fixed questions likely: answer first, 60 to 90 seconds each, timed practice, clear numbers and names (the formats reference) |
+| Take-home | Real work under their constraints | Scope and time limit, what's judged, AI-tool rules, a one-page summary first (the formats reference) |
 
 ## Story bank (`interviews/story-bank.md`)
 

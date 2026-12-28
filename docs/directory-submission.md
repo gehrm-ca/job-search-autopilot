@@ -1,6 +1,6 @@
 # Directory submission: what to submit, and the answers
 
-Updated 2026-12-28. **Status: published.** The directory edition was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The first version there was v1.10.0. The policy check refused v1.10.1, v1.10.2 and v1.10.3 (below), so v1.10.4 is the next to send, by the steps under "A new version". The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
+Updated 2026-12-28. **Status: published.** The directory edition was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The first version there was v1.10.0. The policy check refused v1.10.1 to v1.10.4 (below), so v1.10.5 is the next to send, by the steps under "A new version". The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
 
 Steps: https://claude.com/docs/plugins/submit · Checklist: https://claude.com/docs/plugins/pre-submission-checklist
 
@@ -80,7 +80,16 @@ Refused on 2026-12-28 with the same finding, again naming five files for "downlo
 
 v1.10.4 writes those names beside their folder instead, and the script has the rule.
 
-**If v1.10.4 is refused:** if the finding is "Text changed in a plugin with commands" again, appeal instead of guessing again. Other authors report a further one, "Earlier versions didn't pass", which only an appeal clears (https://github.com/nitinjain999/platform-skills/pull/321). An appeal is decided by a person, one is allowed for each refusal, and the reason to give is that the plugin holds no code and the words it matched are file names in the user's own folder.
+## The refusal of 1.10.4
+
+Refused on 2026-12-28 with one finding, **Names a new web address**: "This update names a web address that the live version doesn't have". It named no address and no file. "Text changed in a plugin with commands" didn't come back.
+
+- No file in v1.10.4 has a web address, dotted name or file name that the same file lacks in v1.10.0.
+- 14 files had a path, a folder or a bare `.md` that was new to that file. v1.10.5 writes all 29 in words.
+- The comparison is made file by file: race-engineer 0.8.4 was refused with one name that was new to one file and present in others, and 0.8.5 passed without it (https://github.com/vetkuro/race-engineer/pull/26).
+- The finding can also be a false alarm. Baremetal Jobs 1.0.15 was refused with it for plain sentences with no address in them (https://github.com/anderb2021/baremetal-jobs-plugin/pull/19).
+
+**If v1.10.5 is refused:** appeal, whatever the finding. Other authors report a further one, "Earlier versions didn't pass", which only an appeal clears (https://github.com/nitinjain999/platform-skills/pull/321). An appeal is decided by a person, one is allowed for each refusal, and the reason to give is that the plugin holds no code and the words it matched are file names in the user's own folder.
 
 The portal's Validate button is the authority, and only the maintainer can press it. It doesn't run the policy check; that runs after a version is sent.
 
@@ -91,7 +100,7 @@ The portal's Validate button is the authority, and only the maintainer can press
 | What would you like to submit? | Plugin bundle |
 | Repository | `gehrm-ca/job-search-autopilot` |
 | Plugin path | `directory/job-search-autopilot` |
-| Branch or tag | The newest release's tag, such as `v1.10.4` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
+| Branch or tag | The newest release's tag, such as `v1.10.5` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
 
 One submission covers one repository and folder. The folder can't be changed after submitting; the tag can.
 

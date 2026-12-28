@@ -13,7 +13,7 @@ Write one only when the form requires it, unless the cover letter setting (`when
 - Salutation: the hiring manager's name only when the posting names them; otherwise "Dear Hiring Team,".
 - One specific line about the company only if it comes from the posting or the company's own announcement; never invented, never generic praise.
 - No resume prose repeated sentence for sentence; no "passionate", "perfect fit", "dream job", "I am writing to express my interest".
-- Every number is on the approved list (the numbers check in `references/checks.md`).
+- Every number is on the approved list (the numbers check).
 
 ## File format
 

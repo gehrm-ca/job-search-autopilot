@@ -21,7 +21,7 @@ Apply on the employer's own careers site, not on a job board: use `employer_url`
 
 ## The answers sheet (always)
 
-Write `answers` (a Markdown file, ending `.md`) in the role's folder, `applications/<folder>/`: every answer the form is likely to ask, in the form's order where it is known.
+Write `answers`, a Markdown file, in the role's folder inside `applications`: every answer the form is likely to ask, in the form's order where it is known.
 
 - **Facts** (work authorization, sponsorship, start date, relocation, years of experience, degree, pay expectation): only the answer in `profile/about-me.md`. A question it doesn't answer is asked, never guessed and never filled in from memory. A pay expectation uses the stated answer, never the private floor.
 - **Experience, yes or no** ("Do you have 5+ years of X?"): from the corpus. If the corpus doesn't clearly support "yes", the answer is "no", or it waits for the user. A question about a term on the **Not claimed** list gets the answer written there, never a yes.

@@ -5,7 +5,7 @@ The work is strong; the words are the problem. Civilian readers skim past acrony
 ## Translate
 
 - **Titles:** describe the job, not the rank: "Operations manager for a 40-person maintenance unit" rather than "Platoon Sergeant". Put the rank in the role line only if the posting is defense-related.
-- **Scale:** people, equipment value, budgets and locations are strong when they're in `resume/approved-numbers.md`; they go through the same number checks as anything else.
+- **Scale:** people, equipment value, budgets and locations are strong when they're on the approved-numbers list; they go through the same number checks as anything else.
 - **Acronyms:** every one is either explained once or replaced. Copy the starter list below into `profile/acronyms.md` under "Explain or replace"; the acronyms check catches what slips through. Move any the target employer will know (a defense contractor, a federal agency) to "Use as is".
 - **Clearance:** state the level and status exactly as `profile/about-me.md` has it ("Secret (active, as of 2026-11)"). After separation a clearance can go inactive, so ask them to confirm it once a month. Never claim an investigation or a polygraph that isn't on file.
 - **Verification requests:** a real employer confirms a clearance through its own security office, usually after a conditional offer. A stranger asking to "verify your clearance" by email, or for a scan of a CAC or military ID, is a scam signal ("Is this real?" flags it).

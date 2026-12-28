@@ -77,11 +77,14 @@ def hits(edition: Path = EDITION):
 
 NAME = re.compile(r"[A-Za-z0-9_-]*[A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*)+")
 ADDRESS = re.compile(r"https?://[^\s)\"|<>]+")
+# 1.10.4 was refused with "Names a new web address", though no file had a new name by the two patterns above. A path
+# (`profile/criteria.md`), a folder (`interviews/<Company>/`) and a bare ending (`.md`) may count too, so none may be new.
+PATH = re.compile(r"[\w<>~-]+(?:/[\w<>~.-]+)+/?|[\w<>-]+/(?=[`\s),])|[\w<>-]*\.[A-Za-z_][\w-]*")
 
 
 def names(text: str) -> set:
     """Everything in a file that reads as an address: web addresses, dotted names and file names."""
-    return set(NAME.findall(text)) | {a.rstrip(".,") for a in ADDRESS.findall(text)}
+    return set(NAME.findall(text)) | {a.rstrip(".,") for rx in (ADDRESS, PATH) for a in rx.findall(text)}
 
 
 def new_names(edition: Path = EDITION) -> list:

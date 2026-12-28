@@ -4,7 +4,7 @@
 
 | Round | Drills |
 |---|---|
-| Recruiter screen | 60 to 90 second pitch; why this company; why leave the current or last role; pay (ask for the band, then the user's approach from `profile/about-me.md`); logistics; one "tell me about something you owned" |
+| Recruiter screen | 60 to 90 second pitch; why this company; why leave the current or last role; pay (ask for the band, then the user's approach from their form answers); logistics; one "tell me about something you owned" |
 | Hiring manager | The role's top three needs, each as "tell me about a time"; first 90 days; a view on their product from the prep sheet's customer complaints; working with engineering, design or the business; a disagreement |
 | Product sense or design | 2 to 3 prompts on their real product, each insight pushed down the depth ladder; one worked outline |
 | Case or analytics | A two-segment case worked with the segment grid; a metric drop to diagnose with root-cause branches; a north-star metric and its inputs; an experiment design with guardrails; an estimate; math warm-up with realistic numbers, labeled as practice |
@@ -30,7 +30,7 @@ Each drill: **prompt**, **what they're testing**, **answer outline** in the user
 | Credibility | One real number from the approved list; your part vs the team's; gaps named | No number, a stretched number, or a "we" that hides your part |
 | Differentiation | Sounds like you: a detail only you'd know, a point of view | Could be anyone's answer; rehearsed phrasing |
 
-**Look for the setup first.** Before scoring the answer, note whether the user laid down the round's setup (`references/frameworks.md`) without being prompted: `setup: yes`, `setup: prompted` or `setup: none` in the Note column. No setup caps Structure at 3.
+**Look for the setup first.** Before scoring the answer, note whether the user laid down the round's setup (the frameworks reference) without being prompted: `setup: yes`, `setup: prompted` or `setup: none` in the Note column. No setup caps Structure at 3.
 
 **Depth on product answers.** Tag how far each insight went on the depth ladder, with the pushes it took (`L2; L4 after 2 pushes`). Stopping at level 1 or 2 caps Relevance at 3 (the "so what" never came); nothing specific to this product caps Differentiation at 3. Level 4 counts only when the lever is on file.
 

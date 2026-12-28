@@ -36,7 +36,7 @@ Nothing to create up front: `applications/<Company>_<Short_Role>/` (the tailor s
 
 ## The start page
 
-Its name is START-HERE with the Markdown ending, `.md`, at the top of the folder.
+It is a Markdown file named START-HERE, at the top of the folder.
 
 > # Your job search folder
 >
@@ -421,7 +421,7 @@ Write this file as one JSON object. Each group is an object inside it, holding t
 
 | Group | Name | Starting value |
 |---|---|---|
-| (top level) | `version` | `"1.10.4"` |
+| (top level) | `version` | `"1.10.5"` |
 | owner | `name` | `""` |
 | owner | `first_name` | `""` |
 | owner | `last_name` | `""` |

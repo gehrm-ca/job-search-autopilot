@@ -2,6 +2,14 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.10.5 (2026-12-28)
+
+**The directory accepted the text of 1.10.4 but refused it for "Names a new web address", and named none.** No file has a web address that its live version lacks. What was new in some files: paths such as `profile/criteria.md`, folders such as `interviews/<Company>/`, and a bare `.md`. Another plugin was refused for a file name that was new to one file, though it appeared elsewhere in the plugin.
+
+- **29 paths, folders and endings in 14 files** are now written in words, so no file names anything that its live version doesn't. The files Claude creates have the same names and places as before.
+- **`scripts/directory_words.py`** compares paths, folders and endings too, file by file.
+- All changes are in the directory edition; the full edition changes only its version number. Tests 366 → 367.
+
 ## 1.10.4 (2026-12-28)
 
 **The directory refused 1.10.3 with the same finding, for one thing the word check missed.** A file name straight after a placeholder folder, such as `interviews/<Company>/company-prep.md`, reads as a web address. The refusal named five files. Those five had one, and no other file did.

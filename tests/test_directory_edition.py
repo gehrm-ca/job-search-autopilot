@@ -281,7 +281,7 @@ def templates():
     and the settings table as one JSON object."""
     text = (SKILLS / "setup" / "references" / "file-templates.md").read_text(encoding="utf-8")
     out = {}
-    for m in re.finditer(r"^## (.+)\n\n(?:Its name is START-HERE .*\n\n)?((?:>.*\n)+)", text, re.M):
+    for m in re.finditer(r"^## (.+)\n\n(?:It is a Markdown file named START-HERE, .*\n\n)?((?:>.*\n)+)", text, re.M):
         name = "START-HERE.md" if m.group(1) == "The start page" else m.group(1)
         out[name] = "\n".join(line[2:] for line in m.group(2).splitlines())
     settings = {}
@@ -397,7 +397,7 @@ def test_a_role_is_scored_and_dated_before_anyone_is_asked_to_vouch():
 def test_the_checks_on_a_note_are_written_down():
     outreach = section((SKILLS / "outreach" / "SKILL.md").read_text(encoding="utf-8"), "## 5. Check and save")
     checks = (SKILLS / "tailor" / "references" / "checks.md").read_text(encoding="utf-8")
-    for must in ("write the results down", "trace file", "`outreach/checks.md`", "never in the note's own file"):
+    for must in ("write the results down", "trace file", "a Markdown file named `checks` in the `outreach` folder", "never in the note's own file"):
         assert must in outreach, must
     assert "## Note checks <YYYY-MM-DD>: <file name>" in checks and "create it" in checks
     # the referral blurb may carry a number, so the numbers rule has to allow the one the note shape asks for
@@ -491,23 +491,30 @@ def test_a_name_after_a_placeholder_folder_counts_as_an_address():
         assert not list(directory_words.find(line)), line
 
 
+def test_the_comparison_with_the_live_version_counts_paths_folders_and_endings():
+    """1.10.4 was refused for "Names a new web address" and had these, each new to its file."""
+    for new in ("outreach/checks.md", "profile/criteria.md", "interviews/<Company>/", ".md", "<YYYY-MM-DD>-<round>.md"):
+        assert new in directory_words.names(f"Write it to `{new}`, then stop."), new
+    assert not directory_words.names("Saved in the company's folder inside `interviews`, as a Markdown file named `trace`. Next.")
+
+
 def test_files_named_beside_their_folder_keep_the_full_edition_s_names():
     """The names are written without an ending, so the kind of file has to be said, and the names have to match."""
     package = (SKILLS / "tailor" / "references" / "package-files.md").read_text(encoding="utf-8")
     table = package[:package.index("Lines that start with")]
     names = re.findall(r"^\| [^|]+ \| `([\w-]+)` \|", table, re.M)
     assert names == ["job-description", "job", "resume-content", "cover-letter", "trace", "answers"]
-    assert "the job facts file is a JSON file, and the rest are Markdown files (ending `.md`)" in table
+    assert "the job facts file is a JSON file, and the rest are Markdown files." in table
     full = "\n".join(p.read_text(encoding="utf-8") for p in (REPO / "plugins").rglob("*.md"))
     for name in names:
         assert f"{name}.json" in full if name == "job" else f"{name}.md" in full, name
     text = {p: (SKILLS / p).read_text(encoding="utf-8") for p in (
         "apply/SKILL.md", "interview-prep/SKILL.md", "interview-prep/references/company-prep-sheet.md",
         "interview-prep/references/round-guide.md")}
-    assert "`answers` (a Markdown file, ending `.md`) in the role's folder" in text["apply/SKILL.md"]
-    assert "their names end in `.md`" in text["interview-prep/SKILL.md"]
-    assert "as `company-prep` (a Markdown file, ending `.md`)" in text["interview-prep/references/company-prep-sheet.md"]
-    assert "as `<YYYY-MM-DD>-<round>.md`" in text["interview-prep/references/round-guide.md"]
+    assert "`answers`, a Markdown file, in the role's folder inside `applications`" in text["apply/SKILL.md"]
+    assert "The last two are Markdown files like the rest. Each company has its own folder inside `interviews`." in text["interview-prep/SKILL.md"]
+    assert "inside `interviews`, as a Markdown file named `company-prep`" in text["interview-prep/references/company-prep-sheet.md"]
+    assert "inside `interviews`, as a Markdown file named `<YYYY-MM-DD>-<round>`" in text["interview-prep/references/round-guide.md"]
 
 
 def test_a_layout_says_what_its_marks_mean():

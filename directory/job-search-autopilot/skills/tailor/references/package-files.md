@@ -1,6 +1,6 @@
 # The files in a package
 
-One folder per role: `applications/<Company>_<Short_Role>/`. The other files here call each one by the name in the first column. The second column gives the file's name without its ending: the job facts file is a JSON file, and the rest are Markdown files (ending `.md`).
+One folder per role: `applications/<Company>_<Short_Role>/`. The other files here call each one by the name in the first column. The second column gives the file's name without its ending: the job facts file is a JSON file, and the rest are Markdown files.
 
 | Name | File | What it holds |
 |---|---|---|

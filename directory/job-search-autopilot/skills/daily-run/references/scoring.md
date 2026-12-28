@@ -2,7 +2,7 @@
 
 Two questions decide what gets proposed: **Can they truthfully meet what the posting asks?** (fit) and **Is there a person who can get their application read?** (access). Preferences from `profile/criteria.md` only break ties.
 
-Run "Is this real?" (`references/is-this-real.md`) on every posting first, so a scam that also fails a knockout is still named as a scam.
+Run "Is this real?" (the reference with that name) on every posting first, so a scam that also fails a knockout is still named as a scam.
 
 ## 1. Knockouts
 

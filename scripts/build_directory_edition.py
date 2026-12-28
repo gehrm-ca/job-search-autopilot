@@ -40,9 +40,9 @@ CHECKS = "the tailor skill's `references/checks.md`"
 # (source under the full edition's skills, destination under the directory edition's skills, rewrites)
 COPIES = [
     ("interview-prep/references/frameworks.md", "interview-prep/references/frameworks.md", [
-        ("(`round-guide.md`)", "(`references/round-guide.md`)"),
-        ("(`drills-and-debrief.md`)", "(`references/drills-and-debrief.md`)"),
-        ("Each story in `story-bank.md`", "Each story in `interviews/story-bank.md`"),
+        ("(`round-guide.md`)", "(the round guide)"),
+        ("(`drills-and-debrief.md`)", "(the drills reference)"),
+        ("Each story in `story-bank.md`", "Each story in the story bank"),
     ]),
     ("interview-prep/references/sources.md", "interview-prep/references/sources.md", [
         ("Blind, Levels.fyi, role-specific", "Blind, Levels, role-specific"),
@@ -54,21 +54,21 @@ COPIES = [
     ]),
     ("interview-prep/references/round-guide.md", "interview-prep/references/round-guide.md", [
         ("Five lines from the prep sheet, with a link to `company-prep.html`.",
-         "Five lines from the prep sheet, and where it is (`company-prep`, in `interviews/<Company>/`)."),
+         "Five lines from the prep sheet, and where it is (`company-prep`, in the company's folder)."),
         ("`interviews/<Company>/<YYYY-MM-DD>-<round>.md` (round:",
-         "Saved in `interviews/<Company>/` as `<YYYY-MM-DD>-<round>.md` (round:"),
-        ("<one line from `formats.md`:", "<one line from `references/formats.md`:"),
-        ("Only when `interview-log.md` has entries", "Only when `interviews/interview-log.md` has entries"),
+         "Saved in the company's folder inside `interviews`, as a Markdown file named `<YYYY-MM-DD>-<round>` (round:"),
+        ("<one line from `formats.md`:", "<one line from the formats reference:"),
+        ("Only when `interview-log.md` has entries", "Only when the interview log has entries"),
         ("story from `story-bank.md`", "story from `interviews/story-bank.md`"),
-        ("this round needs (`frameworks.md`, and", "this round needs (`references/frameworks.md`, and"),
-        ("From `drills-and-debrief.md` for this round", "From `references/drills-and-debrief.md` for this round"),
+        ("this round needs (`frameworks.md`, and", "this round needs (the frameworks reference, and"),
+        ("From `drills-and-debrief.md` for this round", "From the drills reference for this round"),
         ("(from `trace.md` and the corpus)", "(from the package's trace file and the corpus)"),
-        ("clear numbers and names (`formats.md`)", "clear numbers and names (`references/formats.md`)"),
-        ("a one-page summary first (`formats.md`)", "a one-page summary first (`references/formats.md`)"),
+        ("clear numbers and names (`formats.md`)", "clear numbers and names (the formats reference)"),
+        ("a one-page summary first (`formats.md`)", "a one-page summary first (the formats reference)"),
     ]),
     ("interview-prep/references/company-prep-sheet.md", "interview-prep/references/company-prep-sheet.md", [
         ("`interviews/<Company>/company-prep.md`. Page one",
-         "Saved in `interviews/<Company>/` as `company-prep` (a Markdown file, ending `.md`). Page one"),
+         "Saved in the company's folder inside `interviews`, as a Markdown file named `company-prep`. Page one"),
         ("The three opening sections are required: `python3 tools/checks.py guide` flags a prep sheet without them, "
          "and a Sources list with undated entries.",
          "The three opening sections are required. Before a prep sheet is done, check by reading that all three "
@@ -88,11 +88,11 @@ COPIES = [
          '- Track it: set the tracker row\'s `next_step` to "Take-home due <date>" and `next_step_due` to the date.'),
     ]),
     ("interview-prep/references/drills-and-debrief.md", "interview-prep/references/drills-and-debrief.md", [
-        ("the user's approach from `about-me.md`", "the user's approach from `profile/about-me.md`"),
+        ("the user's approach from `about-me.md`", "the user's approach from their form answers"),
         (" (the tool writes it).", "."),
         ("When `interview-log.md` shows a question", "When `interviews/interview-log.md` shows a question"),
         ("**Setup first.** Before scoring", "**Look for the setup first.** Before scoring"),
-        ("the round's setup (`frameworks.md`)", "the round's setup (`references/frameworks.md`)"),
+        ("the round's setup (`frameworks.md`)", "the round's setup (the frameworks reference)"),
         ("as it went into frameworks.md>", "as it went into your frameworks file>"),
         ("so the morning after an interview the digest asks three questions instead (`python3 tools/coach.py debriefs` "
          "lists the interviews with none logged):",
@@ -153,7 +153,7 @@ COPIES = [
         ("**Nudge on an ask** (one only, `paths.py nudges`, same thread)", "**Nudge on an ask** (one only, same thread)"),
         (" Then `paths.py ask <id> --thanked`.", " Then record \"thanked\" in the person's row in `data/contacts.csv`."),
         ("<the lane from criteria.md in plain words:", "<the lane from their criteria in plain words:"),
-        ("(the range from `criteria.md` only if", "(the range from `profile/criteria.md` only if"),
+        ("(the range from `criteria.md` only if", "(the range from their criteria only if"),
     ]),
     ("tailor/references/resume-rules.md", "tailor/references/resume-rules.md", [
         ("## Format (rendered by `tools/build_docs.py`)", "## Format"),
@@ -179,7 +179,7 @@ COPIES = [
          'unless the cover letter setting (`when` under `cover_letter` in `settings/config.json`) says "always"'),
         ("at most `cover_letter.max_words` (default 250) words", "at most `max_words` in the same settings (default 250)"),
         ("- Every number passes `python3 tools/checks.py numbers`.",
-         "- Every number is on the approved list (the numbers check in `references/checks.md`)."),
+         "- Every number is on the approved list (the numbers check)."),
         ("## File format (`cover-letter.md`, rendered by `tools/build_docs.py letter`)", "## File format"),
         ("contact: City, ST | email | linkedin.com/in/you | yourportfolio.com",
          "contact: City, ST | email | <LinkedIn address> | <portfolio address>"),
@@ -197,7 +197,7 @@ COPIES = [
         ("Draft the answers in `answers.md`,", "Draft the answers in the package's answers sheet,"),
     ]),
     ("tailor/references/veterans.md", "tailor/references/veterans.md", [
-        ("when they're in `approved-numbers.md`;", "when they're in `resume/approved-numbers.md`;"),
+        ("when they're in `approved-numbers.md`;", "when they're on the approved-numbers list;"),
         ("Setup copies the starter list below into `profile/acronyms.md` (\"Explain or replace\"); the ACRONYM finding catches what slips through.",
          "Copy the starter list below into `profile/acronyms.md` under \"Explain or replace\"; the acronyms check catches what slips through."),
         ("the window in `situation.availability` is used for start-date answers and the START note; postings that take "
@@ -445,7 +445,7 @@ def settings_table() -> str:
 
 
 def file_templates() -> str:
-    parts = [HEAD, "## The start page\n\nIts name is START-HERE with the Markdown ending, `.md`, at the top of the "
+    parts = [HEAD, "## The start page\n\nIt is a Markdown file named START-HERE, at the top of the "
                    f"folder.\n\n{quote(START_HERE)}\n"]
     for rel, pairs in TEMPLATES:
         body = rewrite((TEMPLATE / rel).read_text(encoding="utf-8"), pairs, f"template/{rel}")
