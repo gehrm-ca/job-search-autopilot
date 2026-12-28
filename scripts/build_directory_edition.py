@@ -54,7 +54,9 @@ COPIES = [
     ]),
     ("interview-prep/references/round-guide.md", "interview-prep/references/round-guide.md", [
         ("Five lines from the prep sheet, with a link to `company-prep.html`.",
-         "Five lines from the prep sheet, and where it is (`interviews/<Company>/company-prep.md`)."),
+         "Five lines from the prep sheet, and where it is (`company-prep`, in `interviews/<Company>/`)."),
+        ("`interviews/<Company>/<YYYY-MM-DD>-<round>.md` (round:",
+         "Saved in `interviews/<Company>/` as `<YYYY-MM-DD>-<round>.md` (round:"),
         ("<one line from `formats.md`:", "<one line from `references/formats.md`:"),
         ("Only when `interview-log.md` has entries", "Only when `interviews/interview-log.md` has entries"),
         ("story from `story-bank.md`", "story from `interviews/story-bank.md`"),
@@ -65,6 +67,8 @@ COPIES = [
         ("a one-page summary first (`formats.md`)", "a one-page summary first (`references/formats.md`)"),
     ]),
     ("interview-prep/references/company-prep-sheet.md", "interview-prep/references/company-prep-sheet.md", [
+        ("`interviews/<Company>/company-prep.md`. Page one",
+         "Saved in `interviews/<Company>/` as `company-prep` (a Markdown file, ending `.md`). Page one"),
         ("The three opening sections are required: `python3 tools/checks.py guide` flags a prep sheet without them, "
          "and a Sources list with undated entries.",
          "The three opening sections are required. Before a prep sheet is done, check by reading that all three "

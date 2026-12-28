@@ -36,6 +36,9 @@ RULES = [
     # `criteria.md` reads as a web address (.md is a country's domain), and so do `scoring.max_age` and `job.json`.
     # A path with a folder in front (`profile/criteria.md`) passed.
     ("dotted name", re.compile(r"(?<![\w/.<>-])(?!(?:e\.g|i\.e|U\.S)\b)[\w-]*[A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*)+")),
+    # A name straight after a placeholder folder (`interviews/<Company>/company-prep.md`) reads as an address too: the
+    # refusal of 1.10.3 named the five files that had one, and no other file did. Ending on the slash is fine.
+    ("name after a placeholder folder", re.compile(r">/[\w<][^\s`)]*")),
     ("e-mail address", re.compile(r"@")),
     ("link", re.compile(r"\]\(|\]\[|<a\b|<https?")),
     ("install or download", re.compile(r"\b(?:un)?install\w*|\bdownload\w*", re.I)),

@@ -1,16 +1,16 @@
 # The files in a package
 
-One folder per role: `applications/<Company>_<Short_Role>/`. The other files here call each one by the name in the first column.
+One folder per role: `applications/<Company>_<Short_Role>/`. The other files here call each one by the name in the first column. The second column gives the file's name without its ending: the job facts file is a JSON file, and the rest are Markdown files (ending `.md`).
 
 | Name | File | What it holds |
 |---|---|---|
-| The saved posting | `applications/<Company>_<Short_Role>/job-description.md` | The posting, captured in full |
-| The job facts file | `applications/<Company>_<Short_Role>/job.json` | The facts about the posting |
-| The resume content | `applications/<Company>_<Short_Role>/resume-content.md` | The tailored resume, as plain text |
-| The letter | `applications/<Company>_<Short_Role>/cover-letter.md` | The cover letter, when one is needed |
-| The trace file | `applications/<Company>_<Short_Role>/trace.md` | Fit, the lead story, where every bullet and number came from, Not claimed, the check results (the package's and each note's) and the review |
-| The answers sheet | `applications/<Company>_<Short_Role>/answers.md` | Form answers, when the apply skill prepares them |
-| Notes | `applications/<Company>_<Short_Role>/notes/` | Drafted notes to people, one file each |
+| The saved posting | `job-description` | The posting, captured in full |
+| The job facts file | `job` | The facts about the posting |
+| The resume content | `resume-content` | The tailored resume, as plain text |
+| The letter | `cover-letter` | The cover letter, when one is needed |
+| The trace file | `trace` | Fit, the lead story, where every bullet and number came from, Not claimed, the check results (the package's and each note's) and the review |
+| The answers sheet | `answers` | Form answers, when the apply skill prepares them |
+| Notes | `notes/` (a folder) | Drafted notes to people, one file each |
 
 Lines that start with `>` below are examples of a file's layout. Write the file without the `>` marks. The people and companies in them are made up.
 

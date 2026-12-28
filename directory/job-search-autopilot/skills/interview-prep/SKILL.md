@@ -15,10 +15,10 @@ Prep turns a booked call into a plan: know the company, know the people, have th
 | `interviews/interview-log.md` | The schedule, debriefs, drill scores and patterns (read it before every guide and drill) |
 | `interviews/story-bank.md` | 8 to 12 reusable stories, built once from the corpus |
 | `interviews/frameworks.md` | Setups to lay down before answering: the starting set, plus the user's own from debriefs |
-| `interviews/<Company>/company-prep.md` | The company prep sheet |
-| `interviews/<Company>/<YYYY-MM-DD>-<round>.md` | One guide per round |
+| `company-prep`, in `interviews/<Company>/` | The company prep sheet |
+| `<YYYY-MM-DD>-<round>`, in `interviews/<Company>/` | One guide per round |
 
-Folder names follow the applications folders: the company with spaces as underscores (`Lumen_Pay`). If the interview files don't exist yet, create them from the setup skill's `references/file-templates.md`.
+The last two are Markdown files like the rest: their names end in `.md`. Folder names follow the applications folders: the company with spaces as underscores (`Lumen_Pay`). If the interview files don't exist yet, create them from the setup skill's `references/file-templates.md`.
 
 ## 1. Gather what's known (always first)
 

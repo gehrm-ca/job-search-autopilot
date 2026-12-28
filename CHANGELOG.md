@@ -2,6 +2,14 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.10.4 (2026-12-28)
+
+**The directory refused 1.10.3 with the same finding, for one thing the word check missed.** A file name straight after a placeholder folder, such as `interviews/<Company>/company-prep.md`, reads as a web address. The refusal named five files. Those five had one, and no other file did.
+
+- **File names in those five files** are written with their folder beside them: `company-prep`, in `interviews/<Company>/`. The files Claude creates have the same names and places as before.
+- **`scripts/directory_words.py`** has the missing rule. Run on 1.10.3, it finds the five files the refusal named and no others.
+- All changes are in the directory edition; the full edition changes only its version number. Tests 364 → 366.
+
 ## 1.10.3 (2026-12-28)
 
 **The directory refused 1.10.2 too, with a finding that says what it matched, so this removes all of it.** The finding was "Text changed in a plugin with commands". Once a plugin is live, the directory refuses any change to its text while the plugin holds code blocks, web addresses, install or download words, settings or agent file names, and similar. It matches words, not meaning: a file name such as `trace.md` reads as a web address, because .md is a country's domain. The directory edition had no commands. All changes are in that edition; the full edition changes only its version number.

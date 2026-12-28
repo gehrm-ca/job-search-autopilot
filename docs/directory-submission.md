@@ -1,6 +1,6 @@
 # Directory submission: what to submit, and the answers
 
-Updated 2026-12-28. **Status: published.** The directory edition was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The first version there was v1.10.0. The policy check refused v1.10.1 and v1.10.2 (below), so v1.10.3 is the next to send, by the steps under "A new version". The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
+Updated 2026-12-28. **Status: published.** The directory edition was submitted on 2026-12-26 and has been [in the directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) since 2026-12-27, labeled Community. The first version there was v1.10.0. The policy check refused v1.10.1, v1.10.2 and v1.10.3 (below), so v1.10.4 is the next to send, by the steps under "A new version". The full edition is not submitted: it needs Verified status (below). Submitting and publishing are the maintainer's steps: it needs their Claude account in the developer portal (claude.ai/directory/manage), a connected GitHub account that can push to this repository, and their acceptance of the Anthropic Software Directory Terms and Policy.
 
 Steps: https://claude.com/docs/plugins/submit · Checklist: https://claude.com/docs/plugins/pre-submission-checklist
 
@@ -74,7 +74,13 @@ What other authors report about the same check:
 
 v1.10.3 removes everything on the list from the directory edition. `scripts/directory_words.py` checks for it, and compares each file with the live version (`scripts/directory_live_names.json`).
 
-**If v1.10.3 is refused:** if the finding names a word that the script misses, fix it once and add the word. If it names nothing new, appeal. An appeal is decided by a person, one is allowed for each refusal, and the reason to give is that the plugin holds no code and the words it matched are file names in the user's own folder.
+## The refusal of 1.10.3
+
+Refused on 2026-12-28 with the same finding, again naming five files for "download, web address, or link": the apply and interview-prep skills, the company prep sheet, the round guide and the package files. Compared with every other file in the edition, the five share one thing that none of the others has: a name straight after a placeholder folder, as in `applications/<folder>/answers.md`. The script skipped it, because it treated any name with a folder in front as safe. A placeholder that ends the name (`digests/<date>.md`) and a folder that ends on its slash (`interviews/<Company>/`) were in files it passed over.
+
+v1.10.4 writes those names beside their folder instead, and the script has the rule.
+
+**If v1.10.4 is refused:** if the finding is "Text changed in a plugin with commands" again, appeal instead of guessing again. Other authors report a further one, "Earlier versions didn't pass", which only an appeal clears (https://github.com/nitinjain999/platform-skills/pull/321). An appeal is decided by a person, one is allowed for each refusal, and the reason to give is that the plugin holds no code and the words it matched are file names in the user's own folder.
 
 The portal's Validate button is the authority, and only the maintainer can press it. It doesn't run the policy check; that runs after a version is sent.
 
@@ -85,7 +91,7 @@ The portal's Validate button is the authority, and only the maintainer can press
 | What would you like to submit? | Plugin bundle |
 | Repository | `gehrm-ca/job-search-autopilot` |
 | Plugin path | `directory/job-search-autopilot` |
-| Branch or tag | The newest release's tag, such as `v1.10.3` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
+| Branch or tag | The newest release's tag, such as `v1.10.4` (a tag stays on its commit, so nothing new goes live until the tag is changed) |
 
 One submission covers one repository and folder. The folder can't be changed after submitting; the tag can.
 

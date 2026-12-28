@@ -1,6 +1,6 @@
 # Round guide
 
-`interviews/<Company>/<YYYY-MM-DD>-<round>.md` (round: recruiter-screen, hiring-manager, product-sense, case, technical, portfolio-review, behavioral, panel, final). Sections in this order; leave out any that don't apply to the round.
+Saved in `interviews/<Company>/` as `<YYYY-MM-DD>-<round>.md` (round: recruiter-screen, hiring-manager, product-sense, case, technical, portfolio-review, behavioral, panel, final). Sections in this order; leave out any that don't apply to the round.
 
 Lines that start with `>` show a file's layout. Write the file without the `>` marks.
 
@@ -30,7 +30,7 @@ Lines that start with `>` show a file's layout. Write the file without the `>` m
 > Only when `interviews/interview-log.md` has entries: the one fix from the last debrief, the weakest dimension lately, questions asked elsewhere that fit this round, stories that landed. Each with its date.
 >
 > ## Company in brief
-> Five lines from the prep sheet, and where it is (`interviews/<Company>/company-prep.md`).
+> Five lines from the prep sheet, and where it is (`company-prep`, in `interviews/<Company>/`).
 >
 > ## Who you're meeting
 > Table per interviewer: role and tenure · background · what they care about (with evidence) · shared ties · how to play it. Unnamed: the likely profile, labeled "likely".

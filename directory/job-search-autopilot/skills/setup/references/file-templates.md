@@ -421,7 +421,7 @@ Write this file as one JSON object. Each group is an object inside it, holding t
 
 | Group | Name | Starting value |
 |---|---|---|
-| (top level) | `version` | `"1.10.3"` |
+| (top level) | `version` | `"1.10.4"` |
 | owner | `name` | `""` |
 | owner | `first_name` | `""` |
 | owner | `last_name` | `""` |

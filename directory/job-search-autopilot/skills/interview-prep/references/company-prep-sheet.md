@@ -1,6 +1,6 @@
 # Company prep sheet
 
-`interviews/<Company>/company-prep.md`. Page one is a **one-page company overview** the user can read in two minutes. Then the **role summary** and the **interview process**, then the detail. About three pages in all. Research it fresh, following `references/sources.md` (the source ladder and its recency rules). Every line that states a fact ends with its source and date.
+Saved in `interviews/<Company>/` as `company-prep` (a Markdown file, ending `.md`). Page one is a **one-page company overview** the user can read in two minutes. Then the **role summary** and the **interview process**, then the detail. About three pages in all. Research it fresh, following `references/sources.md` (the source ladder and its recency rules). Every line that states a fact ends with its source and date.
 
 The three opening sections are required. Before a prep sheet is done, check by reading that all three are there and that every entry in the Sources list has a date.
 
