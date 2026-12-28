@@ -46,7 +46,7 @@ jobs:
           python -c "import json; m=json.load(open('plugins/job-search-autopilot/skills/setup/template/tools/fingerprints.json')); print('\n'.join(f'{v}  tools/{k}' for k, v in sorted(m['files'].items())))" >> dist/SHA256SUMS.txt
           cat dist/SHA256SUMS.txt
       - name: Sign a build-provenance attestation
-        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist/job-search-autopilot.zip
