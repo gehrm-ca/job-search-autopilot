@@ -6,14 +6,17 @@ Version 1.10.7. Written instructions for Claude, with no code.
 
 A referral is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
 
+You can start in any Claude chat, on the web or a phone. There is nothing to set up first.
+
 ## What you can say
 
 | You want to | Say |
 |---|---|
-| Start | "set up my job search" |
+| Start, with nothing set up | "help me find a job" |
+| Keep it all in a folder on your computer | "set up my job search" |
 | See who can get you into a company | "who do I know at Cedar Bank?" |
 | Ask someone for a referral or an intro | "draft a note to Priya about the payments role" |
-| Tailor a resume for one posting | "tailor my resume for this posting" and paste the link |
+| Tailor a resume for one posting | "tailor my resume for this posting", with your resume and the link |
 | Run today's search | "run my job search now" |
 | Fill in an application and stop before Submit | "apply to Cedar Bank" |
 | Prepare for an interview, practice, or review a call | "prep me for Cedar Bank", "drill me", "debrief Cedar Bank" |

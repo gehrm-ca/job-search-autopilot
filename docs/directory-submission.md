@@ -94,7 +94,7 @@ v1.10.5 was refused with the same finding on 2026-12-28, so none of those 29 was
 ## 1.10.6 and 1.10.7
 
 - **1.10.6** (2026-12-31, branch `directory-listing-text`) is the live 1.10.0 with only the version and description changed. Refused with "Text changed in a plugin with commands", naming five files that are identical to the live ones: the rule fires on any text change while the live text holds matching words. Appealed (CASE-C240C62F).
-- **1.10.7** has 1.10.5's text, 1.10.6's description and seven renamed skills. It isn't sent. **Send it only after the 1.10.6 appeal is decided**, because a new version closes an open appeal unless it is refused for the same reasons.
+- **1.10.7** has 1.10.5's text, 1.10.6's description, seven renamed skills and a first use that needs no folder and no setup. It isn't sent. **Send it only after the 1.10.6 appeal is decided**, because a new version closes an open appeal unless it is refused for the same reasons.
 - Expect 1.10.7 to need an appeal too. The comparison seems to be file by file, so every file in a renamed folder may count as new, with every file name in it.
 - To send it: publish a GitHub release tagged `v1.10.7`, then set the tracked branch or tag to it. When it is live, empty `RENAMED` in `scripts/directory_words.py` and run it with `--pin v1.10.7`.
 

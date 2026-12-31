@@ -4,9 +4,17 @@ Newest first. Versions follow [semantic versioning](https://semver.org): a new f
 
 ## 1.10.7 (not released)
 
+**The directory edition starts working in the first message, with nothing set up.** A walk through 1.10.0 as a new user on a phone found two of the most common requests ending in a stop: "find me jobs" said to open a job-search folder the person had never made, and "tailor my resume for this posting" sent them to setup with their resume already in the chat. Setup itself asked for a folder, then connections, then safety, before its first useful question.
+
+- **"Help me find a job" does a first search in the chat:** the job, the place and a resume (or the last two jobs in a few words), then up to three openings read on the employer's own site, each with its age, the link and why it fits. A scheduled run with no folder still stops, and someone whose folder is on another computer is told how to open it.
+- **A pasted resume is enough to tailor one.** The one confirmation for the numbers stays; the detour through setup is gone. No resume: the last two or three jobs will do.
+- **Setup gives a first result before any housekeeping.** Where to keep the work, what to connect and the safety lines come after it. Any input can be skipped except the role and the place.
+- **Outreach, applications, interview prep, offers and the Coach** each say how to start with no folder. The Coach takes the counts from the user, as estimates.
+- All of this is in the directory edition only. Tests 368 → 372.
+
 **The directory edition's skills are named after what people ask for.** The directory's search reads a plugin's name, its short description and its skill names, but not its keywords: a search for "daily-run" found this plugin, and searches for two of its keywords didn't.
 
-- **Seven skills renamed** in the directory edition: setup is `job-search-setup`, outreach is `networking-and-referrals`, tailor is `tailor-resume-and-cover-letter`, daily-run is `find-jobs`, apply is `job-application`, offer is `job-offer-negotiation`, coach is `job-search-coach`. interview-prep keeps its name. What each one does, and what you say to start it, is the same. Anyone who starts a skill by typing its name uses the new one.
+- **Seven skills renamed** in the directory edition: setup is `job-search-setup`, outreach is `networking-and-referrals`, tailor is `tailor-resume-and-cover-letter`, daily-run is `find-jobs`, apply is `job-application`, offer is `job-offer-negotiation`, coach is `job-search-coach`. interview-prep keeps its name. Everything you could say before still starts the same skill. Anyone who starts a skill by typing its name uses the new one.
 - **The listing's description** is 1.10.6's, which was sent to the directory on its own (branch `directory-listing-text`), refused by the automatic check and appealed.
 - The full edition keeps the short skill names, because it isn't in the directory; it changes only its version number. Tests 367 → 368.
 

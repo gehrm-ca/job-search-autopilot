@@ -382,6 +382,48 @@ def test_the_full_edition_knows_how_to_take_over_a_folder_started_here():
     assert "no `tools/` folder was started with the directory edition" in setup
 
 
+# ---------- 1.10.7: the first minutes, with no folder and nothing set up
+
+def test_every_skill_starts_with_nothing_set_up():
+    """1.10.0 stopped a new user twice: "find me jobs" told them to open a folder they had never made, and "tailor my
+    resume" sent them to setup with their resume already in the chat."""
+    for p in SKILL_MD:
+        text = p.read_text(encoding="utf-8")
+        said = "**No folder** (" if p.parent.name == "job-search-setup" else "First time"
+        assert said in text and "nothing set up" in text or p.parent.name in ("job-search-setup", "job-search-coach"), rel(p)
+        assert not re.search(r"stop and offer setup|missing, offer setup", text), rel(p)
+
+
+def test_a_first_search_shows_openings_before_it_asks_for_a_folder():
+    text = (SKILLS / "find-jobs" / "SKILL.md").read_text(encoding="utf-8")
+    first = section(text, "## First search (nothing set up yet)")
+    assert text.index("## First search") < text.index("## Step 0")
+    assert first.index("Find up to three openings") < first.index("Only after that first result")
+    for must in ("Never send them away", "No resume to hand is fine", "on the employer's own site", "is-this-real.md",
+                 "60 or more days old", "gives no date", "don't score it"):
+        assert must in first, must
+    # a scheduled run has nobody to ask, so it still stops, and a user with a folder elsewhere isn't treated as new
+    step0 = section(text, "## Step 0")
+    assert "scheduled task and no folder is reachable, say so and stop" in step0
+    assert "already have a job-search folder that isn't connected here" in step0
+    assert "'help me find a job'" in text.split("---")[1]
+
+
+def test_a_pasted_resume_is_enough_to_tailor_one():
+    text = (SKILLS / "tailor-resume-and-cover-letter" / "SKILL.md").read_text(encoding="utf-8")
+    first = section(text, "## First time")
+    assert "don't stop and don't send the user to setup" in first
+    assert "Which of these are right as written?" in first and "stays out" in first      # the numbers rule still holds
+    assert first.index("The numbers.") < first.index("Only after they have the resume")
+
+
+def test_setup_gives_a_first_result_before_any_housekeeping():
+    text = (SKILLS / "job-search-setup" / "SKILL.md").read_text(encoding="utf-8")
+    assert "The first result comes before any housekeeping" in text
+    assert text.index("**A first result.") < text.index("**Then the housekeeping, once:**")
+    assert "If it isn't to hand: their last two jobs" in text
+
+
 # ---------- 1.10.1: what the first run in a fresh session missed
 
 def section(text: str, heading: str) -> str:

@@ -8,6 +8,8 @@ license: MIT
 
 The tracker shows what happened; the Coach says what to change next. It works on one stage at a time and changes nothing without the user's yes.
 
+**First time here (no folder, or no tracker)?** Ask for the counts in one message: how many weeks they've been looking, how many applications, how many of those went in through someone they know, and how many replies, first calls, interviews and offers. Rough numbers are fine: call them the user's estimates, skip the row lists, and go on from section 2.
+
 ## 1. Count, and show the count
 
 Read `data/tracker.csv` and `data/contacts.csv` and count by hand, for the last 30 days and for the whole search. For every count, list the rows counted (company and role), so the user can check it. A count nobody can check isn't stated.

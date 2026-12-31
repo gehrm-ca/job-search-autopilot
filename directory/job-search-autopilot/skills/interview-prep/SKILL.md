@@ -8,6 +8,8 @@ license: MIT
 
 Prep turns a booked call into a plan: know the company, know the people, have three stories ready, and leave with the next step. After the call, a debrief turns what happened into a better next round. Everything is written in the user's words and stays true: their numbers come only from `resume/approved-numbers.md`, their stories only from `resume/career-corpus.md`.
 
+**First time here (no folder, or nothing set up)?** Prep anyway, in this chat. Ask for what the files would hold: the posting, the resume they sent, and who they're meeting and when. Their stories and numbers come from that resume and from what they tell you. If the interview is within two days, write the walk-in card first.
+
 ## Files (in the job-search folder)
 
 | File | What it holds |
