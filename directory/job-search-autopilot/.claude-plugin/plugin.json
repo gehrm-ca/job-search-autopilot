@@ -1,8 +1,8 @@
 {
   "name": "job-search-autopilot",
   "displayName": "Job Search Autopilot",
-  "version": "1.10.0",
-  "description": "Get in through people, not just applications. Finds who you already know at each target company, drafts the ask in your voice and tailors an honest resume. Every note is a draft you send.",
+  "version": "1.10.6",
+  "description": "Find a job through people you know. Drafts networking and referral notes, tailors an honest resume and cover letter to each job posting, and helps with interview prep and job offers. You send every note. To start, name a company and ask: who can get me in?",
   "author": {
     "name": "Job Search Autopilot"
   },
