@@ -4,13 +4,13 @@
     "name": "Job Search Autopilot"
   },
   "metadata": {
-    "description": "Job Search Autopilot: a daily job search that runs itself in Claude, with a guided setup, tailored resumes, drafted notes, application tracking, interview prep and a dashboard."
+    "description": "Find a job through people you know. Maps who can refer you at each company, drafts networking and referral notes, tailors your resume and cover letter to each job posting, tracks applications, and helps with interview prep and job offers. You send every note."
   },
   "plugins": [
     {
       "name": "job-search-autopilot",
       "source": "./plugins/job-search-autopilot",
-      "description": "A daily job search that runs itself and gets you in through people: a ten-minute start, then every morning Claude finds who can get you into each company and drafts those asks first, finds roles that fit, tailors your resume from your own career story, tracks every application from your email, prepares you for interviews, and sends a short digest. Co-pilot or autopilot, with a dashboard.",
+      "description": "Find a job through people you know. Maps who can refer you at each company, drafts networking and referral notes, tailors your resume and cover letter to each job posting, tracks applications, and helps with interview prep and job offers. You send every note.",
       "version": "1.10.5",
       "category": "productivity",
       "keywords": [
