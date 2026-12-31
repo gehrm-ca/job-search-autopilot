@@ -1,5 +1,5 @@
 ---
-name: apply
+name: job-application
 description: "Prepares a job application for Job Search Autopilot from a ready package: every form answer taken from the user's own files, and, when a browser is available and the user asks, the employer's form filled in and left for the user to review and submit. It never presses Submit. Use when the user says 'apply to this company', 'apply to 1 and 3', 'fill in the application', 'get my answers ready', 'I applied', or 'pass on this role'."
 license: MIT
 ---
@@ -12,10 +12,10 @@ The user's name goes on every application, so the bar is: every answer true, eve
 
 ## Before starting
 
-1. The package exists and the last full pass of checks in its trace file was clean (the tailor skill). If not, finish the package first.
+1. The package exists and the last full pass of checks in its trace file was clean (the tailor-resume-and-cover-letter skill). If not, finish the package first.
 2. Tell the user, before anything is filled in: the "Is this real?" read when it isn't "Looks real", and the **Not claimed** list ("This posting asks for Salesforce and HIPAA, which you don't claim; your answers say so if asked.").
 3. The tracker shows no earlier application to this role, and no referral ask still waiting for an answer. If one is waiting, say who it is out to and apply only if the user still says go.
-4. Re-read `profile/about-me.md` and the package's job facts file (the package files reference in the tailor skill says what each file in a package is called).
+4. Re-read `profile/about-me.md` and the package's job facts file (the package files reference in the tailor-resume-and-cover-letter skill says what each file in a package is called).
 
 Apply on the employer's own careers site, not on a job board: use `employer_url` from the job facts file. "Apply to 1 and 3" refers to the numbered Apply list in the latest summary in `digests/`.
 
@@ -25,7 +25,7 @@ Write `answers`, a Markdown file, in the role's folder inside `applications`: ev
 
 - **Facts** (work authorization, sponsorship, start date, relocation, years of experience, degree, pay expectation): only the answer in `profile/about-me.md`. A question it doesn't answer is asked, never guessed and never filled in from memory. A pay expectation uses the stated answer, never the private floor.
 - **Experience, yes or no** ("Do you have 5+ years of X?"): from the corpus. If the corpus doesn't clearly support "yes", the answer is "no", or it waits for the user. A question about a term on the **Not claimed** list gets the answer written there, never a yes.
-- **Short free text** (under about 100 words, such as "Why are you interested?"): drafted from the posting and the corpus in the user's voice, then put through the note checks in the tailor skill's `references/checks.md`. Anything longer, or anything asking for a fact not on file, waits for the user.
+- **Short free text** (under about 100 words, such as "Why are you interested?"): drafted from the posting and the corpus in the user's voice, then put through the note checks in the tailor-resume-and-cover-letter skill's `references/checks.md`. Anything longer, or anything asking for a fact not on file, waits for the user.
 - **Voluntary self-identification:** the default in `profile/about-me.md` (normally "decline to self-identify").
 - **"How did you hear about us":** the true source. A referral is named only if that person agreed to be named.
 
@@ -43,7 +43,7 @@ With no browser, the answers sheet and the steps are the result: the link, which
 
 ## After the user submits
 
-When they say they applied (or Gmail shows the receipt): set the row's status to Applied with the date, `channel` (Cold, Referral, Warm intro, Inbound or Hiring manager) and `applied_via` (employer, board, linkedin or email). Then point to the next note: the person at that company, now that "I applied" is true (outreach skill).
+When they say they applied (or Gmail shows the receipt): set the row's status to Applied with the date, `channel` (Cold, Referral, Warm intro, Inbound or Hiring manager) and `applied_via` (employer, board, linkedin or email). Then point to the next note: the person at that company, now that "I applied" is true (networking-and-referrals skill).
 
 ## Passing on a role
 

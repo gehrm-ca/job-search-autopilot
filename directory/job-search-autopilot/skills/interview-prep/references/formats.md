@@ -4,7 +4,7 @@ Most candidates have now met an AI interviewer, and most weren't told AI was inv
 
 ## Ask early (the first reply to a recruiter, or the recruiter screen)
 
-If the invite or the recruiter hasn't said, ask once, in one message (outreach skill, "Reply to a recruiter"):
+If the invite or the recruiter hasn't said, ask once, in one message (networking-and-referrals skill, "Reply to a recruiter"):
 - How many rounds, with whom, and the timeline to a decision.
 - Whether a round is with an AI interviewer or recorded, and whether a person reviews it.
 - Whether there's a take-home or a case, how long it should take, and when it's due.

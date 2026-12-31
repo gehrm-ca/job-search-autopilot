@@ -1,5 +1,5 @@
 ---
-name: setup
+name: job-search-setup
 description: "Start here. Sets up Job Search Autopilot in about ten minutes: a job-search folder, the user's career story and approved numbers from their resume, what they are looking for, and a first result (who they know at three companies, and one drafted ask or one tailored resume). Also 'check my setup' and 'check my safety'. Use when the user says 'set up my job search', 'start setup', 'continue setup', 'update my job criteria', 'work on my career story', 'next role', 'update my writing voice', 'check my setup', 'check my safety', or when the plugin is used for the first time."
 license: MIT
 ---
@@ -8,7 +8,7 @@ license: MIT
 
 Take a new user from nothing to a first real result in about ten minutes, then finish setup one short step at a time. Every step writes real files into their job-search folder, so they can stop at any point and pick up later with "continue setup".
 
-This plugin is written instructions only. Nothing here is a program, so every check is done by reading (the tailor skill's `references/checks.md`). Say that once, in plain words, during setup.
+This plugin is written instructions only. Nothing here is a program, so every check is done by reading (the tailor-resume-and-cover-letter skill's `references/checks.md`). Say that once, in plain words, during setup.
 
 ## How to run it
 
@@ -50,8 +50,8 @@ Ask nothing else today. For "suggest some": three employers that hire for that r
 
 **A first result. Offer both and do the one they pick first:**
 
-- **Who can get me in** (recommended): the outreach skill, section 1, for the three companies, ending with one drafted ask to the warmest person.
-- **One tailored resume:** find the open role closest to their sentence on one company's own careers page, posted in the last 30 days when there is one (otherwise say its age), then follow the tailor skill in full.
+- **Who can get me in** (recommended): the networking-and-referrals skill, section 1, for the three companies, ending with one drafted ask to the warmest person.
+- **One tailored resume:** find the open role closest to their sentence on one company's own careers page, posted in the last 30 days when there is one (otherwise say its age), then follow the tailor-resume-and-cover-letter skill in full.
 
 **Close in five lines:** what was saved and where; what was checked and that it was checked by reading; that nobody can promise interviews or offers and that they stay responsible for what they send; what to say next ("run my job search now", "who do I know at <company>?", "tailor my resume for <posting link>"); and that "continue setup" picks up the rest.
 

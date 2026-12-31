@@ -58,4 +58,4 @@ Order the shortlist by access, in the table's order, then by fit. A role with a 
 
 ## 6. Record it
 
-Each role read gets one row in `data/tracker.csv` (the setup skill's `references/file-templates.md` has the columns and the rules for editing the file by hand): status Shortlisted, Found or Skipped; `fit`; `access`; `legit`; the link; and in `notes` the fit line and, for a skip, the reason.
+Each role read gets one row in `data/tracker.csv` (the job-search-setup skill's `references/file-templates.md` has the columns and the rules for editing the file by hand): status Shortlisted, Found or Skipped; `fit`; `access`; `legit`; the link; and in `notes` the fit line and, for a skip, the reason.

@@ -41,7 +41,7 @@ An employer's own warning about scams ("we will never ask you to pay for equipme
 9. **Dates.** Date ranges use a plain hyphen with spaces ("Jan 2021 - Present"). No other kind of dash next to a year. Roles older than `years_of_history` in the settings (15 by default) are in the one-line "Earlier experience", and graduation years older than that are left off unless the user asked to show them.
 10. **Trap.** If the outside-text check found a line asking for a word or phrase, that word or phrase is nowhere in the package.
 11. **Acronyms.** An acronym a reader outside the user's last employer or service wouldn't know is spelled out or replaced with plain words.
-12. **The posting itself.** The saved posting is whole (a title, its own link, a requirements list), not a search-result snippet, and the link opens one posting. The "Is this real?" read in the daily-run skill's `references/is-this-real.md` is recorded in the job facts file; "Possible scam" drops the role.
+12. **The posting itself.** The saved posting is whole (a title, its own link, a requirements list), not a search-result snippet, and the link opens one posting. The "Is this real?" read in the find-jobs skill's `references/is-this-real.md` is recorded in the job facts file; "Possible scam" drops the role.
 13. **Length.** Resume: at most 800 words on two pages with 8 or more years of experience, at most 500 on one page otherwise. Letter: at most 250 words.
 
 ## A note, an email or a form answer

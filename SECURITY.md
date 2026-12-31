@@ -16,7 +16,7 @@ Anthropic's plugin directory lists files that run only from Verified organizatio
 
 What that changes:
 
-- **Checks are done by reading.** The full edition's checks are a program (`checks.py`). In the directory edition Claude follows written steps (`skills/tailor/references/checks.md`) and records each result in the package's `trace.md`. That is weaker: a careful reader can miss what a program can't, and invisible characters in a posting can't be seen by reading at all. The edition says so to the user, in the README and after every package.
+- **Checks are done by reading.** The full edition's checks are a program (`checks.py`). In the directory edition Claude follows written steps (`skills/tailor-resume-and-cover-letter/references/checks.md`) and records each result in the package's `trace.md`. That is weaker: a careful reader can miss what a program can't, and invisible characters in a posting can't be seen by reading at all. The edition says so to the user, in the README and after every package.
 - **It never submits or sends.** The gates that let the full edition's autopilot press Submit are programs. Without them, this edition is co-pilot only: notes are drafts, and a filled application form is left for the user to submit.
 - **It doesn't open LinkedIn.** The user runs their own searches and pastes the names back.
 - **`tests/test_directory_edition.py` pins it:** only Markdown, JSON and image files; nothing that starts with `#!`; no command, script name, credential or `@` in any Markdown file; every skill description quoted; no instruction to submit; and the files built from the full edition (`scripts/build_directory_edition.py`) up to date. Cisco's skill scanner runs on its skills in CI as well.

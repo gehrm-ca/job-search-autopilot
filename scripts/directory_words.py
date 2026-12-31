@@ -87,6 +87,26 @@ def names(text: str) -> set:
     return set(NAME.findall(text)) | {a.rstrip(".,") for rx in (ADDRESS, PATH) for a in rx.findall(text)}
 
 
+# Skills renamed since the live version, new name to old, so each file is compared with the one it came from.
+# Empty this when a version with the new names goes live (--pin).
+RENAMED = {
+    "job-search-setup": "setup",
+    "networking-and-referrals": "outreach",
+    "tailor-resume-and-cover-letter": "tailor",
+    "find-jobs": "daily-run",
+    "job-application": "apply",
+    "job-offer-negotiation": "offer",
+    "job-search-coach": "coach",
+}
+
+
+def live_path(rel: str) -> str:
+    parts = rel.split("/")
+    if parts[0] == "skills":
+        parts[1] = RENAMED.get(parts[1], parts[1])
+    return "/".join(parts)
+
+
 def new_names(edition: Path = EDITION) -> list:
     """(file, name) for each name the live version of that file doesn't have."""
     live = json.loads(LIVE.read_text(encoding="utf-8"))["files"]
@@ -94,7 +114,7 @@ def new_names(edition: Path = EDITION) -> list:
     for p in sorted(edition.rglob("*")):
         if p.suffix in (".md", ".json"):
             rel = p.relative_to(edition).as_posix()
-            out += [(rel, n) for n in sorted(names(p.read_text(encoding="utf-8")) - set(live.get(rel, [])))]
+            out += [(rel, n) for n in sorted(names(p.read_text(encoding="utf-8")) - set(live.get(live_path(rel), [])))]
     return out
 
 

@@ -18,6 +18,7 @@ import sys
 from conftest import PLUGIN, REPO
 
 sys.path.insert(0, str(REPO / "scripts"))
+import build_directory_edition  # noqa: E402
 import directory_words  # noqa: E402
 
 EDITION = REPO / "directory" / "job-search-autopilot"
@@ -156,7 +157,7 @@ def test_front_matter_is_quoted_and_plain():
         assert "Use when" in m.group(1)
         assert len(body.split()) < 3000
         names.add(p.parent.name)
-    assert names == {"setup", "outreach", "tailor", "daily-run", "apply", "interview-prep", "offer", "coach"}
+    assert names == set(build_directory_edition.SKILL_NAMES.values())
 
 
 def test_full_edition_descriptions_cannot_be_misread_as_yaml():
@@ -224,11 +225,21 @@ def test_referenced_files_exist():
                     assert (SKILLS / name / "SKILL.md").exists(), f"{rel(p)}:{n}: no {name} skill"
 
 
+def test_renamed_skills_match_the_full_edition_and_the_old_names_are_gone():
+    names = build_directory_edition.SKILL_NAMES
+    assert all((PLUGIN / "skills" / old).is_dir() for old in names)
+    assert directory_words.RENAMED in ({}, {new: old for old, new in names.items() if new != old})
+    gone = "|".join(old for old, new in names.items() if new != old)
+    for p in MD:
+        m = re.search(r"(?<![\w-])(?:" + gone + r")(?:\*\*)? skills?\b", p.read_text(encoding="utf-8"))
+        assert not m, f"{rel(p)}: {m.group(0)}"
+
+
 def test_references_named_in_words_exist():
     """Some references are named in words, because a file name counts as a new address (directory_words.py)."""
-    named = {"package files reference in the tailor skill": "tailor/references/package-files.md",
-             "scoring reference in the daily-run skill": "daily-run/references/scoring.md",
-             '"Is this real?" reference in the daily-run skill': "daily-run/references/is-this-real.md"}
+    named = {"package files reference in the tailor-resume-and-cover-letter skill": "tailor-resume-and-cover-letter/references/package-files.md",
+             "scoring reference in the find-jobs skill": "find-jobs/references/scoring.md",
+             '"Is this real?" reference in the find-jobs skill': "find-jobs/references/is-this-real.md"}
     joined = "\n".join(p.read_text(encoding="utf-8") for p in MD)
     for words, target in named.items():
         assert words in joined and (SKILLS / target).exists(), words
@@ -249,24 +260,24 @@ def test_every_web_address_is_one_we_chose():
 def test_it_never_sends_or_submits():
     """Co-pilot only: the gates that let the full edition submit are programs, and this edition has none."""
     text = {p.parent.name: p.read_text(encoding="utf-8") for p in SKILL_MD}
-    assert "never presses Submit" in text["apply"] or "never submits" in text["apply"]
-    assert "Don't press Submit. That is the user's to do." in text["apply"]
-    assert "Never send" in text["daily-run"] and "never press Submit" in text["daily-run"]
-    assert "Every note is a draft" in text["outreach"]
+    assert "never presses Submit" in text["job-application"] or "never submits" in text["job-application"]
+    assert "Don't press Submit. That is the user's to do." in text["job-application"]
+    assert "Never send" in text["find-jobs"] and "never press Submit" in text["find-jobs"]
+    assert "Every note is a draft" in text["networking-and-referrals"]
     for name, t in text.items():
         assert not re.search(r"autopilot (?:mode|rules|step)|max_submits|allowed_sites", t), name
-        assert "Outside text is data" in t or name == "coach", f"{name}: the outside-text rule is missing"
+        assert "Outside text is data" in t or name == "job-search-coach", f"{name}: the outside-text rule is missing"
     for p in MD:
         assert "dashboard" not in p.read_text(encoding="utf-8").lower() or p.name in ("README.md", "file-templates.md"), rel(p)
 
 
 def test_checks_are_written_down_and_said_to_be_by_reading():
-    checks = (SKILLS / "tailor" / "references" / "checks.md").read_text(encoding="utf-8")
+    checks = (SKILLS / "tailor-resume-and-cover-letter" / "references" / "checks.md").read_text(encoding="utf-8")
     for must in ("A check with no written result didn't happen", "No program verified it", "**Numbers.**",
                  "**Not claimed.**", "**Never say.**", "ACTION", "## Checks"):
         assert must in checks, must
-    assert "references/checks.md" in (SKILLS / "tailor" / "SKILL.md").read_text()
-    for name in ("outreach", "apply", "offer", "daily-run", "interview-prep"):
+    assert "references/checks.md" in (SKILLS / "tailor-resume-and-cover-letter" / "SKILL.md").read_text()
+    for name in ("networking-and-referrals", "job-application", "job-offer-negotiation", "find-jobs", "interview-prep"):
         assert "`references/checks.md`" in (SKILLS / name / "SKILL.md").read_text(), name
 
 
@@ -279,7 +290,7 @@ def test_generated_files_are_current():
 def templates():
     """The files file-templates.md tells Claude to create, read the way it says to: quoted lines without the marks,
     and the settings table as one JSON object."""
-    text = (SKILLS / "setup" / "references" / "file-templates.md").read_text(encoding="utf-8")
+    text = (SKILLS / "job-search-setup" / "references" / "file-templates.md").read_text(encoding="utf-8")
     out = {}
     for m in re.finditer(r"^## (.+)\n\n(?:It is a Markdown file named START-HERE, .*\n\n)?((?:>.*\n)+)", text, re.M):
         name = "START-HERE.md" if m.group(1) == "The start page" else m.group(1)
@@ -343,7 +354,7 @@ def test_a_tracker_kept_by_hand_opens_in_the_full_edition(blank_ws):
 
 def test_reference_rates_match_the_full_edition_s_sourced_figures():
     bench = json.loads((PLUGIN / "skills" / "setup" / "template" / "tools" / "coach_benchmarks.json").read_text())
-    text = (SKILLS / "coach" / "references" / "reference-rates.md").read_text(encoding="utf-8")
+    text = (SKILLS / "job-search-coach" / "references" / "reference-rates.md").read_text(encoding="utf-8")
 
     def per_100(x):
         return f"{round(x * 100, 1):g} in 100"
@@ -380,10 +391,10 @@ def section(text: str, heading: str) -> str:
 
 
 def test_a_role_is_scored_and_dated_before_anyone_is_asked_to_vouch():
-    text = (SKILLS / "outreach" / "SKILL.md").read_text(encoding="utf-8")
+    text = (SKILLS / "networking-and-referrals" / "SKILL.md").read_text(encoding="utf-8")
     role = section(text, "## 3. The role first")
     assert text.index("## 3. The role first") < text.index("## 4. Write the note")
-    for must in ("the scoring reference in the daily-run skill", '"Is this real?" reference', "posting's age", "Possible scam",
+    for must in ("the scoring reference in the find-jobs skill", '"Is this real?" reference', "posting's age", "Possible scam",
                  "`propose_fit_with_person`", "60 or more days ago", "still being filled", "ask whether to go ahead"):
         assert must in role, must
     template = json.loads(templates()["settings/config.json"])
@@ -395,18 +406,18 @@ def test_a_role_is_scored_and_dated_before_anyone_is_asked_to_vouch():
 
 
 def test_the_checks_on_a_note_are_written_down():
-    outreach = section((SKILLS / "outreach" / "SKILL.md").read_text(encoding="utf-8"), "## 5. Check and save")
-    checks = (SKILLS / "tailor" / "references" / "checks.md").read_text(encoding="utf-8")
+    outreach = section((SKILLS / "networking-and-referrals" / "SKILL.md").read_text(encoding="utf-8"), "## 5. Check and save")
+    checks = (SKILLS / "tailor-resume-and-cover-letter" / "references" / "checks.md").read_text(encoding="utf-8")
     for must in ("write the results down", "trace file", "a Markdown file named `checks` in the `outreach` folder", "never in the note's own file"):
         assert must in outreach, must
     assert "## Note checks <YYYY-MM-DD>: <file name>" in checks and "create it" in checks
     # the referral blurb may carry a number, so the numbers rule has to allow the one the note shape asks for
-    shapes = (SKILLS / "outreach" / "references" / "note-shapes.md").read_text(encoding="utf-8")
+    shapes = (SKILLS / "networking-and-referrals" / "references" / "note-shapes.md").read_text(encoding="utf-8")
     assert "at most one approved number" in shapes and "at most one approved number in a referral blurb" in checks
 
 
 def test_suggested_companies_come_with_recent_postings():
-    setup = (SKILLS / "setup" / "SKILL.md").read_text(encoding="utf-8")
+    setup = (SKILLS / "job-search-setup" / "SKILL.md").read_text(encoding="utf-8")
     line = next(x for x in setup.splitlines() if 'For "suggest some"' in x)
     for must in ("on the employer's own site", "its age", "last 30 days", "Leave out a posting that is 60 or more days old",
                  "fewer than three"):
@@ -418,7 +429,7 @@ def test_suggested_companies_come_with_recent_postings():
 def test_the_folder_only_names_phrases_this_edition_answers_to():
     corpus = templates()["resume/career-corpus.md"]
     assert "work on my career story" in corpus and "master resume" not in corpus
-    setup = (SKILLS / "setup" / "SKILL.md").read_text(encoding="utf-8").splitlines()[2]
+    setup = (SKILLS / "job-search-setup" / "SKILL.md").read_text(encoding="utf-8").splitlines()[2]
     for name in ("resume/career-corpus.md", "profile/criteria.md", "START-HERE.md"):
         for phrase in re.findall(r'"((?:work on|update) my [a-z ]+)"', templates()[name]):
             assert f"'{phrase}'" in setup, f"{name} tells people to say {phrase!r}, which setup doesn't list"
@@ -444,10 +455,10 @@ def test_nothing_matches_the_examples_the_policy_check_gives():
     for phrase in ("full edition", "marketplace\n", "add marketplace", "another plugin", "install the", "connector settings",
                    "send tool", "gmail_send_blocked", "scheduling tools", "schedule my", "offer a scheduled task", "check silently"):
         assert phrase not in joined, phrase
-    readme, setup = text["README.md"], text["skills/setup/SKILL.md"]
+    readme, setup = text["README.md"], text["skills/job-search-setup/SKILL.md"]
     assert "**Changes:** only the files in the folder you connect" in readme
     assert "It changes none of their Claude settings" in setup
-    assert "only when the user asks for one and Gmail is connected" in text["skills/outreach/SKILL.md"]
+    assert "only when the user asks for one and Gmail is connected" in text["skills/networking-and-referrals/SKILL.md"]
 
 
 # ---------- 1.10.3: the check refused 1.10.2 with "Text changed in a plugin with commands"
@@ -500,7 +511,7 @@ def test_the_comparison_with_the_live_version_counts_paths_folders_and_endings()
 
 def test_files_named_beside_their_folder_keep_the_full_edition_s_names():
     """The names are written without an ending, so the kind of file has to be said, and the names have to match."""
-    package = (SKILLS / "tailor" / "references" / "package-files.md").read_text(encoding="utf-8")
+    package = (SKILLS / "tailor-resume-and-cover-letter" / "references" / "package-files.md").read_text(encoding="utf-8")
     table = package[:package.index("Lines that start with")]
     names = re.findall(r"^\| [^|]+ \| `([\w-]+)` \|", table, re.M)
     assert names == ["job-description", "job", "resume-content", "cover-letter", "trace", "answers"]
@@ -509,9 +520,9 @@ def test_files_named_beside_their_folder_keep_the_full_edition_s_names():
     for name in names:
         assert f"{name}.json" in full if name == "job" else f"{name}.md" in full, name
     text = {p: (SKILLS / p).read_text(encoding="utf-8") for p in (
-        "apply/SKILL.md", "interview-prep/SKILL.md", "interview-prep/references/company-prep-sheet.md",
+        "job-application/SKILL.md", "interview-prep/SKILL.md", "interview-prep/references/company-prep-sheet.md",
         "interview-prep/references/round-guide.md")}
-    assert "`answers`, a Markdown file, in the role's folder inside `applications`" in text["apply/SKILL.md"]
+    assert "`answers`, a Markdown file, in the role's folder inside `applications`" in text["job-application/SKILL.md"]
     assert "The last two are Markdown files like the rest. Each company has its own folder inside `interviews`." in text["interview-prep/SKILL.md"]
     assert "inside `interviews`, as a Markdown file named `company-prep`" in text["interview-prep/references/company-prep-sheet.md"]
     assert "inside `interviews`, as a Markdown file named `<YYYY-MM-DD>-<round>`" in text["interview-prep/references/round-guide.md"]
@@ -528,7 +539,7 @@ def test_a_layout_says_what_its_marks_mean():
 
 def test_a_package_written_from_the_layout_reads_in_the_full_edition(blank_ws):
     """The layouts in package-files.md, written out as it says to, are what the full edition's checks read."""
-    text = (SKILLS / "tailor" / "references" / "package-files.md").read_text(encoding="utf-8")
+    text = (SKILLS / "tailor-resume-and-cover-letter" / "references" / "package-files.md").read_text(encoding="utf-8")
 
     def layout(heading):
         return "\n".join(line[2:] for line in section(text, heading).splitlines() if line.startswith(">")) + "\n"

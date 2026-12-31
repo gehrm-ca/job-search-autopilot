@@ -89,7 +89,16 @@ Refused on 2026-12-28 with one finding, **Names a new web address**: "This updat
 - The comparison is made file by file: race-engineer 0.8.4 was refused with one name that was new to one file and present in others, and 0.8.5 passed without it (https://github.com/vetkuro/race-engineer/pull/26).
 - The finding can also be a false alarm. Baremetal Jobs 1.0.15 was refused with it for plain sentences with no address in them (https://github.com/anderb2021/baremetal-jobs-plugin/pull/19).
 
-**If v1.10.5 is refused:** appeal, whatever the finding. Other authors report a further one, "Earlier versions didn't pass", which only an appeal clears (https://github.com/nitinjain999/platform-skills/pull/321). An appeal is decided by a person, one is allowed for each refusal, and the reason to give is that the plugin holds no code and the words it matched are file names in the user's own folder.
+v1.10.5 was refused with the same finding on 2026-12-28, so none of those 29 was the cause. It was appealed (CASE-DD398328).
+
+## 1.10.6 and 1.10.7
+
+- **1.10.6** (2026-12-31, branch `directory-listing-text`) is the live 1.10.0 with only the version and description changed. Refused with "Text changed in a plugin with commands", naming five files that are identical to the live ones: the rule fires on any text change while the live text holds matching words. Appealed (CASE-C240C62F).
+- **1.10.7** has 1.10.5's text, 1.10.6's description and seven renamed skills. It isn't sent. **Send it only after the 1.10.6 appeal is decided**, because a new version closes an open appeal unless it is refused for the same reasons.
+- Expect 1.10.7 to need an appeal too. The comparison seems to be file by file, so every file in a renamed folder may count as new, with every file name in it.
+- To send it: publish a GitHub release tagged `v1.10.7`, then set the tracked branch or tag to it. When it is live, empty `RENAMED` in `scripts/directory_words.py` and run it with `--pin v1.10.7`.
+
+**If a version is refused:** appeal, whatever the finding. Other authors report a further one, "Earlier versions didn't pass", which only an appeal clears (https://github.com/nitinjain999/platform-skills/pull/321). An appeal is decided by a person, one is allowed for each refusal, and the reason to give is that the plugin holds no code and the words it matched are file names in the user's own folder.
 
 The portal's Validate button is the authority, and only the maintainer can press it. It doesn't run the policy check; that runs after a version is sent.
 

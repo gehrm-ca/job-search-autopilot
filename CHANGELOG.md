@@ -2,6 +2,14 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.10.7 (not released)
+
+**The directory edition's skills are named after what people ask for.** The directory's search reads a plugin's name, its short description and its skill names, but not its keywords: a search for "daily-run" found this plugin, and searches for two of its keywords didn't.
+
+- **Seven skills renamed** in the directory edition: setup is `job-search-setup`, outreach is `networking-and-referrals`, tailor is `tailor-resume-and-cover-letter`, daily-run is `find-jobs`, apply is `job-application`, offer is `job-offer-negotiation`, coach is `job-search-coach`. interview-prep keeps its name. What each one does, and what you say to start it, is the same. Anyone who starts a skill by typing its name uses the new one.
+- **The listing's description** is 1.10.6's, which was sent to the directory on its own (branch `directory-listing-text`), refused by the automatic check and appealed.
+- The full edition keeps the short skill names, because it isn't in the directory; it changes only its version number. Tests 367 → 368.
+
 ## 1.10.5 (2026-12-28)
 
 **The directory accepted the text of 1.10.4 but refused it for "Names a new web address", and named none.** No file has a web address that its live version lacks. What was new in some files: paths such as `profile/criteria.md`, folders such as `interviews/<Company>/`, and a bare `.md`. Another plugin was refused for a file name that was new to one file, though it appeared elsewhere in the plugin.

@@ -9,7 +9,7 @@ One folder per role: `applications/<Company>_<Short_Role>/`. The other files her
 | The resume content | `resume-content` | The tailored resume, as plain text |
 | The letter | `cover-letter` | The cover letter, when one is needed |
 | The trace file | `trace` | Fit, the lead story, where every bullet and number came from, Not claimed, the check results (the package's and each note's) and the review |
-| The answers sheet | `answers` | Form answers, when the apply skill prepares them |
+| The answers sheet | `answers` | Form answers, when the job-application skill prepares them |
 | Notes | `notes/` (a folder) | Drafted notes to people, one file each |
 
 Lines that start with `>` below are examples of a file's layout. Write the file without the `>` marks. The people and companies in them are made up.

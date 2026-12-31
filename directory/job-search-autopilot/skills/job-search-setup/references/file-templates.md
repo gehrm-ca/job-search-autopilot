@@ -26,13 +26,13 @@ These are comma-separated files that open in any spreadsheet. Edit them by hand 
 
 **Contacts** has one row per person: `tie` is close, colleague, acquaintance, connected or alum; `how_we_know` is a few words; `status` and `notes` track the latest ask to them. Leave `email` empty unless the user asks for it to be kept.
 
-**Offers** has one row per offer; the offer skill's playbook explains each column.
+**Offers** has one row per offer; the job-offer-negotiation skill's playbook explains each column.
 
 **Target companies:** `tier` is 1 for the companies they most want, then 2 and 3.
 
 ## Files made as the work happens
 
-Nothing to create up front: `applications/<Company>_<Short_Role>/` (the tailor skill's `references/package-files.md`), `digests/<date>.md`, `offers/compare.md`, `coach/<month>.md`, `interviews/<Company>/`, and `data/outbox-log.md`, which gets one line for every Gmail draft created and every form filled in: the date, what it was, and who or where it went to.
+Nothing to create up front: `applications/<Company>_<Short_Role>/` (the tailor-resume-and-cover-letter skill's `references/package-files.md`), `digests/<date>.md`, `offers/compare.md`, `coach/<month>.md`, `interviews/<Company>/`, and `data/outbox-log.md`, which gets one line for every Gmail draft created and every form filled in: the date, what it was, and who or where it went to.
 
 ## The start page
 
@@ -421,7 +421,7 @@ Write this file as one JSON object. Each group is an object inside it, holding t
 
 | Group | Name | Starting value |
 |---|---|---|
-| (top level) | `version` | `"1.10.5"` |
+| (top level) | `version` | `"1.10.7"` |
 | owner | `name` | `""` |
 | owner | `first_name` | `""` |
 | owner | `last_name` | `""` |

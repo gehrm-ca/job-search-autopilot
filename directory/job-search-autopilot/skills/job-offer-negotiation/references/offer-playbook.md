@@ -30,7 +30,7 @@ Also worth noting: retirement match, when health coverage starts, paid time off.
 ## 2. The clock
 
 - **Ask for a written decision date** that leaves room to finish the other processes, usually a week to ten days. A line that works: "I'm in final rounds with other companies, so <date> lets me give you a real answer."
-- **Speed-up notes**, the same day a written date arrives, to each process in a final round or close to one (outreach skill, "Speed-up note"): thanks; there's an offer with a decision date of <date>; this process matters and the user would like to finish it first; can the next step move earlier; any time works. No company name unless asked, no numbers.
+- **Speed-up notes**, the same day a written date arrives, to each process in a final round or close to one (networking-and-referrals skill, "Speed-up note"): thanks; there's an offer with a decision date of <date>; this process matters and the user would like to finish it first; can the next step move earlier; any time works. No company name unless asked, no numbers.
 - **When the deadline arrives with others unresolved:** ask once for a few more business days, with the reason (a final round's date). Otherwise the user decides with what is known.
 - **Exploding offers** (hours or a day or two): ask for time the same way; whether to let one lapse is the user's call.
 
@@ -78,7 +78,7 @@ Only when the user asks. `offers/decision.md`, under 500 words: the comparison; 
 
 All drafts, for the user to send:
 
-- **Withdrawal notes** to every live process, at most 60 words: thanks; they've accepted another role; glad to stay in touch (outreach skill, "Withdrawal").
-- **Thank-you notes** to the people who helped: referrers (tracker rows with a `referrer` and no `referrer_thanked` date), people who forwarded an application, and recruiters worth keeping (outreach skill, "Thank the referrer"). At most 60 words, each naming what the person did. Then write the date in the row's `referrer_thanked` cell.
+- **Withdrawal notes** to every live process, at most 60 words: thanks; they've accepted another role; glad to stay in touch (networking-and-referrals skill, "Withdrawal").
+- **Thank-you notes** to the people who helped: referrers (tracker rows with a `referrer` and no `referrer_thanked` date), people who forwarded an application, and recruiters worth keeping (networking-and-referrals skill, "Thank the referrer"). At most 60 words, each naming what the person did. Then write the date in the row's `referrer_thanked` cell.
 - **Decline other offers** only after the accepted one is signed and its contingencies have cleared.
 - **Records:** tracker statuses to Withdrawn or Declined as each send shows up in Gmail; the accepted row in `data/offers.csv` becomes `accepted`, the others `declined`; one closing line in `offers/decision.md` if it exists.

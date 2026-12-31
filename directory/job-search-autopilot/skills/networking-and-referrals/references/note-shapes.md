@@ -4,7 +4,7 @@ Starting points, not scripts: write each in the user's voice (`profile/voice.md`
 
 ## Asks to people you know (the day's asks)
 
-Each is under 120 words, opens with the relationship (something true and specific, from how they know each other or the thread), and makes one ask. Check each with the note checks in the tailor skill's `references/checks.md`.
+Each is under 120 words, opens with the relationship (something true and specific, from how they know each other or the thread), and makes one ask. Check each with the note checks in the tailor-resume-and-cover-letter skill's `references/checks.md`.
 
 **Refer** (someone at the company, warm tie)
 "Hi <name>, <one specific shared memory or what they've done lately>. I'm applying for the <job title> role on <team>: <posting link>. Would you be open to referring me? Here's a short blurb you can paste:

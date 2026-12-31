@@ -9,7 +9,7 @@ files that run only from Verified organizations. Its skills are written by hand.
 here from the full edition, so the two editions can't drift apart:
 
   - shared references, copied with the few lines that name a script rewritten by hand (COPIES);
-  - skills/setup/references/file-templates.md: the workspace template's files, each as quoted lines, for Claude
+  - skills/job-search-setup/references/file-templates.md: the workspace template's files, each as quoted lines, for Claude
     to create in the user's folder (the full edition copies them with a script instead).
 
 The directory refuses an update to a plugin whose text holds code blocks, web addresses, dotted names and the like
@@ -32,6 +32,29 @@ REPO = Path(__file__).resolve().parents[1]
 FULL = REPO / "plugins" / "job-search-autopilot"
 SKILLS = FULL / "skills"
 TEMPLATE = SKILLS / "setup" / "template"
+
+# The directory's search reads skill names, so this edition names its skills after what people ask for. The full
+# edition keeps the short names. Paths and "the tailor skill" in the lists below use the full edition's names.
+SKILL_NAMES = {
+    "setup": "job-search-setup",
+    "outreach": "networking-and-referrals",
+    "tailor": "tailor-resume-and-cover-letter",
+    "daily-run": "find-jobs",
+    "apply": "job-application",
+    "offer": "job-offer-negotiation",
+    "coach": "job-search-coach",
+    "interview-prep": "interview-prep",
+}
+
+
+def renamed_path(rel: str) -> str:
+    skill, _, rest = rel.partition("/")
+    return f"{SKILL_NAMES[skill]}/{rest}"
+
+
+def renamed_text(text: str) -> str:
+    return re.sub(r"(?<![\w-])(" + "|".join(SKILL_NAMES) + r")(?=(?:\*\*)? skills?\b)", lambda m: SKILL_NAMES[m.group(1)], text)
+
 EDITION = REPO / "directory" / "job-search-autopilot"
 OUT = EDITION / "skills"
 
@@ -459,8 +482,9 @@ def file_templates() -> str:
 def build() -> dict:
     files = {}
     for src, dst, pairs in COPIES:
-        files[dst] = plain_placeholders(quote_blocks(rewrite((SKILLS / src).read_text(encoding="utf-8"), pairs, src)))
-    files["setup/references/file-templates.md"] = plain_placeholders(file_templates())
+        body = plain_placeholders(quote_blocks(rewrite((SKILLS / src).read_text(encoding="utf-8"), pairs, src)))
+        files[renamed_path(dst)] = renamed_text(body)
+    files[renamed_path("setup/references/file-templates.md")] = renamed_text(plain_placeholders(file_templates()))
     for dst, text in files.items():
         for n, label, what in directory_words.find(text):
             raise SystemExit(f"{dst}:{n}: the directory refuses updates with this in the text ({label}): {what}\n"
