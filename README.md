@@ -10,7 +10,7 @@ Then it runs itself in Claude: it finds roles that fit, confirms them and screen
 
 **Easy to check, not just to trust.** None of the plugin's scripts can reach the internet, and a test fails the build if one ever could. Every change runs CodeQL, Bandit and Cisco's open-source skill scanner, plus a set of job postings and emails written to trick an AI into sending your data. Releases are signed, so `gh attestation verify` shows a zip was built from this code. After install, "check my safety" confirms your tools match the release and lists everything that has left your computer. See [SECURITY.md](SECURITY.md).
 
-**Two editions.** The [directory edition](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) is in Anthropic's plugin directory: eight of the skills as written instructions, with no code. The full edition, described on this page, adds the scripts, the dashboard, Word and PDF resumes and autopilot, and installs from this repository. Both use the same job-search folder.
+**Two editions.** The [directory edition](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) is in Anthropic's plugin directory, where it is called Buzz Me In: Job Search from version 1.10.7: eight of the skills as written instructions, with no code. The full edition, described on this page, adds the scripts, the dashboard, Word and PDF resumes and autopilot, and installs from this repository. Both use the same job-search folder.
 
 This repository is a Claude plugin marketplace with one plugin: [`plugins/job-search-autopilot`](plugins/job-search-autopilot). Its [README](plugins/job-search-autopilot/README.md) is the user guide.
 

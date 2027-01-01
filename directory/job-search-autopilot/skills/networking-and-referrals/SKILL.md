@@ -1,6 +1,6 @@
 ---
 name: networking-and-referrals
-description: "Works out who can get the user into a company (people they name, their sent email, former employers and schools, and LinkedIn searches they run themselves) and drafts referral, intro, catch-up and reconnect asks, recruiter and hiring-manager notes, follow-ups, thank-yous, speed-up and withdrawal notes in the user's own voice for Job Search Autopilot. Every note is a draft the user sends. Use when the user says 'who do I know at this company?', 'who can get me in?', 'who is my best way in?', 'ask someone for a referral', 'draft a note', 'follow up with the recruiter', 'write a thank-you', 'reply to this message', 'ask for feedback', or when the daily session drafts the day's asks and notes."
+description: "Works out who can get the user into a company (people they name, their sent email, former employers and schools, and LinkedIn searches they run themselves) and drafts referral, intro, catch-up and reconnect asks, recruiter and hiring-manager notes, follow-ups, thank-yous, speed-up and withdrawal notes in the user's own voice for Buzz Me In. Every note is a draft the user sends. Use when the user says 'who do I know at this company?', 'who can get me in?', 'who can buzz me in?', 'who is my best way in?', 'ask someone for a referral', 'draft a note', 'follow up with the recruiter', 'write a thank-you', 'reply to this message', 'ask for feedback', or when the daily session drafts the day's asks and notes."
 license: MIT
 ---
 

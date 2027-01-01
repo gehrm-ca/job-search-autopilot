@@ -1,6 +1,6 @@
 ---
 name: job-search-coach
-description: "The Coach for Job Search Autopilot. Counts the user's own search from their tracker (found, applied, replies, first calls, interviews, offers), finds the one stage where it leaks most, says whether a quiet stretch is bad luck or a reason to change something, compares with published reference rates that carry their sources, and proposes one small change at a time. Use when the user says 'coach me', 'where is my search stuck?', 'why am I not getting interviews?', 'why am I not getting offers?', 'what should I change?', 'how did the experiment go?', or on Fridays in the daily session."
+description: "The Coach for Buzz Me In. Counts the user's own search from their tracker (found, applied, replies, first calls, interviews, offers), finds the one stage where it leaks most, says whether a quiet stretch is bad luck or a reason to change something, compares with published reference rates that carry their sources, and proposes one small change at a time. Use when the user says 'coach me', 'where is my search stuck?', 'why am I not getting interviews?', 'why am I not getting offers?', 'what should I change?', 'how did the experiment go?', or on Fridays in the daily session."
 license: MIT
 ---
 
