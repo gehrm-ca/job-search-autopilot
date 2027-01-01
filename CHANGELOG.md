@@ -2,6 +2,15 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.11.1 (2027-01-01)
+
+**"Who can get me in?" ends with a drafted note, and looks only where it says it looks.** A test of the no-code edition in another AI app named the right person and stopped there. It had also searched the user's connected chat app, which the plugin never mentions. The app was within the instructions: they listed the sources without saying "and no others", and never said to go on and draft. Both editions had both gaps.
+
+- **The sources are now a limit, not a list.** For this step: the people you name, your career story, your sent email and LinkedIn (a search you run, or your export in the full edition). Chat apps, calendars and other files are left alone, even when they are connected, unless you ask.
+- **The first answer carries a draft.** With no role named, it writes the catch-up or intro version, leaves out what it doesn't know, and asks the one thing that would make it stronger. Then it says where else to look.
+- **The picture at the top of both READMEs** asks "Who can buzz you in?".
+- The directory edition in this release isn't in Anthropic's directory yet: the live version there is still 1.10.0. Tests 387 → 391.
+
 ## 1.11.0 (2027-01-01)
 
 **"I don't know what I want" now has an answer.** Setup asked for the role in a sentence, and the directory edition let people skip everything but the role and the place, so someone without a target role had nowhere to go. Career changers got three titles from their resume, which only finds what the resume already suggests.

@@ -1,7 +1,7 @@
 {
   "name": "job-search-autopilot",
   "displayName": "Buzz Me In: Job Search",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "description": "Find a job through people you know. Drafts networking and referral notes, tailors an honest resume and cover letter to each job posting, and helps with interview prep and job offers. You send every note. To start, name a company and ask: who can get me in?",
   "author": {
     "name": "Job Search Autopilot"

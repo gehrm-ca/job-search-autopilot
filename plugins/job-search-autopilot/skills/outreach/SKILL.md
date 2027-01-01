@@ -13,11 +13,13 @@ Applications with a person behind them get answers far more often than cold ones
 
 ## 1. The network map
 
-Build it once in setup and rebuild weekly: `python3 tools/paths.py build`, from the sources in `references/network-map.md` (LinkedIn export, a read-only scan of sent Gmail, the corpus's employers and schools, `data/contacts.csv`). When the export has names only, follow that reference's "Names-only exports" steps. When the user corrects a tie or a company in a word ("Owen's a close friend", "Pia left for Harbor Health"), run `paths.py tie "<Name>" <tie>` or `paths.py where "<Name>" "<Company>"`.
+Build it once in setup and rebuild weekly: `python3 tools/paths.py build`, from the sources in `references/network-map.md` (LinkedIn export, a read-only scan of sent Gmail, the corpus's employers and schools, `data/contacts.csv`). When the export has names only, follow that reference's "Names-only exports" steps. When the user corrects a tie or a company in a word ("Owen's a close friend", "Pia left for Harbor Health"), run `paths.py tie "<Name>" <tie>` or `paths.py where "<Name>" "<Company>"`. These sources and no others: don't search chat apps, calendars or files outside the job-search folder for people, even when they are connected, unless the user asks.
 
 ## 2. Who to write to (per role)
 
 Run `python3 tools/paths.py best "<Company>" --role "<title>" --json`. It ranks the ways in: a person there with the strongest warm tie (refer), someone who can introduce (intro), alumni and connections there (catch-up), then the recruiter. Show the `why` with each ask so the user can check it. With no path, say so and offer its suggestions. Never invent a person, title or link. The hiring manager is a path only when the posting names them or the user's own browsing found them; label "likely" with the evidence when inferred.
+
+**Never stop at the name.** When the user asks who can get them in, draft the ask for the warmest person in the same reply (sections 3 to 5). With no role named, draft the catch-up or intro version now, leave out what you don't know, and ask the one thing that would make it stronger: the role they want, or what the two of them worked on. Then name the best source not checked yet.
 
 **Score the role before an ask that names it.** Someone who refers the user puts their own name on it. If the tracker row has no `fit`, open the posting at the employer, score it (the daily-run skill's `references/scoring.md`) and run `python3 tools/checks.py legit` on it first. Possible scam: no note. Fit below 50, or a knockout: say so and ask before drafting. Posted 60 or more days ago: draft it, and offer a version whose one question is whether the role is still being filled. Give the fit line and the posting's age in the same message as the draft.
 
