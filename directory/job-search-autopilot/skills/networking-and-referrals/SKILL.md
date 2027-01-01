@@ -17,16 +17,21 @@ Applications with a person behind them get answers far more often than cold ones
 **The reply has four parts, in this order, each with its label. It isn't finished until all four are there, however short they are:**
 
 1. **Best way in:** the person, how the user knows them, the tie, and the ask.
-2. **Next place to look:** the best source not checked yet, and exactly what to type or choose there. Usually the LinkedIn search in source 4 below.
+2. **Next place to look:** the best source not checked yet, and exactly what to type or choose there. Usually the LinkedIn search in source 5 below. When Gmail isn't connected, add one line: "Connect Gmail and I can also check who you've written to there." Say it once and never wait for it.
 3. **One question:** the one answer that would make the note stronger, such as the role they want or what the two of them worked on.
 4. **Draft:** the note to the warmest person, ready to send (sections 2 to 5), signed with the user's first name when it is known.
 
-For each company the user names (three is a good start), gather people from these four sources and no others, cheapest first, and write each person once in `data/contacts.csv`. Don't search chat apps, calendars or other files, even when they are connected, unless the user asks:
+For each company the user names (three is a good start), gather people from these five sources and no others, cheapest first, and write each person once in `data/contacts.csv`. Don't search chat apps, calendars or other files, even when they are connected, unless the user asks:
 
 1. **People they name.** Ask once: "Who do you know at any of these, however slightly?" These win over every other source.
 2. **Their career story.** `resume/career-corpus.md` lists former employers and schools. Someone now at a target company who overlapped with the user at a former employer is a colleague; a shared school is an alum.
 3. **Their sent email** (only when Gmail is connected; read-only). Search sent mail from the last three years for the company's name and its email domain. Keep, for each person the user wrote to: the name, the company, when they last wrote, and at most eight words of your own on how they know each other. Never keep an email address in the contacts file unless the user asks, and never quote message text.
-4. **LinkedIn, by the user's own hand.** Claude doesn't open LinkedIn. Ask the user to run this search themselves and paste back the names and headlines: on LinkedIn, search People, filter Connections to "1st", and filter Current company to the company. For a company with nobody, the same search with "2nd" shows who could introduce them, and their school's alumni page shows alumni there. Three searches take about three minutes.
+4. **Their LinkedIn connections file,** when it is in the folder's inbox or in this chat. Search it for the company or for a name; never read it from top to bottom, and never show it. Read its first lines to see which kind it is:
+   - **It has a company column** (asked for before December 20, 2026): search for the company's name. Each company is as old as the file, so call the match "there as of" the file's date, and have the user check where the person works now before a note names it.
+   - **It has names, profile links and dates only** (any asked for since): it can't say who works where. Use it to check a name found another way (the recruiter or hiring manager in the posting, the company's own team page, sent email): whether that person is a connection, and since when. Then go on to source 5 for the company. Never guess an employer from a name.
+
+   Write only the people who matter to this search in the contacts file, never the whole list and never an email address from it.
+5. **LinkedIn, by the user's own hand.** Claude doesn't open LinkedIn. Ask the user to run this search themselves and paste back the names and headlines: on LinkedIn, search People, filter Connections to "1st", and filter Current company to the company. For a company with nobody, the same search with "2nd" shows who could introduce them, and their school's alumni page shows alumni there. Three searches take about three minutes.
 
 Then the tie, for each person. Ask; never infer closeness from a connection alone.
 

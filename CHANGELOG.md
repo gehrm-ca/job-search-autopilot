@@ -2,6 +2,17 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## Unreleased
+
+**Your LinkedIn connections file has a place.** The no-code edition and the ChatGPT version built from it never asked for it.
+
+- **Setup offers it once, after the first result,** and again in "continue setup": how to ask LinkedIn for it, and to save it in the Job Search folder's inbox, where it stays from one session to the next. It never holds up a first result.
+- **"Who can get me in?" uses it as a source,** by searching it for a company or a name, never by reading it all. A file from before December 20, 2026 lists where each person worked, so it finds people by company. LinkedIn has left companies, titles and email addresses out since then, so a newer file only tells whether someone named elsewhere is a connection, and both skills say so.
+- **Only the people who matter to the search** are written in the contacts file, and no email address from it. The listing and PRIVACY.md say the file is read.
+- **Gmail is named in the first "who can get me in?" answer** when it isn't connected, in one line that waits for nothing. Before, it came up only after the first result, when that search was over.
+- **A tailored resume as the first result ends with the way in to that company:** the LinkedIn search to run, written out.
+- The full edition already asks for the file and matches it in a program, so it is unchanged.
+
 ## 1.14.0 (2027-01-01)
 
 **A name on a list is not a way in.** The shortlist used to put any role with a person behind it ahead of every cold one, so a weak tie could bury a role that fit far better.
