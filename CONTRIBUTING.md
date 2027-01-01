@@ -2,6 +2,10 @@
 
 Thanks for helping. Bug reports and ideas are welcome as [issues](https://github.com/gehrm-ca/job-search-autopilot/issues); users can also say "send feedback" inside Claude, which writes a redacted report for them to paste.
 
+## What's in scope right now
+
+Through March 2027 the full edition (`plugins/job-search-autopilot`) takes security and bug fixes only. New behavior goes into the no-code edition (`directory/job-search-autopilot`) and comes with a case in `evals/behavior/` that shows it working, with and without the plugin.
+
 ## Set up
 
 ```

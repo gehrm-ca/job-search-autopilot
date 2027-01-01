@@ -1,8 +1,8 @@
-# Job Search Autopilot
+# Buzz Me In: Job Search
 
 <img alt="Who can buzz you in? Three doors, one for each company in a made-up example. Lumen Pay is open: a former colleague, so ask for a referral. Fernhollow Health is ajar: a fellow alum, so ask for 15 minutes. Quillmark Data is closed: nobody you know, so ask a friend for an intro." src="docs/img/three-doors.png" width="820">
 
-**Get in through people, not just applications.** Most roles get hundreds of applications, and a referral is worth far more than one more cold resume. Job Search Autopilot maps who can get you into each company you want (your LinkedIn export, your sent email, former colleagues, classmates, the people you name), drafts the referral, intro and catch-up asks in your voice, and puts them before any application, every morning. Cold applications are capped at two a day.
+**Get in through people, not just applications.** Most roles get hundreds of applications, and a referral is worth far more than one more cold resume: referrals are about 17 to 18 in 100 hires ([Ashby](https://www.ashbyhq.com/talent-trends-report/reports/inbound), 250,000 hires), and a referred candidate is hired about 11 times as often as one who applied cold ([Gem](https://app.gem.com/blog/key-takeaways-from-the-2026-recruiting-benchmarks-report), 1.2 million hires). Buzz Me In maps who can get you into each company you want (your LinkedIn export, your sent email, former colleagues, classmates, the people you name), drafts the referral, intro and catch-up asks in your voice, and puts them before any application, every morning. Cold applications are capped at two a day.
 
 **Ten minutes to your first tailored package.** Give it your resume, the role you want in a sentence, three companies, where you want to work and one must-have. It finds a current posting at each company on the employer's own site, tailors a resume that passes every honesty check, and shows who you know there. The rest of setup arrives as one five-minute step a day.
 
@@ -12,9 +12,11 @@ Then it runs itself in Claude: it finds roles that fit, confirms them and screen
 
 **Easy to check, not just to trust.** None of the plugin's scripts can reach the internet, and a test fails the build if one ever could. Every change runs CodeQL, Bandit and Cisco's open-source skill scanner, plus a set of job postings and emails written to trick an AI into sending your data. Releases are signed, so `gh attestation verify` shows a zip was built from this code. After install, "check my safety" confirms your tools match the release and lists everything that has left your computer. See [SECURITY.md](SECURITY.md).
 
-**Two editions.** The [directory edition](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) is in Anthropic's plugin directory, where it is called Buzz Me In: Job Search from its next version: eight of the skills as written instructions, with no code. The full edition, described on this page, adds the scripts, the dashboard, Word and PDF resumes and autopilot, and installs from this repository. Both use the same job-search folder.
+**Start in one message.** Add [Buzz Me In in Anthropic's plugin directory](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) (listed there as Job Search Autopilot until its next version is live), then say "who can get me in at <company>?" or "help me find a job". No folder, no setup and no code. With no folder, each session ends with one file for you to keep and a dated list of what is due.
 
-**In ChatGPT too (beta).** It's called Buzz Me In there. [How to add it](#using-chatgpt).
+**One name, two editions.** Buzz Me In is the no-code edition: eight skills as written instructions, in Anthropic's plugin directory and, as a beta, in ChatGPT. Job Search Autopilot, the old name for both, is now the full edition only: it is described on the rest of this page, adds the scripts, the dashboard, Word and PDF resumes and autopilot, and installs from this repository. Both use the same job-search folder. The full edition takes security and bug fixes only through March 2027; new work goes into Buzz Me In.
+
+**In ChatGPT too (beta).** [How to add it](#using-chatgpt).
 
 This repository is a Claude plugin marketplace with one plugin: [`plugins/job-search-autopilot`](plugins/job-search-autopilot). Its [README](plugins/job-search-autopilot/README.md) is the user guide.
 
@@ -59,6 +61,8 @@ No marketplace? Each [release](https://github.com/gehrm-ca/job-search-autopilot/
 
 In Claude Code: `/plugin install job-search-autopilot --marketplace gehrm-ca/job-search-autopilot`.
 
+In other coding agents, with the open [skills](https://skills.sh) command: `npx skills add https://github.com/gehrm-ca/job-search-autopilot/tree/main/directory/job-search-autopilot` adds the eight no-code skills.
+
 ## Using ChatGPT?
 
 The same eight no-code skills work in ChatGPT, where the plugin is called **Buzz Me In: Job Search**. It's a beta: "who can get me in?" and "what else could I do?" have been tried there, and the rest hasn't yet.
@@ -79,6 +83,7 @@ Then start a new chat, pick **@Buzz Me In**, and say "who can get me in at <comp
 | `plugins/job-search-autopilot/` | The plugin (full edition): skills (setup, daily-run, tailor, apply, outreach, be-found, interview-prep, offer, coach, dashboard, review, feedback) and the workspace template with its Python tools |
 | `tests/` | The release test set: a made-up person with a 400-person made-up network, three made-up quick-start personas, seven sample postings (including a likely ghost job and a scam), a clean and a deliberately broken package, and the automated tests |
 | `RELEASE-EVAL.md` | The end-to-end check Claude runs on the test set before a release |
+| `evals/behavior/` | Scripted requests run with and without the plugin (`claude plugin eval`), to show what it adds over Claude alone |
 | `scripts/` | Build the zip, check versions, make a test sandbox, build the directory edition's shared files, and the privacy scrub |
 | `docs/` | The printable setup guide (PDF) and the README diagrams |
 | `guide/` | Sources for the guide and the diagrams (`render.py`, `render_diagrams.py`) |

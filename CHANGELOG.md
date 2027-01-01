@@ -2,6 +2,27 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.13.0 (2027-01-01)
+
+**Buzz Me In remembers, with no folder.** Most people meet the no-code edition in a browser or on a phone, where nothing carried from one chat to the next.
+
+- **One file to keep.** A session with no folder ends with one file, "My job search": what you want, your approved numbers, your people, your roles and what is due. Bring it back and say "pick up my job search". The plugin itself still keeps nothing.
+- **A Due list ends every session,** folder or not: at most five dated next steps, each with what to say to start it. Claude sets no reminder; it suggests you put the first date in your own calendar.
+
+**A posting's age no longer hides a role you could be referred into.** The 7-day limit skipped older roles even at a company where you know someone, and a session run once a week lost everything posted in between. The limit is now 7 days or the time since your last session, whichever is longer, up to 30, and a role at a company where you know someone is never skipped for its age alone. Both editions.
+
+**The claim has a source.** The Coach's reference rates now carry two published figures on referrals: about 17 to 18 in 100 hires come through one (Ashby, 250,000 hires), and a referred candidate is hired about 11 times as often as one who applied cold (Gem's 2026 Recruiting Benchmarks, cited there through Pin's summary). The README gives both.
+
+**The other side of the ask.** "Someone asked me for a referral", "help me refer a friend" and "a friend was laid off, who do I know who's hiring?" now have steps: what the user has seen for themselves sets how far the referral goes, and every message is a draft.
+
+**An outcome card, counts only.** "Share my outcome card", or one offer after "I accepted": weeks, applications, asks sent and answered, referrals, conversations, first calls, interviews and offers. No names, companies or pay. The user decides whether to post it; there is an issue form for it.
+
+**It can be measured against Claude alone.** `evals/behavior/` holds scripted requests for `claude plugin eval`, which runs each with the plugin and without it. The eight cases load in the harness; they have not been run yet (`evals/v1.13.0.md`).
+
+- **One name.** The README opens as Buzz Me In. Job Search Autopilot is the full edition's name only.
+- **The full edition takes security and bug fixes only through March 2027.** It gets the age rule in this release and none of the rest: it already has the folder, the daily run and its own outcome card, and the referral figures would add two web addresses to its allowed list.
+- The no-code edition in this release isn't in Anthropic's directory yet: the live version there is still 1.10.0. Tests 399 → 406.
+
 ## 1.12.0 (2027-01-01)
 
 **It works in ChatGPT too, as a beta.** The same eight no-code skills, called Buzz Me In: Job Search there. People add it from this repository in the ChatGPT desktop app or Codex, or from a zip in a browser; the README has the steps. It isn't in ChatGPT's own directory: OpenAI takes plugins without a server only from publishers it picks.

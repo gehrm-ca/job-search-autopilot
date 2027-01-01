@@ -13,7 +13,7 @@ Skip the role, with the reason, if any of these holds:
 - Pay is posted and its top is below the base floor. With no pay posted, estimate from the company's other postings or public salary data and mark it "pay unposted".
 - A hard requirement the corpus can't support (a license, a clearance, a degree, a certification, a minimum of hands-on skill), or an application question they couldn't answer truthfully at the level asked.
 - Their situation, from `profile/about-me.md`: no visa sponsorship when they need it, citizenship or a clearance they don't hold, full-time only when they want part-time.
-- Posted longer ago than `max_posting_age_days` in the settings (7 by default), or already closed.
+- Already closed, or posted longer ago than the age limit. The limit is `max_posting_age_days` in the settings (7 by default), or the number of days since `last_run` when that is longer, up to 30, so someone who runs a session every week or two still sees what was posted in between. The first session in a folder uses 30. A role at a company where the user knows someone (any access but `none`) is never skipped for its age alone: keep it, give its age in the role's line, and let the "Is this real?" read say whether it may already be filled.
 - The tracker already has this role (the same requisition, or the same title at the same company): they applied, passed or were turned down. Read the company's rows before proposing anything there.
 - The tracker shows `max_open_per_company` open applications at this company (2 by default) in the last `company_window_days` days (60), or a rejection for a similar role there within `reapply_after_rejection_days` days (90). Many applications to one company lower the odds of each, and recruiters see them all.
 

@@ -43,4 +43,4 @@ Write `offers/decision.md`, under 500 words: the comparison; each offer against 
 
 ## 5. Accept, then wind down
 
-When the user says they accepted: playbook, sections 6 and 7. In short: confirm the final terms and contingencies in writing; draft withdrawal notes to every live process and thank-you notes to the people who helped; decline other offers only after the accepted one is signed and its contingencies have cleared; and update the tracker and `data/offers.csv`.
+When the user says they accepted: playbook, sections 6 and 7. In short: confirm the final terms and contingencies in writing; draft withdrawal notes to every live process and thank-you notes to the people who helped; decline other offers only after the accepted one is signed and its contingencies have cleared; and update the tracker and `data/offers.csv`. Last, offer the outcome card once (the job-search-coach skill, section 5), and say in one line that the best thanks to the people who helped is to do the same for the next person who asks.

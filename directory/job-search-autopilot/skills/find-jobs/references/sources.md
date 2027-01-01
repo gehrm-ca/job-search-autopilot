@@ -31,7 +31,7 @@ Skip newsletters, course marketing, surveys, "complete your profile" nudges, gig
 
 ## 2. Target companies' careers pages
 
-For each company in `profile/target-companies.csv`, tier 1 first, read its careers page or job board on the web (in a browser when the page needs one). Many boards run on Greenhouse, Lever or Ashby and publish a public list of their postings; use that list when the page itself won't load. Keep a title only if it matches a lane in the user's criteria and was posted within `max_posting_age_days` (in the settings). If a page is blocked, try once more with a browser, then note it and move on.
+For each company in `profile/target-companies.csv`, tier 1 first, read its careers page or job board on the web (in a browser when the page needs one). Many boards run on Greenhouse, Lever or Ashby and publish a public list of their postings; use that list when the page itself won't load. Keep a title only if it matches a lane in the user's criteria and is inside the age limit in the scoring reference (a role at a company where they know someone is kept whatever its age). If a page is blocked, try once more with a browser, then note it and move on.
 
 ## 3. Web search
 

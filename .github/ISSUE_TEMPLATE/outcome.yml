@@ -1,0 +1,19 @@
+name: Outcome card
+description: Share how your search went, in counts only. Say "share my outcome card" in Claude to get the card.
+title: "Outcome card"
+labels: [outcome]
+body:
+  - type: markdown
+    attributes:
+      value: "Counts only, please: no names, companies, titles or pay. Leave out anything you'd rather not share."
+  - type: textarea
+    id: card
+    attributes:
+      label: Your card
+      description: Paste the card Claude showed you.
+    validations:
+      required: true
+  - type: input
+    id: helped
+    attributes:
+      label: What helped most, in a few words (optional)
