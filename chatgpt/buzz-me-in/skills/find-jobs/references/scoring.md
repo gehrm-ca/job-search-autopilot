@@ -56,7 +56,12 @@ Everything else is recorded as Found (worth keeping an eye on) or Skipped (with 
 
 ## 5. Order
 
-Order the shortlist by access, in the table's order, then by fit. A role with a person behind it always comes before a cold one.
+Two groups, then fit.
+
+1. **Someone has acted, or will vouch** (`inbound`, `referral`, `hm-post`): these come first, in that order, then by fit.
+2. **Everything else, by fit.** A weak tie (`former-employer` or `1st-degree`) counts for a little: add the gap between `propose_fit_cold` and `propose_fit_first_degree` (15 by default) to its fit for ordering only, the same allowance the propose rule gives it. So at about the same fit the role with the tie goes first, and a cold role that fits much better is not buried under it. Say the tie and the fit in each role's line.
+
+A name on a list is not a way in. A link or a bump from someone who barely knows the user does little more than a cold application; a person who will say "talk to this one" does far more. So a weak tie is a reason to ask that person first (the ask may turn it into a referral), not a reason to put the role ahead. When the user's own counts say otherwise (the Coach's split), their counts win: say so and order by them.
 
 ## 6. Record it
 

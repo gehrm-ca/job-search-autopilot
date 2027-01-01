@@ -4,7 +4,7 @@ Find a job through people you know. Drafts networking and referral notes, tailor
 
 ![Who can buzz you in? Three doors, one for each company in a made-up example. Lumen Pay is open: a former colleague, so ask for a referral. Fernhollow Health is ajar: a fellow alum, so ask for 15 minutes. Quillmark Data is closed: nobody you know, so ask a friend for an intro.](images/three-doors.png)
 
-Version 1.13.0. Written instructions for Claude, with no code. Formerly Job Search Autopilot.
+Version 1.14.0. Written instructions for Claude, with no code. Formerly Job Search Autopilot.
 
 A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
 
@@ -44,6 +44,18 @@ You can start in any Claude chat, on the web or a phone. There is nothing to set
 Every claim comes from your career story, and every number from a list you approved. For each posting it writes down which of the posting's requirements you can back and which you can't, keeps the ones you can't off the resume, and gives you a truthful answer for each in case you're asked.
 
 Claude does these checks by reading, following written steps, and records each result in the package so you can see it. No program verifies them. Read what it writes before you send it.
+
+## What works where
+
+| Where you use it | What it can do there | What it can't |
+|---|---|---|
+| Any Claude chat, on the web or a phone, with nothing connected | Who can get you in, from the people you name and searches you run yourself; a first job search; a resume tailored from one you paste; form answers; interview prep and drills; offers; the Coach from your own counts. Each session ends with one file you keep | Read your email, fill in a form, or save files for you |
+| The same, with web search off | Everything above from what you paste in | Find openings, or confirm one on the employer's site |
+| With Gmail connected | Also reads replies and job alerts, finds people you have written to, and saves a draft in your own mailbox when you ask | Send anything |
+| With a browser | Also opens postings that need one, and fills in an employer's form and leaves it for you | Press Submit, sign in, or use LinkedIn |
+| The Claude desktop app with a folder connected | Also keeps it all as files (tracker, packages, notes, interview guides) and picks up where it left off | Change anything outside that folder |
+
+Word and PDF files depend on the session: where it can't make them, you get the text ready to paste. When something isn't available, it says so in one line and carries on with the rest.
 
 ## Limits
 
