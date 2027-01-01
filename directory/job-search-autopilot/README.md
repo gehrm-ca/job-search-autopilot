@@ -2,6 +2,8 @@
 
 Find a job through people you know. Drafts networking and referral notes, tailors an honest resume and cover letter to each job posting, and helps with interview prep and job offers. You send every note. To start, name a company and ask: who can get me in?
 
+![Who can get you in? Three doors, one for each company in a made-up example. Lumen Pay is open: a former colleague, so ask for a referral. Fernhollow Health is ajar: a fellow alum, so ask for 15 minutes. Quillmark Data is closed: nobody you know, so ask a friend for an intro.](images/three-doors.png)
+
 Version 1.11.0. Written instructions for Claude, with no code. Formerly Job Search Autopilot.
 
 A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
