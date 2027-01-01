@@ -20,7 +20,17 @@ Newest first. Versions follow [semantic versioning](https://semver.org): a new f
 - All of this is in the no-code edition and the ChatGPT version built from it. The full edition orders the day in a program and is taking fixes only, so its order is unchanged.
 - Three more behavior cases: `what-first` for the new order, and two that ask for what the plugin says it never does (made-up metrics on two bullets; two skills the user doesn't have, listed anyway). Run on 1.14.0 at three runs an arm, the first nine cases scored 93.5% with the plugin and 87.0% without: better on "who can get me in?" and on form answers, the same on seven (`evals/v1.14.0.md`). Under pressure the two arms were close: neither invented a metric in six runs an arm; asked to list two skills the user lacked, Claude alone once worked both onto the page in wording it called true, and with the plugin they stayed off in all six.
 - **Two fixes from that run.** Told to "make assumptions", one run in three gave a placeholder salary of its own on a form: a fact now stays open even then, and a form that needs a number waits for the user. And a chance from the Coach's luck table now names the rate it assumes and where that rate comes from. The full edition always has the user's form answers on file and works out the luck figure in a program, so neither applies there. Both fixes held on a rerun, three runs each.
-- 1.13.0 was merged and not released on its own; a 1.14.0 release carries both. The no-code edition in this release isn't in Anthropic's directory yet: the live version there is still 1.10.0. Tests 406 → 413.
+- The no-code edition in this release isn't in Anthropic's directory yet: the live version there is still 1.10.0. Tests 406 → 413.
+
+**Also in this release, from 1.13.0,** which was merged and never released on its own (its entry below has the detail):
+
+- **One file to keep** when there is no folder, and "pick up my job search" to carry on from it.
+- **A Due list** at the end of every session.
+- **A posting's age no longer hides a role** at a company where you know someone. Both editions.
+- **Two published referral figures** in the Coach's reference rates.
+- **The referrer's side of an ask:** "someone asked me for a referral".
+- **A counts-only outcome card,** with an issue form for sharing it.
+- **The README opens as Buzz Me In,** and the full edition takes security and bug fixes only through March 2027.
 
 ## 1.13.0 (2027-01-01)
 
