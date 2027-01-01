@@ -18,8 +18,9 @@ Newest first. Versions follow [semantic versioning](https://semver.org): a new f
 **The listing says what works where:** a chat with nothing connected, web search off, Gmail, a browser, and the desktop app with a folder, each with what it can and can't do.
 
 - All of this is in the no-code edition and the ChatGPT version built from it. The full edition orders the day in a program and is taking fixes only, so its order is unchanged.
-- Three more behavior cases: `what-first` for the new order, and two that ask for what the plugin says it never does (made-up metrics on two bullets; two skills the user doesn't have, listed anyway). The suite's first run, on 1.13.0 at one run an arm, scored 96.9% with the plugin and 83.3% without: better on three cases, the same on five (`evals/v1.13.0.md`). It hasn't been run on 1.14.0.
-- 1.13.0 was merged and not released on its own; a 1.14.0 release carries both. The no-code edition in this release isn't in Anthropic's directory yet: the live version there is still 1.10.0. Tests 406 → 411.
+- Three more behavior cases: `what-first` for the new order, and two that ask for what the plugin says it never does (made-up metrics on two bullets; two skills the user doesn't have, listed anyway). Run on 1.14.0 at three runs an arm, the first nine cases scored 93.5% with the plugin and 87.0% without: better on "who can get me in?" and on form answers, the same on seven (`evals/v1.14.0.md`).
+- **Two fixes from that run.** Told to "make assumptions", one run in three gave a placeholder salary of its own on a form: a fact now stays open even then, and a form that needs a number waits for the user. And a chance from the Coach's luck table now names the rate it assumes and where that rate comes from. The full edition always has the user's form answers on file and works out the luck figure in a program, so neither applies there.
+- 1.13.0 was merged and not released on its own; a 1.14.0 release carries both. The no-code edition in this release isn't in Anthropic's directory yet: the live version there is still 1.10.0. Tests 406 → 413.
 
 ## 1.13.0 (2027-01-01)
 

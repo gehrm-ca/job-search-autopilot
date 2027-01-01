@@ -55,4 +55,4 @@ Count the applications in a row with no reply since the last reply, leaving out 
 | 41 or more | Less than 1 time in 8 | Time to change one thing: fit, the resume, or how they apply |
 | 60 | About 1 time in 20 | The same, more firmly |
 
-The table assumes 5 in 100, the low end of the rate worth aiming for. When the user's own replies have clearly run higher than that, a quiet run is less likely to be luck: say so in words, without working out a figure.
+The table assumes 5 in 100, the low end of the rate worth aiming for (Huntr's guide, above). Whenever a chance from this table is given, say both in the same sentence: the rate it assumes and where that rate comes from. The chance itself is arithmetic from that rate, not a published finding. When the user's own replies have clearly run higher than that, a quiet run is less likely to be luck: say so in words, without working out a figure.

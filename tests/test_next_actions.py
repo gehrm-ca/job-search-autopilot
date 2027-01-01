@@ -56,3 +56,18 @@ def test_the_listing_says_what_works_where():
         assert row in part, row
     assert "Press Submit, sign in, or use LinkedIn" in part and "Send anything" in part
     assert "(directory/job-search-autopilot/README.md#what-works-where)" in (REPO / "README.md").read_text(encoding="utf-8")
+
+
+def test_a_fact_stays_open_even_when_told_to_assume():
+    """The first three-run eval: told to "make the most reasonable assumptions", one run in three gave a placeholder
+    salary of its own."""
+    facts = next(x for x in read("job-application/SKILL.md").splitlines() if x.startswith("- **Facts**"))
+    for must in ("says to make assumptions", "a fact still stays open", '"placeholder" number', "marked as an assumption",
+                 "a form that needs a number waits for the user"):
+        assert must in facts, must
+
+
+def test_a_chance_from_the_luck_table_names_its_rate_and_source():
+    rates = read("job-search-coach/references/reference-rates.md")
+    assert "the rate it assumes and where that rate comes from" in rates and "not a published finding" in rates
+    assert "name the rate it assumes and that rate's source" in read("job-search-coach/SKILL.md")
