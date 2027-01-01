@@ -33,12 +33,14 @@ jobs:
         run: python scripts/build_manifest.py --check
       - name: The directory edition's shared files are current
         run: python scripts/build_directory_edition.py --check
+      - name: The ChatGPT version is current
+        run: python scripts/build_chatgpt_edition.py --check
       - name: Tests
         run: python --version && python -m pytest -q
       - name: Build the zip
-        run: python scripts/build_zip.py
+        run: python scripts/build_zip.py && python scripts/build_chatgpt_edition.py --zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.python == '3.12'
         with:
           name: job-search-autopilot-zip
-          path: dist/job-search-autopilot.zip
+          path: dist/*.zip

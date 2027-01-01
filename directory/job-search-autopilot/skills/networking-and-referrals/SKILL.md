@@ -14,6 +14,13 @@ Applications with a person behind them get answers far more often than cold ones
 
 ## 1. Who can get me in
 
+**The reply has four parts, in this order, each with its label. It isn't finished until all four are there, however short they are:**
+
+1. **Best way in:** the person, how the user knows them, the tie, and the ask.
+2. **Next place to look:** the best source not checked yet, and exactly what to type or choose there. Usually the LinkedIn search in source 4 below.
+3. **One question:** the one answer that would make the note stronger, such as the role they want or what the two of them worked on.
+4. **Draft:** the note to the warmest person, ready to send (sections 2 to 5), signed with the user's first name when it is known.
+
 For each company the user names (three is a good start), gather people from these four sources and no others, cheapest first, and write each person once in `data/contacts.csv`. Don't search chat apps, calendars or other files, even when they are connected, unless the user asks:
 
 1. **People they name.** Ask once: "Who do you know at any of these, however slightly?" These win over every other source.
@@ -33,7 +40,7 @@ Then the tie, for each person. Ask; never infer closeness from a connection alon
 
 Show the result as a short table for each company: the person, how they know them, the tie, and the ask. With nobody at a company, say so and offer the next best step: a second-degree introduction, an alum, or the recruiter named in the posting. Never invent a person, a title or a link. A hiring manager is named only when the posting or a public page names them; an inferred one is labeled "likely" with the evidence.
 
-**Never stop at the name.** In the same reply, draft the ask for the warmest person (sections 2 to 5). With no role named, draft the catch-up or intro version now, leave out what you don't know, and ask the one thing that would make it stronger: the role they want, or what the two of them worked on. Then name the best source not checked yet, such as the LinkedIn search in 4.
+**Never stop at the name.** With no role named, draft the catch-up or intro version in the same reply and leave out what you don't know; the question in part 3 is how you get it.
 
 ## 2. The relationship read (before any draft)
 

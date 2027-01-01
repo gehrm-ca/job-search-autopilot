@@ -6,7 +6,7 @@
 Checks plugins/job-search-autopilot/.claude-plugin/plugin.json, the marketplace entry in
 .claude-plugin/marketplace.json, the workspace template's settings/config.json, the "Version x.y.z."
 line in the plugin README, the directory edition's plugin.json and README (directory/job-search-autopilot),
-and the newest heading in CHANGELOG.md. With --tag (a release), the tag
+the ChatGPT version's plugin.json (chatgpt/buzz-me-in), and the newest heading in CHANGELOG.md. With --tag (a release), the tag
 must match too.
 """
 import json
@@ -30,6 +30,7 @@ def versions():
     v["directory plugin.json"] = json.loads((EDITION / ".claude-plugin" / "plugin.json").read_text())["version"]
     m = re.search(r"^Version (\d+\.\d+\.\d+)\.", (EDITION / "README.md").read_text(), re.M)
     v["directory README"] = m.group(1) if m else None
+    v["ChatGPT plugin.json"] = json.loads((REPO / "chatgpt" / "buzz-me-in" / ".codex-plugin" / "plugin.json").read_text())["version"]
     m = re.search(r"^## \[?(\d+\.\d+\.\d+)", (REPO / "CHANGELOG.md").read_text(), re.M)
     v["CHANGELOG.md"] = m.group(1) if m else None
     return v

@@ -2,6 +2,19 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.12.0 (not released)
+
+**It works in ChatGPT too, as a beta.** The same eight no-code skills, called Buzz Me In: Job Search there. People add it from this repository in the ChatGPT desktop app or Codex, or from a zip in a browser; the README has the steps. It isn't in ChatGPT's own directory: OpenAI takes plugins without a server only from publishers it picks.
+
+- **One text, not two.** `scripts/build_chatgpt_edition.py` builds `chatgpt/buzz-me-in` from the directory edition, changing only the assistant's name, a few lines about the app, and the manifest. Tests fail if it isn't current, goes over one of OpenAI's limits, or holds any code.
+- **Each app reads its own listing.** ChatGPT and Codex read `.agents/plugins/marketplace.json`. Claude reads `.claude-plugin/` and never sees it, so nothing changes for anyone using Claude.
+- **Releases carry `buzz-me-in-chatgpt.zip`,** signed and with a fingerprint like the other files. The skill scanner reads the ChatGPT version too.
+- **Tried by a person in ChatGPT:** "who can get me in?" and "what else could I do?". The other skills haven't been tried there.
+
+**"Who can get me in?" has a fixed shape, in every edition:** the best way in, the next place to look, one question, then the draft. In ChatGPT, lines asked for after the draft were dropped twice, and lines before it were kept.
+
+- The directory edition in this release isn't in Anthropic's directory yet: the live version there is still 1.10.0. Tests 391 → 399.
+
 ## 1.11.1 (2027-01-01)
 
 **"Who can get me in?" ends with a drafted note, and looks only where it says it looks.** A test of the no-code edition in another AI app named the right person and stopped there. It had also searched the user's connected chat app, which the plugin never mentions. The app was within the instructions: they listed the sources without saying "and no others", and never said to go on and draft. Both editions had both gaps.

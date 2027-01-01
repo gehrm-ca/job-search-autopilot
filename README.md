@@ -14,6 +14,8 @@ Then it runs itself in Claude: it finds roles that fit, confirms them and screen
 
 **Two editions.** The [directory edition](https://claude.ai/customize/plugins/id/96b402d1-d398-4fce-8163-ebe36c945962%40anthropic-plugin-directory?via=directory) is in Anthropic's plugin directory, where it is called Buzz Me In: Job Search from its next version: eight of the skills as written instructions, with no code. The full edition, described on this page, adds the scripts, the dashboard, Word and PDF resumes and autopilot, and installs from this repository. Both use the same job-search folder.
 
+**In ChatGPT too (beta).** It's called Buzz Me In there. [How to add it](#using-chatgpt).
+
 This repository is a Claude plugin marketplace with one plugin: [`plugins/job-search-autopilot`](plugins/job-search-autopilot). Its [README](plugins/job-search-autopilot/README.md) is the user guide.
 
 ## How it works
@@ -57,12 +59,23 @@ No marketplace? Each [release](https://github.com/gehrm-ca/job-search-autopilot/
 
 In Claude Code: `/plugin install job-search-autopilot --marketplace gehrm-ca/job-search-autopilot`.
 
+## Using ChatGPT?
+
+The same eight no-code skills work in ChatGPT, where the plugin is called **Buzz Me In: Job Search**. It's a beta: "who can get me in?" and "what else could I do?" have been tried there, and the rest hasn't yet.
+
+- **In the ChatGPT desktop app:** open **Plugins**, then **Add**, then **Add a marketplace**, and enter `gehrm-ca/job-search-autopilot`. Then install **Buzz Me In: Job Search** from it.
+- **In a browser:** download [buzz-me-in-chatgpt.zip](https://github.com/gehrm-ca/job-search-autopilot/releases/latest/download/buzz-me-in-chatgpt.zip) and don't unzip it. On chatgpt.com, open **Plugins** and choose **Add ZIP file**. Not every account has that option. To update, remove it and add the new ZIP.
+- **In Codex:** `codex plugin marketplace add gehrm-ca/job-search-autopilot`, then `codex plugin add buzz-me-in@buzz-me-in`.
+
+Then start a new chat, pick **@Buzz Me In**, and say "who can get me in at <company>?" or "help me find a job". It isn't in ChatGPT's own plugin directory: OpenAI takes plugins without a server only from publishers it picks.
+
 ## What's in the repo
 
 | Path | What it is |
 |---|---|
 | `.claude-plugin/marketplace.json` | The marketplace listing |
 | `directory/job-search-autopilot/` | The directory edition: eight of the skills as instructions only, with no code, listed in Anthropic's plugin directory (which takes scripts only from Verified organizations). Checks are done by reading, and it never submits or sends |
+| `chatgpt/buzz-me-in/`, `.agents/plugins/marketplace.json` | The ChatGPT version, built from the directory edition, and the listing ChatGPT and Codex read |
 | `plugins/job-search-autopilot/` | The plugin (full edition): skills (setup, daily-run, tailor, apply, outreach, be-found, interview-prep, offer, coach, dashboard, review, feedback) and the workspace template with its Python tools |
 | `tests/` | The release test set: a made-up person with a 400-person made-up network, three made-up quick-start personas, seven sample postings (including a likely ghost job and a scam), a clean and a deliberately broken package, and the automated tests |
 | `RELEASE-EVAL.md` | The end-to-end check Claude runs on the test set before a release |

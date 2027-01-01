@@ -1,0 +1,47 @@
+{
+  "name": "buzz-me-in",
+  "version": "1.12.0",
+  "description": "Find a job through people you know: referral asks, honest tailored resumes, interview prep and offers. You send every note.",
+  "author": {
+    "name": "Buzz Me In"
+  },
+  "homepage": "https://github.com/gehrm-ca/job-search-autopilot",
+  "repository": "https://github.com/gehrm-ca/job-search-autopilot",
+  "license": "MIT",
+  "keywords": [
+    "job search",
+    "resume",
+    "cover letter",
+    "networking",
+    "referrals",
+    "interview prep",
+    "career"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Buzz Me In: Job Search",
+    "shortDescription": "Get in through people you know",
+    "longDescription": "A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. Name the companies you want. This plugin works out who can get you into each one, from the people you name, your sent email and your LinkedIn connections, and drafts the referral, intro and catch-up asks. Then it tailors a resume from your own career story, using only numbers you approved, and helps with applications, interview prep and offers.\n\nYou can start in any chat with nothing set up: say \"help me find a job\", \"who can get me in?\" or \"tailor my resume for this posting\".\n\nYou send every note and submit every application. It is eight skills written as plain instructions, with no code and no server. Checks are done by reading, so read what it writes before you send it. It can't promise interviews or offers.",
+    "developerName": "Buzz Me In",
+    "category": "Productivity",
+    "capabilities": [
+      "Work out who can get you into a company",
+      "Draft referral, intro and follow-up notes",
+      "Find current openings and screen out likely scams",
+      "Tailor a resume and cover letter to one posting",
+      "Prepare for interviews and compare offers"
+    ],
+    "websiteURL": "https://github.com/gehrm-ca/job-search-autopilot",
+    "supportURL": "https://github.com/gehrm-ca/job-search-autopilot/issues",
+    "privacyPolicyURL": "https://github.com/gehrm-ca/job-search-autopilot/blob/main/PRIVACY.md",
+    "defaultPrompt": [
+      "Help me find a job.",
+      "Who can get me in at a company I want to work for?",
+      "Tailor my resume for this posting."
+    ],
+    "brandColor": "#18325C",
+    "brandColorDark": "#F2A93B",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}

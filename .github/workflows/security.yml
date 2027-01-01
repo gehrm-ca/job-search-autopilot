@@ -46,16 +46,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: Scan the skills of both editions (static analyzers only; nothing is sent anywhere)
+      - name: Scan the skills of every edition (static analyzers only; nothing is sent anywhere)
         run: |
-          for skills in plugins/job-search-autopilot/skills directory/job-search-autopilot/skills; do
+          for skills in plugins/job-search-autopilot/skills directory/job-search-autopilot/skills chatgpt/buzz-me-in/skills; do
             uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
               "$skills" --recursive --format markdown --detailed --output scan-part.md
             cat scan-part.md >> skill-scan.md
           done
           cat skill-scan.md >> "$GITHUB_STEP_SUMMARY"
           cat skill-scan.md
-          for skills in plugins/job-search-autopilot/skills directory/job-search-autopilot/skills; do
+          for skills in plugins/job-search-autopilot/skills directory/job-search-autopilot/skills chatgpt/buzz-me-in/skills; do
             uvx --python 3.12 --from cisco-ai-skill-scanner==2.3.3 skill-scanner scan-all \
               "$skills" --recursive --format summary --fail-on-severity high
           done

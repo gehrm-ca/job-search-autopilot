@@ -1,0 +1,20 @@
+{
+  "name": "buzz-me-in",
+  "interface": {
+    "displayName": "Buzz Me In"
+  },
+  "plugins": [
+    {
+      "name": "buzz-me-in",
+      "source": {
+        "source": "local",
+        "path": "./chatgpt/buzz-me-in"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
