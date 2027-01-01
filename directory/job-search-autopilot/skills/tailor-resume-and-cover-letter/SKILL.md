@@ -1,6 +1,6 @@
 ---
 name: tailor-resume-and-cover-letter
-description: "Builds a tailored application package for one job posting in Job Search Autopilot: captures the posting, checks it for text aimed at AI tools, scores fit, rewrites the resume from the user's career story with only approved numbers, lists what the user doesn't claim, writes a cover letter when needed, and checks the result by reading. Works from a resume pasted in the chat, with nothing set up. Use when the user says 'tailor my resume for this posting', 'help me with my resume', 'rewrite my resume for this job', 'build a package for this job', 'write a cover letter for this company', 'is this role a fit?', pastes a job description, or when the daily session builds packages."
+description: "Builds a tailored application package for one job posting in Buzz Me In: captures the posting, checks it for text aimed at AI tools, scores fit, rewrites the resume from the user's career story with only approved numbers, lists what the user doesn't claim, writes a cover letter when needed, and checks the result by reading. Works from a resume pasted in the chat, with nothing set up. Use when the user says 'tailor my resume for this posting', 'help me with my resume', 'rewrite my resume for this job', 'build a package for this job', 'write a cover letter for this company', 'is this role a fit?', pastes a job description, or when the daily session builds packages."
 license: MIT
 ---
 

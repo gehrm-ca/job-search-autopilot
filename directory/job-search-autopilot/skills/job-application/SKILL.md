@@ -1,6 +1,6 @@
 ---
 name: job-application
-description: "Prepares a job application for Job Search Autopilot from a ready package: every form answer taken from the user's own files, and, when a browser is available and the user asks, the employer's form filled in and left for the user to review and submit. It never presses Submit. Use when the user says 'apply to this company', 'apply to 1 and 3', 'fill in the application', 'get my answers ready', 'I applied', or 'pass on this role'."
+description: "Prepares a job application for Buzz Me In from a ready package: every form answer taken from the user's own files, and, when a browser is available and the user asks, the employer's form filled in and left for the user to review and submit. It never presses Submit. Use when the user says 'apply to this company', 'apply to 1 and 3', 'fill in the application', 'get my answers ready', 'I applied', or 'pass on this role'."
 license: MIT
 ---
 

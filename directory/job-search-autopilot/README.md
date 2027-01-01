@@ -1,10 +1,10 @@
-# Job Search Autopilot
+# Buzz Me In: Job Search
 
 Find a job through people you know. Drafts networking and referral notes, tailors an honest resume and cover letter to each job posting, and helps with interview prep and job offers. You send every note. To start, name a company and ask: who can get me in?
 
-Version 1.11.0. Written instructions for Claude, with no code.
+Version 1.11.0. Written instructions for Claude, with no code. Formerly Job Search Autopilot.
 
-A referral is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
+A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
 
 You can start in any Claude chat, on the web or a phone. There is nothing to set up first.
 

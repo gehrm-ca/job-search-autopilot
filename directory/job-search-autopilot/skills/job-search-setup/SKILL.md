@@ -1,10 +1,10 @@
 ---
 name: job-search-setup
-description: "Start here. Sets up Job Search Autopilot in about ten minutes: a job-search folder, the user's career story and approved numbers from their resume, what they are looking for, and a first result (who they know at three companies, and one drafted ask or one tailored resume). Also 'check my setup' and 'check my safety'. Use when the user says 'set up my job search', 'start setup', 'continue setup', 'update my job criteria', 'I don't know what I want', 'what else could I do?', 'suggest roles I haven't thought of', 'work on my career story', 'next role', 'update my writing voice', 'check my setup', 'check my safety', or when the plugin is used for the first time."
+description: "Start here. Sets up Buzz Me In in about ten minutes: a job-search folder, the user's career story and approved numbers from their resume, what they are looking for, and a first result (who they know at three companies, and one drafted ask or one tailored resume). Also 'check my setup' and 'check my safety'. Use when the user says 'set up my job search', 'start setup', 'continue setup', 'update my job criteria', 'I don't know what I want', 'what else could I do?', 'suggest roles I haven't thought of', 'work on my career story', 'next role', 'update my writing voice', 'check my setup', 'check my safety', or when the plugin is used for the first time."
 license: MIT
 ---
 
-# Job Search Autopilot: setup
+# Buzz Me In: setup
 
 Take a new user from nothing to a first real result in about ten minutes, then finish setup one short step at a time. With a folder connected, every step writes real files into it, so they can stop at any point and pick up later with "continue setup".
 

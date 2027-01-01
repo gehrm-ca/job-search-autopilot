@@ -115,6 +115,17 @@ def test_manifest():
         assert name.isascii()
 
 
+def test_the_name_people_see():
+    # The ID can't change: everyone who has the plugin would lose it. Only the name on the listing did.
+    m = json.loads((EDITION / ".claude-plugin" / "plugin.json").read_text())
+    assert m["name"] == "job-search-autopilot" and m["displayName"] == "Buzz Me In: Job Search"
+    readme = (EDITION / "README.md").read_text(encoding="utf-8")
+    assert readme.startswith("# Buzz Me In: Job Search\n")
+    assert readme.count("Job Search Autopilot") == 1 and "Formerly Job Search Autopilot." in readme
+    for p in (EDITION / "skills").rglob("*.md"):
+        assert "Job Search Autopilot" not in p.read_text(encoding="utf-8"), p
+
+
 def test_icon_is_a_square_png_of_the_size_the_directory_wants():
     for plugin in (EDITION, PLUGIN):
         raw = (plugin / ".claude-plugin" / "icon.png").read_bytes()

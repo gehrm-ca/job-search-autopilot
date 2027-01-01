@@ -1,6 +1,6 @@
 ---
 name: find-jobs
-description: "Finds jobs that fit, starting in the chat with nothing set up, and runs the daily job search session for Job Search Autopilot. Reads job-search email for replies and new leads, puts asks to people the user knows first, finds roles that fit, confirms each at the employer's own site, screens out likely ghost jobs and scams, scores them for fit and access, builds tailored packages for the best ones, drafts notes and follow-ups, and ends with a short summary. Everything is a draft; nothing is sent or submitted. Use when the user says 'help me find a job', 'find me jobs', 'I need a job', 'I got laid off', 'run my job search now', 'any new roles today?', 'do today's run', 'what should I do today?', or when a scheduled task asks for the daily job search."
+description: "Finds jobs that fit, starting in the chat with nothing set up, and runs the daily job search session for Buzz Me In. Reads job-search email for replies and new leads, puts asks to people the user knows first, finds roles that fit, confirms each at the employer's own site, screens out likely ghost jobs and scams, scores them for fit and access, builds tailored packages for the best ones, drafts notes and follow-ups, and ends with a short summary. Everything is a draft; nothing is sent or submitted. Use when the user says 'help me find a job', 'find me jobs', 'I need a job', 'I got laid off', 'run my job search now', 'any new roles today?', 'do today's run', 'what should I do today?', or when a scheduled task asks for the daily job search."
 license: MIT
 ---
 

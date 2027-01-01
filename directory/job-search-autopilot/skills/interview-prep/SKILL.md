@@ -1,6 +1,6 @@
 ---
 name: interview-prep
-description: "Interview preparation for Job Search Autopilot: a company prep sheet from fresh, dated sources, a guide for each round (walk-in card, who the user is meeting, pitch, stories, likely questions, setups the round needs, drills, and questions to ask written for each interviewer), scored practice drills, a debrief after each call, and the thank-you. Use when the user says 'I have an interview', 'prep me for this company', 'who am I meeting?', 'drill me', 'mock interview', 'debrief', 'quick debrief', asks for a thank-you note, or when the daily session finds an interview coming up."
+description: "Interview preparation for Buzz Me In: a company prep sheet from fresh, dated sources, a guide for each round (walk-in card, who the user is meeting, pitch, stories, likely questions, setups the round needs, drills, and questions to ask written for each interviewer), scored practice drills, a debrief after each call, and the thank-you. Use when the user says 'I have an interview', 'prep me for this company', 'who am I meeting?', 'drill me', 'mock interview', 'debrief', 'quick debrief', asks for a thank-you note, or when the daily session finds an interview coming up."
 license: MIT
 ---
 
