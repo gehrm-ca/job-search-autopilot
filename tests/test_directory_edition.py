@@ -126,6 +126,16 @@ def test_the_name_people_see():
         assert "Job Search Autopilot" not in p.read_text(encoding="utf-8"), p
 
 
+def test_the_picture_in_both_readmes():
+    # The listing shows this README, so the edition needs its own copy of the picture: a link out of the folder breaks.
+    ours, theirs = EDITION / "images" / "three-doors.png", REPO / "docs" / "img" / "three-doors.png"
+    assert ours.read_bytes() == theirs.read_bytes() and ours.stat().st_size < 1024 * KIB
+    assert [p.name for p in (EDITION / "images").iterdir()] == ["three-doors.png"]
+    alt = re.search(r"^!\[(.+)\]\(images/three-doors\.png\)$", (EDITION / "README.md").read_text(encoding="utf-8"), re.M)
+    assert alt and "made-up" in alt.group(1)
+    assert f'<img alt="{alt.group(1)}" src="docs/img/three-doors.png"' in (REPO / "README.md").read_text(encoding="utf-8")
+
+
 def test_icon_is_a_square_png_of_the_size_the_directory_wants():
     for plugin in (EDITION, PLUGIN):
         raw = (plugin / ".claude-plugin" / "icon.png").read_bytes()
@@ -194,7 +204,8 @@ def test_markdown_names_no_command_script_or_credential():
             m = COMMANDS.search(line)
             assert not m, f"{rel(p)}:{n}: {m.group(0)!r}"
             assert "@" not in line, f"{rel(p)}:{n}: an @ sign (write addresses out in words)"
-            assert not line.lstrip().startswith("!"), f"{rel(p)}:{n}: a line starting with !"
+            picture = rel(p) == "README.md" and line.startswith("![") and line.endswith("](images/three-doors.png)")
+            assert picture or not line.lstrip().startswith("!"), f"{rel(p)}:{n}: a line starting with !"
 
 
 CODE_LINE = re.compile(r"^\s*(?:\$ |> \$|import \w|from \w+ import|def \w+\(|class \w+[(:]|function \w|const |let |var |"
