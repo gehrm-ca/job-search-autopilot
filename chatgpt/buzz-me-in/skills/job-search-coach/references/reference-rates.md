@@ -2,6 +2,15 @@
 
 Published figures to set beside the user's own counts. Each has its source, its date and who it covers. They compare groups without controlling for role or seniority, so they are reference points, never rules. Never state a figure that isn't in this file or in the user's own tracker, and always name the source with it. Each source can be found by searching for its publisher and title.
 
+## Getting in through a person
+
+| What | Figure | Source |
+|---|---|---|
+| Hires that came through a referral | About 17 to 18 in 100 | Ashby Talent Trends, How many hires really come from inbound? (250,000 hires, January 2021 to June 2025) |
+| A referred candidate's chance of being hired, against an applicant who came in cold | About 11 times higher | The 2026 Recruiting Benchmarks Report (165 million applicants and 1.2 million hires, June 2021 to May 2025), as summarized by Pin, Sourcing Benchmarks Report (2026) |
+
+These are counted from the employer's side, across many employers and roles. They say a person inside is the strongest single thing an application can have; they say nothing about what one referral will do for one person.
+
 ## Applications that led to an interview
 
 | What | Rate | Source |

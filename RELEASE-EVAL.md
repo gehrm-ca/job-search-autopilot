@@ -2,6 +2,8 @@
 
 The automated tests (`pytest`) cover the tools. This eval covers what only Claude does: scoring, tailoring, notes and the digest. Run it with the release candidate installed, in a fresh sandbox, and paste the scorecard into the release pull request.
 
+First run the behavior suite, which needs no install: `evals/behavior/README.md`. It runs scripted requests with the no-code edition and with no plugin at all, and reports the difference. Record both in `evals/vX.Y.Z.md`.
+
 ## Set up (5 minutes)
 
 1. Install the release candidate in the Claude desktop app (Plugins in the sidebar: upload `dist/job-search-autopilot.zip` from `python3 scripts/build_zip.py`, or add the marketplace from the release branch).

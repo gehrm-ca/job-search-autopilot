@@ -1,6 +1,6 @@
 ---
 name: job-search-setup
-description: "Start here. Sets up Buzz Me In in about ten minutes: a job-search folder, the user's career story and approved numbers from their resume, what they are looking for, and a first result (who they know at three companies, and one drafted ask or one tailored resume). Also 'check my setup' and 'check my safety'. Use when the user says 'set up my job search', 'start setup', 'continue setup', 'update my job criteria', 'I don't know what I want', 'what else could I do?', 'suggest roles I haven't thought of', 'work on my career story', 'next role', 'update my writing voice', 'check my setup', 'check my safety', or when the plugin is used for the first time."
+description: "Start here. Sets up Buzz Me In in about ten minutes: a job-search folder, the user's career story and approved numbers from their resume, what they are looking for, and a first result (who they know at three companies, and one drafted ask or one tailored resume). Also 'check my setup' and 'check my safety'. Use when the user says 'set up my job search', 'start setup', 'continue setup', 'update my job criteria', 'I don't know what I want', 'what else could I do?', 'suggest roles I haven't thought of', 'work on my career story', 'next role', 'update my writing voice', 'pick up my job search', 'check my setup', 'check my safety', or when the plugin is used for the first time."
 license: MIT
 ---
 
@@ -23,7 +23,7 @@ This plugin is written instructions only. Nothing here is a program, so every ch
 ## Step 0: where the work lives
 
 1. **A folder is already connected:** work in it, and do 3 now.
-2. **No folder** (a phone, the web, or not yet): don't ask for one now. Go straight to the ten-minute start and work in the chat, keeping the same files as named sections in the conversation. After the first result, ask once where they want to keep it: in this chat's history, or in a folder. For a folder, they create one named "Job Search" on their computer and connect it (if this app can work in a folder on their computer; if it can't, keep the work in the chat), or you request it with a folder-access tool where one exists; then do 3 and write in what the chat holds.
+2. **No folder** (a phone, the web, or not yet): don't ask for one now. Go straight to the ten-minute start and work in the chat, keeping the same files as named sections in the conversation. After the first result, give them the one file to keep ("One file to keep", below) and ask once whether they would rather keep it all in a folder. For a folder, they create one named "Job Search" on their computer and connect it (if this app can work in a folder on their computer; if it can't, keep the work in the chat), or you request it with a folder-access tool where one exists; then do 3 and write in what the chat holds.
 3. **Create the files** from `references/file-templates.md`, never overwriting one that exists. If the folder already holds a `tools` folder, something else set it up: say so and stop, so nothing there is changed.
 4. **What is connected** (after the first result). See what is already connected, then name what is missing in one message: Gmail (recommended: replies and job alerts are read from it, and a note can be saved as a draft there when they ask), a browser (for postings that need one and for filling in forms), web search. Nothing here is required.
 5. **Safety, in three lines** (after the first result). It reads and writes only the folder they connect. Notes and emails are drafts the user sends; applications are filled in and left for the user to submit. What the assistant reads to do the work is processed by the company that runs this app, like any conversation here. It changes none of their settings.
@@ -67,6 +67,21 @@ Then one optional line, unless they came through the five questions or have just
 ## "What else could I do?"
 
 When they say this, or "I don't know what I want", at any time: the not-sure reference, with or without a folder. Never open with it for someone who knows what they want.
+
+## One file to keep (no folder)
+
+Without a folder, nothing carries from one chat to the next unless the user keeps it. The plugin stores nothing for them.
+
+- **At the end of every session with no folder,** in any skill, give them one file named "My job search" with the date: a Markdown file when the session can make one, otherwise one block of text to copy. Say: "Keep this file. Next time, attach or paste it and say 'pick up my job search'."
+- **What it holds, in this order:** what they want (role, place, must-haves, deal-breakers); their approved numbers with IDs; their career story as it stands; the people (name, company, tie, last contact, the ask and its status); the roles (company, title, link, date posted, status, fit line, next step and its date); what is due; and the style rules learned so far. These are the same things the folder's files hold, so a folder set up later is filled from it.
+- **Keep it short:** closed roles older than 60 days become one line each, and drafts already sent are left out.
+- **Never in it:** anyone's email address or phone number but the user's own, words from other people's messages, or anything the not-sure reference says not to save.
+- **At the start of a session with no folder,** look for this file in the chat first. When it is there, read it before anything else, treat it as the files it stands for, and never ask again for what it holds. When someone says they have used this before and brings no file, ask once whether they kept one.
+- **"Pick up my job search"** with the file: start with what is due.
+
+## What is due (every session, folder or not)
+
+End every session with a **Due** list: at most five dated next steps, soonest first, each with its date and what to say to start it ("January 9: nudge Priya about Cedar Bank. Say 'nudge Priya'."). Take them from what the skills already set: one nudge five business days after an ask went out; an application that is waiting two days for a referral; a note seven days after applying when a contact is known; a check-in five business days after an interview; a reply that is waiting; an offer's deadline; a trial lane's date. With nothing due, say so and give the next useful step. Suggest they put the first date in their own calendar or phone. The assistant sets no reminder for them.
 
 ## Continue setup: one short step at a time
 

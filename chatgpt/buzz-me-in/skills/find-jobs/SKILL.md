@@ -6,7 +6,7 @@ license: MIT
 
 # Find jobs, and the daily session
 
-**First time here?** With no job-search folder, or nothing set up in it, and the user in the chat, do the first search below, not the daily session.
+**First time here?** With no job-search folder, or nothing set up in it, and the user in the chat, do the first search below, not the daily session. If the chat holds the file they kept from last time (the job-search-setup skill, "One file to keep"), it stands in for the folder: run the daily session from it and hand back the updated file at the end.
 
 The session finds, scores, tailors, drafts and tracks. The user sends every note and presses every Submit. Only sent notes, submitted applications and real conversations count as progress. A person who acted (referred them, replied, posted the role, reached out) outranks any score.
 
@@ -22,7 +22,7 @@ Someone who asks for help finding a job should see real openings in the first fe
 2. **Find up to three openings,** with at most three web searches: Step 4 for where to look, then `references/is-this-real.md` on each. Open every one on the employer's own site. Prefer the last 30 days; leave out anything 60 or more days old. If fewer than three hold up, show those and say so.
 3. **Show each in two or three lines:** the title, the employer and the place; the pay when it is posted; its age, or that the page gives no date; the link; and why it fits. If the page would not open or only the employer's general careers page came up, leave that one out. With a resume or a job history, say what they meet and the biggest gap. With neither, don't score it.
 4. **Ask which one they like, and offer the two next steps for it:** who might get them in there (the **networking-and-referrals** skill), or a resume written for it (the **tailor-resume-and-cover-letter** skill). Do the one they pick, in this chat.
-5. **Only after that first result,** say once that the work lives in this chat's history, and that the **job-search-setup** skill can keep it in a folder on their computer ("set up my job search").
+5. **Only after that first result,** give them the one file to keep and the Due list (the **job-search-setup** skill, "One file to keep" and "What is due"), and say once that the same skill can keep it all in a folder on their computer ("set up my job search").
 
 ## Step 0: before starting
 
@@ -78,6 +78,7 @@ Write `digests/<YYYY-MM-DD>.md` and give the same text as the final message, at 
 6. **Found**: worth a look, not packaged.
 7. **Checked**: how many postings were read, how many skipped and the main reasons, and how many looked like scams, even when that is none.
 8. **What I couldn't do**, and one line that the checks were done by reading.
+9. **Due**: the dated next steps (the job-search-setup skill, "What is due").
 
 Then set `last_run` in `settings/config.json` to the date, changing nothing else in the file. When Gmail is connected and the user asked for the summary by email, save it as a draft addressed to their own address; never send it.
 

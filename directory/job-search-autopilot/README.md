@@ -4,11 +4,11 @@ Find a job through people you know. Drafts networking and referral notes, tailor
 
 ![Who can buzz you in? Three doors, one for each company in a made-up example. Lumen Pay is open: a former colleague, so ask for a referral. Fernhollow Health is ajar: a fellow alum, so ask for 15 minutes. Quillmark Data is closed: nobody you know, so ask a friend for an intro.](images/three-doors.png)
 
-Version 1.12.0. Written instructions for Claude, with no code. Formerly Job Search Autopilot.
+Version 1.13.0. Written instructions for Claude, with no code. Formerly Job Search Autopilot.
 
 A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
 
-You can start in any Claude chat, on the web or a phone. There is nothing to set up first.
+You can start in any Claude chat, on the web or a phone. There is nothing to set up first. With no folder, each session ends with one file for you to keep; bring it back next time and it picks up where you left off.
 
 ## What you can say
 
@@ -25,12 +25,15 @@ You can start in any Claude chat, on the web or a phone. There is nothing to set
 | Prepare for an interview, practice, or review a call | "prep me for Cedar Bank", "drill me", "debrief Cedar Bank" |
 | Handle an offer | "I got an offer", "compare my offers" |
 | Find where the search is stuck | "coach me" |
+| Pick up where you left off, with no folder | "pick up my job search", with the file it gave you last time |
+| Help someone else get in | "someone asked me for a referral" |
+| See how your search went, in counts only | "share my outcome card" |
 
 ## What it runs, reads and sends
 
 - **Runs:** nothing of its own. The plugin is eight skills written in Markdown. It has no scripts, no hooks and no servers.
 - **Reads:** the files in the job-search folder you connect (your resume, career story and tracker); job postings and company pages, through Claude's own web search and browser; and, when you connect Gmail, your job-search email (job alerts, replies from employers, and the names of people you have written to).
-- **Stores:** what it writes goes in that folder on your computer: your profile, career story, tailored resumes, notes, tracker and interview guides. The plugin keeps nothing anywhere else. Without a folder it works in the chat, and what you paste stays in your Claude chat history.
+- **Stores:** what it writes goes in that folder on your computer: your profile, career story, tailored resumes, notes, tracker and interview guides. The plugin keeps nothing anywhere else. Without a folder it works in the chat, what you paste stays in your Claude chat history, and each session ends with one file that you keep yourself.
 - **Sends:** nothing by itself. Notes and emails are drafts saved in your folder, or in your own Gmail when you ask for that, and you send them. An application form is filled in only when you ask, on the employer's own site, and you press Submit. It never messages, connects or posts on LinkedIn, and never fills in LinkedIn's Easy Apply.
 - **Other services your data reaches when you use it:** Gmail, if you connect it (reading, and a draft in your own mailbox when you ask); web search and the pages Claude opens (search words such as a job title, a city or a company name); and an employer's application form when you say "apply". What Claude reads to do the work is processed by Anthropic, like any Claude conversation.
 - **Changes:** only the files in the folder you connect.

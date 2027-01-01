@@ -1,6 +1,6 @@
 ---
 name: job-search-coach
-description: "The Coach for Buzz Me In. Counts the user's own search from their tracker (found, applied, replies, first calls, interviews, offers), finds the one stage where it leaks most, says whether a quiet stretch is bad luck or a reason to change something, compares with published reference rates that carry their sources, and proposes one small change at a time. Use when the user says 'coach me', 'where is my search stuck?', 'why am I not getting interviews?', 'why am I not getting offers?', 'what should I change?', 'how did the experiment go?', or on Fridays in the daily session."
+description: "The Coach for Buzz Me In. Counts the user's own search from their tracker (found, applied, replies, first calls, interviews, offers), finds the one stage where it leaks most, says whether a quiet stretch is bad luck or a reason to change something, compares with published reference rates that carry their sources, and proposes one small change at a time. Use when the user says 'coach me', 'where is my search stuck?', 'why am I not getting interviews?', 'why am I not getting offers?', 'what should I change?', 'how did the experiment go?', 'share my outcome card', or on Fridays in the daily session."
 license: MIT
 ---
 
@@ -24,7 +24,7 @@ Read `data/tracker.csv` and `data/contacts.csv` and count by hand, for the last 
 | Offers | Rows that reached Offer or Accepted |
 | Conversations started | People in `data/contacts.csv` who replied, introduced or referred, plus employers who replied |
 
-Split the applications by how they went in: with a person (a referral, an intro, a recruiter who wrote first) and cold. That split usually says more than any other number.
+Split the applications by how they went in: with a person (a referral, an intro, a recruiter who wrote first) and cold. That split usually says more than any other number. When most went in cold, set it beside the referral figures in `references/reference-rates.md`, with their sources.
 
 ## 2. Decide what to say
 
@@ -55,6 +55,18 @@ Write `coach/<YYYY-MM>.md`, at most 250 words, in plain words. The title is "Coa
 - **Quiet stretch:** bad luck or a reason to change, with the count.
 - **This month's change:** the lever, what changes, the check date.
 - **To drop:** one thing the counts say isn't paying off, or leave the line out.
+
+## 5. The outcome card (when they ask, or once after they accept an offer)
+
+When they say "share my outcome card", or once after "I accepted" (ask first: "Want a card of how your search went, counts only?"), write the card from the counts in section 1 and show it:
+
+- weeks searching, and this plugin's version
+- applications sent, and how many went in with a person
+- asks sent to people they know, and how many were answered
+- referrals and intros received
+- conversations started, first calls, interviews and offers
+
+It holds counts only: no names, companies, titles, places, pay or words from any note. A count they would rather leave out comes out. The card is theirs, and sharing it is their choice: the plugin's page links to where problems and ideas are reported, and a card posted there under the title "Outcome card" shows the next person what to expect. The assistant never posts it.
 
 ## Rules
 

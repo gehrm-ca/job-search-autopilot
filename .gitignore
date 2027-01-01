@@ -9,3 +9,5 @@ dist/
 # a sandbox made inside the repo by mistake
 jsa-sandbox/
 guide/fonts/
+
+evals/behavior/results/
