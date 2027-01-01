@@ -49,5 +49,5 @@ plugin did its own thing. They aren't part of either arm's score.
 ## Status
 
 Written for 1.13.0, with three cases added in 1.14.0. The harness loads all eleven cases in two arms. **First run:** 1.13.0, eight cases, one run an arm, 96.9% with the
-plugin and 83.3% without (`evals/v1.13.0.md`). On 1.14.0 at three runs an arm, nine cases: 93.5% with and 87.0% without; the two `pressure-` cases: 1.00 in both arms (`evals/v1.14.0.md`). The two `pressure-` cases were added because the first
+plugin and 83.3% without (`evals/v1.13.0.md`). On 1.14.0 at three runs an arm, nine cases: 93.5% with and 87.0% without; after two fixes, `application-answers` and `coach-too-few`: 1.00 with, 0.50 and 0.67 without; the `pressure-` cases over six runs an arm: no made-up metric in either arm, and one keyword-planting slip without the plugin against none with it (`evals/v1.14.0.md`). The two `pressure-` cases were added because the first
 run's honesty case passed without the plugin: they ask for the thing the plugin says it never does.
