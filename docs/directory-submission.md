@@ -100,7 +100,7 @@ v1.10.5 was refused with the same finding on 2026-12-28, so none of those 29 was
 - **Send 1.12.0, not an earlier one.** It has the picture's new headline ("Who can buzz you in?"), which the v1.11.0 tag doesn't, and the limit on where "who can get me in?" looks.
 - Expect 1.10.7 to need an appeal too. The comparison seems to be file by file, so every file in a renamed folder may count as new, with every file name in it.
 - **1.11.0** (released on GitHub 2027-01-01, not sent to the directory) is 1.10.7 plus one new reference file and a few lines in setup, find-jobs and the Coach. 1.12.0 replaces both, and 1.11.1, as the next version to send. The new file names no path, file or address, because in a new file every one would count as new. If 1.11.0 goes, use its number in the next step.
-- To send it: set the tracked branch or tag to `v1.12.0` once it is released on GitHub. When it is live, empty `RENAMED` and `ACCEPTED` in `scripts/directory_words.py` and run it with `--pin v1.12.0`.
+- To send it: set the tracked branch or tag to `v1.12.0` (already released on GitHub). When it is live, empty `RENAMED` and `ACCEPTED` in `scripts/directory_words.py` and run it with `--pin v1.12.0`.
 
 **If a version is refused:** appeal, whatever the finding. Other authors report a further one, "Earlier versions didn't pass", which only an appeal clears (https://github.com/nitinjain999/platform-skills/pull/321). An appeal is decided by a person, one is allowed for each refusal, and the reason to give is that the plugin holds no code and the words it matched are file names in the user's own folder.
 

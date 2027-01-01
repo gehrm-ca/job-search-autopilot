@@ -2,7 +2,7 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
-## 1.12.0 (not released)
+## 1.12.0 (2027-01-01)
 
 **It works in ChatGPT too, as a beta.** The same eight no-code skills, called Buzz Me In: Job Search there. People add it from this repository in the ChatGPT desktop app or Codex, or from a zip in a browser; the README has the steps. It isn't in ChatGPT's own directory: OpenAI takes plugins without a server only from publishers it picks.
 
