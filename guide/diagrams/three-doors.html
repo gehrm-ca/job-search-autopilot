@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who can get you in?</title>
+<!-- Source of docs/img/three-doors.png and its copy in the directory edition (python3 guide/render_diagrams.py three-doors).
+     One version for light and dark pages: it has its own background. Type is large because a README image shrinks to
+     about a third of this width on a phone. The companies are made up. -->
+<style>
+@font-face { font-family: "FigtreeLocal"; src: url("../fonts/figtree-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "FigtreeLocal"; src: url("../fonts/figtree-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "GabaritoLocal"; src: url("../fonts/gabarito-latin-600-normal.woff2"); font-weight: 600; }
+:root { --navy: #18325c; --deep: #11233f; --glow: #fff4dc; --amber: #f2a93b; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; background: linear-gradient(var(--navy), var(--deep)); color: #f3f6fc; padding: 52px 56px 50px;
+  font: 500 28px/1.3 "FigtreeLocal", "Figtree", system-ui, sans-serif; }
+h1, h2 { font-family: "GabaritoLocal", "Gabarito", system-ui, sans-serif; font-weight: 600; line-height: 1.05; }
+h1 { font-size: 72px; }
+.lead { font-size: 32px; color: #dbe4f4; margin-top: 16px; max-width: 30em; text-wrap: balance; }
+.doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 28px; }
+svg { display: block; width: 100%; height: auto; }
+h2 { font-size: 40px; margin-top: 14px; white-space: nowrap; }
+.state, .ask { white-space: nowrap; }
+.state { color: var(--amber); font-weight: 600; margin-top: 10px; }
+.ask { color: #f3f6fc; margin-top: 6px; }
+.made-up { font-size: 23px; color: #b9c7e0; margin-top: 28px; }
+</style>
+</head>
+<body>
+  <h1>Who can get you in?</h1>
+  <p class="lead">Name the companies you want. Claude works out who you already know at each one and drafts the ask. You send it.</p>
+  <div class="doors">
+    <div>
+      <svg viewBox="170 180 780 770">
+        <path d="M434 796H762L912 938H186Z" fill="#fff4dc" opacity=".22"/>
+        <path d="M434 796V360A164 164 0 0 1 762 360V796Z" fill="#fff4dc"/>
+        <circle cx="604" cy="454" r="50" fill="#18325c"/><path d="M530 796V586A62 62 0 0 1 592 524H616A62 62 0 0 1 678 586V796Z" fill="#18325c"/>
+        <path d="M434 346 258 410V857L434 796Z" fill="#f2a93b"/><circle cx="300" cy="636" r="15" fill="#18325c"/>
+      </svg>
+      <h2>Lumen Pay</h2>
+      <p class="state">Open: a former colleague</p>
+      <p class="ask">Ask for a referral</p>
+    </div>
+    <div>
+      <svg viewBox="170 180 780 770">
+        <path d="M672 806 762 796 852 938H700Z" fill="#fff4dc" opacity=".22"/>
+        <path d="M434 796V360A164 164 0 0 1 762 360V796Z" fill="#fff4dc"/>
+        <circle cx="664" cy="454" r="50" fill="#18325c"/><path d="M590 796V586A62 62 0 0 1 652 524H676A62 62 0 0 1 738 586V796Z" fill="#18325c"/>
+        <path d="M434 796V360A164 164 0 0 1 762 360V796Z" fill="#f2a93b" transform="translate(434 0) skewY(5) scale(.7 1) translate(-434 0)"/>
+        <circle cx="636" cy="622" r="15" fill="#18325c"/>
+      </svg>
+      <h2>Fernhollow Health</h2>
+      <p class="state">Ajar: a fellow alum</p>
+      <p class="ask">Ask for 15 minutes</p>
+    </div>
+    <div>
+      <svg viewBox="170 180 780 770">
+        <path d="M434 796V360A164 164 0 0 1 762 360V796Z" fill="#c4852a"/>
+        <path d="M474 756V366A124 124 0 0 1 722 366V756Z" fill="none" stroke="#18325c" stroke-width="6" opacity=".35"/>
+        <circle cx="690" cy="600" r="15" fill="#18325c"/>
+        <path d="M400 796H796" stroke="#fff4dc" stroke-width="5" opacity=".3"/>
+      </svg>
+      <h2>Quillmark Data</h2>
+      <p class="state">Closed: nobody you know</p>
+      <p class="ask">Ask a friend for an intro</p>
+    </div>
+  </div>
+  <p class="made-up">A made-up example.</p>
+</body>
+</html>

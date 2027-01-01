@@ -1,5 +1,7 @@
 # Job Search Autopilot
 
+<img alt="Who can get you in? Three doors, one for each company in a made-up example. Lumen Pay is open: a former colleague, so ask for a referral. Fernhollow Health is ajar: a fellow alum, so ask for 15 minutes. Quillmark Data is closed: nobody you know, so ask a friend for an intro." src="docs/img/three-doors.png" width="820">
+
 **Get in through people, not just applications.** Most roles get hundreds of applications, and a referral is worth far more than one more cold resume. Job Search Autopilot maps who can get you into each company you want (your LinkedIn export, your sent email, former colleagues, classmates, the people you name), drafts the referral, intro and catch-up asks in your voice, and puts them before any application, every morning. Cold applications are capped at two a day.
 
 **Ten minutes to your first tailored package.** Give it your resume, the role you want in a sentence, three companies, where you want to work and one must-have. It finds a current posting at each company on the employer's own site, tailors a resume that passes every honesty check, and shows who you know there. The rest of setup arrives as one five-minute step a day.

@@ -9,13 +9,15 @@ Newest first. Versions follow [semantic versioning](https://semver.org): a new f
 - **Only the name people see changes:** the listing, its README and the skills' own text. The plugin's ID, this repository and every link stay `job-search-autopilot`, so nobody who has it needs to install it again. "Who can buzz me in?" starts the networking skill too.
 - The full edition is still called Job Search Autopilot.
 
+**A picture of the idea, at the top of both READMEs.** Three doors, one for each company: open (a former colleague), ajar (a fellow alum) and closed (nobody you know), with what to ask at each. The directory edition carries its own copy, because its README is the listing's page.
+
 **The directory edition starts working in the first message, with nothing set up.** A walk through 1.10.0 as a new user on a phone found two of the most common requests ending in a stop: "find me jobs" said to open a job-search folder the person had never made, and "tailor my resume for this posting" sent them to setup with their resume already in the chat. Setup itself asked for a folder, then connections, then safety, before its first useful question.
 
 - **"Help me find a job" does a first search in the chat:** the job, the place and a resume (or the last two jobs in a few words), then up to three openings read on the employer's own site, each with its age, the link and why it fits. A scheduled run with no folder still stops, and someone whose folder is on another computer is told how to open it.
 - **A pasted resume is enough to tailor one.** The one confirmation for the numbers stays; the detour through setup is gone. No resume: the last two or three jobs will do.
 - **Setup gives a first result before any housekeeping.** Where to keep the work, what to connect and the safety lines come after it. Any input can be skipped except the role and the place.
 - **Outreach, applications, interview prep, offers and the Coach** each say how to start with no folder. The Coach takes the counts from the user, as estimates.
-- All of this is in the directory edition only. Tests 368 → 373, with one for the name.
+- All of this is in the directory edition only. Tests 368 → 374, with one for the name and one for the picture.
 
 **The directory edition's skills are named after what people ask for.** The directory's search reads a plugin's name, its short description and its skill names, but not its keywords: a search for "daily-run" found this plugin, and searches for two of its keywords didn't.
 
