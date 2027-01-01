@@ -2,7 +2,7 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
-## 1.11.0 (not released)
+## 1.11.0 (2027-01-01)
 
 **"I don't know what I want" now has an answer.** Setup asked for the role in a sentence, and the directory edition let people skip everything but the role and the place, so someone without a target role had nowhere to go. Career changers got three titles from their resume, which only finds what the resume already suggests.
 
@@ -12,9 +12,9 @@ Newest first. Versions follow [semantic versioning](https://semver.org): a new f
 - **Optional.** It starts when they say so, when they can't name a role, or from one offer after their first result, and never opens setup for someone who knows what they want. The answers feed their deal-breakers and what matters most; they never raise a fit score.
 - **When it's about more than work:** a sign that someone may not want to live stops the job talk in that reply and points to a person to reach. Someone worn out for weeks gets rest before roles. Harassment or unsafe work is named as that, with who handles it.
 - For someone who has just accepted a job, the answers go to work on that job, and the roles become people to talk to later.
-- In both editions, from one shared file. Includes everything in 1.10.7, which was never released on its own. Tests 374 → 387.
+- In both editions, from one shared file. Includes everything in 1.10.7 (see the changelog), which was never released on its own. The directory edition in this release isn't in Anthropic's directory yet: the live version there is still 1.10.0. Tests 374 → 387.
 
-## 1.10.7 (not released)
+## 1.10.7 (released as part of 1.11.0)
 
 **The directory edition has a new name: Buzz Me In: Job Search.** "Autopilot" reads as a tool that applies for you, which this edition never does. A referral is someone inside buzzing you in, and the icon is already an open door.
 
