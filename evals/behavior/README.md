@@ -46,5 +46,5 @@ plugin did its own thing. They aren't part of either arm's score.
 
 ## Status
 
-Written for 1.13.0, with one case added in 1.14.0. The harness loads all nine cases in two arms. **Not run yet:** the environment they were
-written in had no Claude sign-in.
+Written for 1.13.0, with one case added in 1.14.0. The harness loads all nine cases in two arms. **First run:** 1.13.0, eight cases, one run an arm, 96.9% with the
+plugin and 83.3% without (`evals/v1.13.0.md`). Not yet run on 1.14.0 or at three runs an arm.
