@@ -2,7 +2,7 @@
 
 Find a job through people you know. Drafts networking and referral notes, tailors an honest resume and cover letter to each job posting, and helps with interview prep and job offers. You send every note. To start, name a company and ask: who can get me in?
 
-![Who can get you in? Three doors, one for each company in a made-up example. Lumen Pay is open: a former colleague, so ask for a referral. Fernhollow Health is ajar: a fellow alum, so ask for 15 minutes. Quillmark Data is closed: nobody you know, so ask a friend for an intro.](images/three-doors.png)
+![Who can buzz you in? Three doors, one for each company in a made-up example. Lumen Pay is open: a former colleague, so ask for a referral. Fernhollow Health is ajar: a fellow alum, so ask for 15 minutes. Quillmark Data is closed: nobody you know, so ask a friend for an intro.](images/three-doors.png)
 
 Version 1.11.0. Written instructions for Claude, with no code. Formerly Job Search Autopilot.
 
