@@ -2,6 +2,25 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.14.0 (2027-01-01)
+
+**A name on a list is not a way in.** The shortlist used to put any role with a person behind it ahead of every cold one, so a weak tie could bury a role that fit far better.
+
+- **Only someone who has acted or will vouch outranks fit:** a recruiter or hiring manager who wrote, a referral someone offered, a hiring manager's own post. Everything else is ordered by fit, and a weak tie (a connection, a former employer) counts for a little: the same 15 points the propose rule already gives it, so there is no new setting.
+- **A weak tie is a reason to ask that person first,** not a reason to move the role up. The cap on cold applications is unchanged.
+- **The Coach splits applications three ways** (a person who acted or vouched, a weak tie, cold), so each user's own counts can confirm the order or overrule it.
+- Checked against one real search's tracker, read-only: weak ties did about as well there as cold applications, and warm introductions did far better.
+
+**The Due list says why and how long.** Each item carries a few words on why it matters and about how long it takes. A reply an employer is waiting for and an interview in the next three days come first.
+
+**The outcome card tells drafted from done.** Asks drafted, sent and answered are counted apart, and so are calls and interviews invited and held. It can carry the user's own estimate of hours a week, and a weekly version for someone in a pilot.
+
+**The listing says what works where:** a chat with nothing connected, web search off, Gmail, a browser, and the desktop app with a folder, each with what it can and can't do.
+
+- All of this is in the no-code edition and the ChatGPT version built from it. The full edition orders the day in a program and is taking fixes only, so its order is unchanged.
+- One more behavior case, `what-first`, for the new order. The suite still hasn't been run (`evals/v1.14.0.md`).
+- 1.13.0 was merged and not released on its own; a 1.14.0 release carries both. The no-code edition in this release isn't in Anthropic's directory yet: the live version there is still 1.10.0. Tests 406 → 411.
+
 ## 1.13.0 (2027-01-01)
 
 **Buzz Me In remembers, with no folder.** Most people meet the no-code edition in a browser or on a phone, where nothing carried from one chat to the next.

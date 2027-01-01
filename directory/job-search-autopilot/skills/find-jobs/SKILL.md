@@ -57,7 +57,7 @@ Follow `references/sources.md`. Every candidate needs the full posting text and 
 
 ## Step 6: build packages
 
-For the top shortlisted roles, in order, follow the **tailor-resume-and-cover-letter** skill in full, including every check. Roles with a person behind them go first. Cold applications come last, at most `cold_per_day` a day, and only while the week is under `cold_apps_per_week`.
+For the top shortlisted roles, in order, follow the **tailor-resume-and-cover-letter** skill in full, including every check. Build in the shortlist's order (`references/scoring.md`, "Order"): roles where someone has acted or will vouch first, then the rest by fit, with a weak tie counting for a little. Cold applications stay at most `cold_per_day` a day, and only while the week is under `cold_apps_per_week`.
 
 **Referral first.** When someone at a top-tier company could refer the user and they haven't applied, draft the referral ask and list the package under "Send", not under "Apply". Once the user says the ask went out, wait two days for an answer; after that it's listed under Apply either way.
 

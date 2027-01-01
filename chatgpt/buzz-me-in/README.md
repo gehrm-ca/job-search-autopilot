@@ -1,6 +1,6 @@
 # Buzz Me In: Job Search
 
-Version 1.13.0, for ChatGPT (beta). Written instructions, with no code. How to add it: https://github.com/gehrm-ca/job-search-autopilot#using-chatgpt
+Version 1.14.0, for ChatGPT (beta). Written instructions, with no code. How to add it: https://github.com/gehrm-ca/job-search-autopilot#using-chatgpt
 
 A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. Name the companies you want. This plugin works out who can get you into each one, from the people you name, your sent email and your LinkedIn connections, and drafts the referral, intro and catch-up asks. Then it tailors a resume from your own career story, using only numbers you approved, and helps with applications, interview prep and offers.
 
