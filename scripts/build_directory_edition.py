@@ -230,7 +230,10 @@ COPIES = [
         ("exactly as `situation.clearance` has it", "exactly as `profile/about-me.md` has it"),
         ("; `doctor.py` reminds them to confirm.", ", so ask them to confirm it once a month."),
     ]),
+    ("setup/references/not-sure.md", "setup/references/not-sure.md", []),
     ("coach/references/levers.md", "coach/references/levers.md", [
+        ("the five questions in the setup skill's `references/not-sure.md`",
+         "the five questions in the not-sure reference in the job-search-setup skill"),
         ("Each lever has an id (used with `coach.py propose --lever`), what the system can change or prepare,",
          "Each lever has a name, what Claude can change or prepare,"),
         (" The ids match `LEVERS` in `tools/coach.py`.", ""),

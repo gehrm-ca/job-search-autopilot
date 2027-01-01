@@ -6,7 +6,7 @@ Each lever has a name, what Claude can change or prepare, what only the person c
 
 | Lever | The system | The person | Cost |
 |---|---|---|---|
-| `adjacent-titles` | Proposes three titles their corpus supports; adds one as a lane on a yes | Picks which | A few minutes |
+| `adjacent-titles` | Proposes three titles their corpus supports; adds one as a lane on a yes. If they want something different, offers the five questions in the not-sure reference in the job-search-setup skill | Picks which | A few minutes |
 | `more-sources` | Reads more target companies' careers pages and adds one more web search a session | Turns on job alerts by email | A little more time |
 | `career-pages` | Reads target companies' career pages more often | Adds five companies to the list | More run time |
 | `loosen-knockout` | Shows the knockout that skipped the most good fits | Decides whether it still holds | None, if it no longer matters to them |

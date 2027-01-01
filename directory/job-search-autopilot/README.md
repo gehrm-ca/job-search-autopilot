@@ -2,7 +2,7 @@
 
 Find a job through people you know. Drafts networking and referral notes, tailors an honest resume and cover letter to each job posting, and helps with interview prep and job offers. You send every note. To start, name a company and ask: who can get me in?
 
-Version 1.10.7. Written instructions for Claude, with no code.
+Version 1.11.0. Written instructions for Claude, with no code.
 
 A referral is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
 
@@ -13,6 +13,7 @@ You can start in any Claude chat, on the web or a phone. There is nothing to set
 | You want to | Say |
 |---|---|
 | Start, with nothing set up | "help me find a job" |
+| Find a direction when you're not sure | "what else could I do?" |
 | Keep it all in a folder on your computer | "set up my job search" |
 | See who can get you into a company | "who do I know at Cedar Bank?" |
 | Ask someone for a referral or an intro | "draft a note to Priya about the payments role" |

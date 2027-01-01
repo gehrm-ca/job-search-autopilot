@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Start here. Setup for Job Search Autopilot - a ten-minute start for new users (one tailored package for a real role and who they know at three companies), then the rest of setup one short step a day, plus "check my setup" (a health check) and "check my safety". Covers target roles and companies, the master resume, writing voice, LinkedIn and the network map, notifications, co-pilot or autopilot mode and the daily scheduled run. Use when the user says "set up my job search", "start setup", "continue setup", "skip", "full setup", "redo setup", "show me with sample data", "update my job criteria", "next role", "update my writing voice", "set up my LinkedIn", "build my network map", "switch to autopilot", "change my notifications", "schedule my daily job search", "pause the daily run", "process my inbox", "check my setup", "check my safety", "switch to light mode", "no search on weekends", "change my weekly targets", or when the plugin is used for the first time.
+description: Start here. Setup for Job Search Autopilot - a ten-minute start for new users (one tailored package and who they know at three companies), then the rest of setup one short step a day, plus "check my setup" (a health check) and "check my safety". Covers target roles and companies, the master resume, writing voice, LinkedIn and the network map, notifications, co-pilot or autopilot mode and the daily scheduled run. Use when the user says "set up my job search", "start setup", "continue setup", "skip", "full setup", "redo setup", "show me with sample data", "update my job criteria", "what else could I do?", "I don't know what I want", "next role", "update my writing voice", "set up my LinkedIn", "build my network map", "switch to autopilot", "change my notifications", "schedule my daily job search", "pause the daily run", "process my inbox", "check my setup", "check my safety", "switch to light mode", "no search on weekends", "change my weekly targets", or when the plugin is used for the first time.
 license: MIT
 ---
 
@@ -55,6 +55,8 @@ Read the reference file for a phase when you start it.
 "Check my setup" at any time: run `python3 tools/doctor.py`, explain each FIX line in plain words, and offer to fix them in order.
 
 "Interview-ready checklist" (also offered before the first interview when `setup.interview_ready` is false): camera, sound and light; a quiet room; the walk-in card on a phone; the posting and resume they sent open; a glass of water. Set `setup.interview_ready` to true when done.
+
+"I don't know what I want", "what else could I do?" or "suggest roles I haven't thought of" at any time, or no answer to the question about the role: follow `references/not-sure.md` (five questions, then up to three roles to test). Offer it once after a new user's first result; never open with it for someone who knows what they want.
 
 ## Finishing
 

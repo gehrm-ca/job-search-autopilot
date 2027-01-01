@@ -29,6 +29,8 @@ Weigh the work, not only the list: when the posting's responsibilities or field 
 
 A posting that fits well (75 or more) but sits outside every lane in `profile/criteria.md` gets one line: "Try this title? <job title> (<why it fits>)". Never shortlist it on its own.
 
+**Trial lane** (its Notes start with "Trial until"): a direction they are testing, not yet a target. Give it at most one web search a week. Score its roles as usual, but record them as Found, and build no package and prepare no application, until its Notes say "Talked" or the user says to go ahead. A role that someone brought to them (access `inbound` or `referral`) is the exception. The best one gets one line in the summary, beside who to talk to. On the trial date, ask once: keep or drop.
+
 ## 3. Access (the best one wins)
 
 | Access | Meaning |

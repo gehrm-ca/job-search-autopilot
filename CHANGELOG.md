@@ -2,6 +2,18 @@
 
 Newest first. Versions follow [semantic versioning](https://semver.org): a new feature is a minor version, a fix is a patch.
 
+## 1.11.0 (not released)
+
+**"I don't know what I want" now has an answer.** Setup asked for the role in a sentence, and the directory edition let people skip everything but the role and the place, so someone without a target role had nowhere to go. Career changers got three titles from their resume, which only finds what the resume already suggests.
+
+- **Five questions, about five minutes,** sent together, a few words each: a workday they would repeat, what people come to them for, a problem that bugs them, what they never want to do again, and the boss and team that got their best work. Claude reads the answers back and says which are new and which repeat what it already had.
+- **Then up to three roles:** one close, one sideways, one surprising. Each needs a reason in their own words, an opening read on the employer's own site, what they meet and the biggest gap, the pay against their floor, whether people make that move, and who could tell them what the work is like. A page that won't open makes a lead, never an opening.
+- **A talk before an application.** A role they pick becomes one trial lane for four weeks. The daily run gives it one search a week and builds nothing for it until they have talked to someone who does the work, unless a person brought them the role or they say to go ahead. On the trial date it asks once: keep or drop.
+- **Optional.** It starts when they say so, when they can't name a role, or from one offer after their first result, and never opens setup for someone who knows what they want. The answers feed their deal-breakers and what matters most; they never raise a fit score.
+- **When it's about more than work:** a sign that someone may not want to live stops the job talk in that reply and points to a person to reach. Someone worn out for weeks gets rest before roles. Harassment or unsafe work is named as that, with who handles it.
+- For someone who has just accepted a job, the answers go to work on that job, and the roles become people to talk to later.
+- In both editions, from one shared file. Includes everything in 1.10.7, which was never released on its own. Tests 372 → 385.
+
 ## 1.10.7 (not released)
 
 **The directory edition starts working in the first message, with nothing set up.** A walk through 1.10.0 as a new user on a phone found two of the most common requests ending in a stop: "find me jobs" said to open a job-search folder the person had never made, and "tailor my resume for this posting" sent them to setup with their resume already in the chat. Setup itself asked for a folder, then connections, then safety, before its first useful question.

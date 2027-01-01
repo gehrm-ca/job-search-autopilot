@@ -1,6 +1,6 @@
 ---
 name: job-search-setup
-description: "Start here. Sets up Job Search Autopilot in about ten minutes: a job-search folder, the user's career story and approved numbers from their resume, what they are looking for, and a first result (who they know at three companies, and one drafted ask or one tailored resume). Also 'check my setup' and 'check my safety'. Use when the user says 'set up my job search', 'start setup', 'continue setup', 'update my job criteria', 'work on my career story', 'next role', 'update my writing voice', 'check my setup', 'check my safety', or when the plugin is used for the first time."
+description: "Start here. Sets up Job Search Autopilot in about ten minutes: a job-search folder, the user's career story and approved numbers from their resume, what they are looking for, and a first result (who they know at three companies, and one drafted ask or one tailored resume). Also 'check my setup' and 'check my safety'. Use when the user says 'set up my job search', 'start setup', 'continue setup', 'update my job criteria', 'I don't know what I want', 'what else could I do?', 'suggest roles I haven't thought of', 'work on my career story', 'next role', 'update my writing voice', 'check my setup', 'check my safety', or when the plugin is used for the first time."
 license: MIT
 ---
 
@@ -30,7 +30,7 @@ This plugin is written instructions only. Nothing here is a program, so every ch
 
 ## The ten-minute start
 
-**Five inputs, one message.** Ask for all five at once, leaving out any they've already given, and say that they can skip any but the role and the place:
+**Five inputs, one message.** Ask for all five at once, leaving out any they've already given, and say that they can skip any but the role and the place ("not sure" is a fine answer for the role):
 
 1. Their resume (attached, pasted, or dropped in the folder's `inbox`). If it isn't to hand: their last two jobs, with the title, the employer, the years, and what they did.
 2. The role they want, in a sentence ("a senior data analyst on a retail team").
@@ -39,6 +39,8 @@ This plugin is written instructions only. Nothing here is a program, so every ch
 5. One must-have ("at least $95K base", "no night shifts", "fully remote").
 
 Ask nothing else today. For "suggest some": three employers that hire for that role in that place now, each with a matching posting opened on the employer's own site, its age, and one line on why. Look at up to eight employers and take the newest first: posted in the last 30 days, then 30 to 59 days. Leave out a posting that is 60 or more days old. If fewer than three are left, suggest those, say why, and ask them to name the rest. They pick or swap.
+
+**Not sure about the role:** follow the not-sure reference in this skill's `references` folder now (five questions, then up to three roles to test), then carry on with the role they pick. If none appeals, carry on with the nearest role to their last job and say that's what you did.
 
 If they skip one, carry on without it: no companies means "suggest some", and no must-have means none.
 
@@ -59,6 +61,12 @@ If they skip one, carry on without it: no companies means "suggest some", and no
 **Then the housekeeping, once:** where to keep the work, what else to connect, and safety (Step 0).
 
 **Close in five lines:** what was saved and where; what was checked and that it was checked by reading; that nobody can promise interviews or offers and that they stay responsible for what they send; what to say next ("run my job search now", "who do I know at <company>?", "tailor my resume for <posting link>"); and that "continue setup" picks up the rest.
+
+Then one optional line, unless they came through the five questions or have just said no to them: "Want up to three roles you may not have considered? Five questions, five minutes." On a yes, follow the same not-sure reference.
+
+## "What else could I do?"
+
+When they say this, or "I don't know what I want", at any time: the not-sure reference, with or without a folder. Never open with it for someone who knows what they want.
 
 ## Continue setup: one short step at a time
 

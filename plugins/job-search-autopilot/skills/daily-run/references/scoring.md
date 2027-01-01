@@ -39,6 +39,8 @@ Weigh the work, not just the list: when the posting's responsibilities or domain
 
 **Outside every lane:** a posting that matches the corpus well (fit 75 or more) but sits outside every lane gets one line in the digest: "Try this title? <title> (<why it fits>)". Never shortlist it on its own; if the user says yes, add the title to a lane.
 
+**Trial lane** (its Notes start with "Trial until"): a direction they are testing, not yet a target. Give it at most one web search a week. Score its roles as usual, but record them as Found, and build no package and prepare no application, until its Notes say "Talked" or the user says to go ahead. A role that someone brought to them (access `inbound` or `referral`) is the exception. The best one gets one line in the digest, beside who to talk to. On the trial date, ask once: keep or drop.
+
 ## 3. Access (best one wins)
 
 | Access | Meaning |

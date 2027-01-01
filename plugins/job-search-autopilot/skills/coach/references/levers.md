@@ -6,7 +6,7 @@ Each lever has an id (used with `coach.py propose --lever`), what the system can
 
 | Lever | The system | The person | Cost |
 |---|---|---|---|
-| `adjacent-titles` | Proposes three titles their corpus supports; adds one as a lane on a yes | Picks which | A few minutes |
+| `adjacent-titles` | Proposes three titles their corpus supports; adds one as a lane on a yes. If they want something different, offers the five questions in the setup skill's `references/not-sure.md` | Picks which | A few minutes |
 | `more-sources` | Turns on another source (Hiring Cafe, HN Who's Hiring, LinkedIn hiring posts) | Nothing | A little more run time |
 | `career-pages` | Reads target companies' career pages more often | Adds five companies to the list | More run time |
 | `loosen-knockout` | Shows the knockout that skipped the most good fits | Decides whether it still holds | None, if it no longer matters to them |

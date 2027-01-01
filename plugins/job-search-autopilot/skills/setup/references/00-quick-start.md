@@ -12,12 +12,14 @@ Copy the template (SKILL.md Step 0, items 1 to 3; connectors are checked in item
 
 Open with three lines on what the plugin can and can't do (SKILL.md Step 0, item 5: only this folder; the scripts can't reach the internet; nothing sent but drafts you send; Claude's own processing by Anthropic). Then ask for all five at once, in plain words:
 1. Their resume (upload, or paste it).
-2. The role they want, in a sentence ("a senior data analyst on a retail team").
+2. The role they want, in a sentence ("a senior data analyst on a retail team"), or "not sure".
 3. Three companies they'd love to work for, or "suggest some" (then look at up to eight employers and suggest the three with the newest matching postings, none older than 30 days, with each posting's age; with fewer than three, say so and ask them to name the rest).
 4. Where: a city, remote, or both.
 5. One must-have ("at least $95K base", "no night shifts", "fully remote").
 
-Don't ask anything else today. If they say "show me with sample data" first, run `python3 tools/build_dashboard.py --demo` and open or send `dashboard-demo.html` (under a minute), then come back to the five inputs.
+Don't ask anything else today, with one exception: if the role is "not sure", follow `not-sure.md` now, then carry on with the role they pick. If none appeals, carry on with the nearest role to their last job and say that's what you did.
+
+If they say "show me with sample data" first, run `python3 tools/build_dashboard.py --demo` and open or send `dashboard-demo.html` (under a minute), then come back to the five inputs.
 
 "Suggest some": three employers that hire for that role in that place now, each with a current matching posting (web search), one line on why each. They pick or swap.
 
@@ -47,6 +49,8 @@ Before reading their mail, if Gmail is connected and `safety.gmail_send_blocked`
 ## 7. Close (under a minute)
 
 Show, in this order: the package (where it is, the one thing to check before sending), the warm paths, and the first setup step from `python3 tools/quickstart.py next`. Say plainly that nothing is scheduled yet: tomorrow, "run my job search now" does a full run, and each day's digest brings one setup step of five minutes or less (each can be skipped). "Continue setup" any time does the next step now. One line on what to expect: searches take three to four months for most people (the typical first offer comes around day 102), and Friday's digest says whether a quiet week is bad luck or a reason to change something. `python3 tools/quickstart.py status` and `python3 tools/doctor.py` list what's left.
+
+Then one optional line, unless they came through `not-sure.md` or have just said no to it: "Want up to three roles you may not have considered? Five questions, five minutes." Follow `not-sure.md` on a yes.
 
 Rebuild the dashboard (`python3 tools/build_dashboard.py`) and open or send it.
 

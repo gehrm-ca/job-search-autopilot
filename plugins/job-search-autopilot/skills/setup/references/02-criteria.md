@@ -9,7 +9,7 @@ A lane is one role family the search runs in parallel (most people have one or t
 - A: Product management. Titles: Senior Product Manager, Group Product Manager, Principal PM. Floor: Senior.
 - B: Program management. Titles: Senior Program Manager, Technical Program Manager. Floor: Senior.
 
-Ask with one multi-select card ("Which of these should the search cover?"), then let them edit titles and floors in plain text. Ask which titles are too junior or simply wrong ("never propose").
+Ask with one multi-select card ("Which of these should the search cover?"), then let them edit titles and floors in plain text. Ask which titles are too junior or simply wrong ("never propose"). If they can't name a role, or none of the lanes appeals, follow `not-sure.md` and come back with what they pick.
 
 ## 2. One card for the shape of the job
 
@@ -36,7 +36,7 @@ Say it in one line first: "A few questions about your situation, so every match 
 
 Write the answers to the config's `situation` block (read-modify-write): `work_authorization`, `availability`, `clearance`, `quiet_search`, `career_change`, `career_break`, `hours`. Never guess a field; leave it empty. Then, only for what they picked:
 - **Quiet search:** set `quiet_search.enabled` and `current_employer`: its postings are skipped and its people are left out of connection matches automatically (the resume still names it, as it should). Put their work email and anything else that must never appear in the about-me's `## Confidential (always checked)` section. Phone notification previews become a generic line. Remind them once, in three short lines: don't run the search on a work device or work network; set LinkedIn's Open to Work to recruiters only, or off; give references only after an offer.
-- **Career change:** propose three adjacent titles their corpus supports, with the evidence for each ("You've designed and run training for 120 teachers a year: Instructional Designer"). Add the ones they pick as their own lane. Associate and Junior titles stay in for them (no default exclude words).
+- **Career change:** propose three adjacent titles their corpus supports, with the evidence for each ("You've designed and run training for 120 teachers a year: Instructional Designer"). Add the ones they pick as their own lane. Associate and Junior titles stay in for them (no default exclude words). To look wider than the corpus suggests, offer `not-sure.md`.
 - **Career break:** ask for the dates and the one line they're comfortable showing ("Family caregiving, 2019 to 2024"). Nothing more: the reason is theirs. The corpus interview skips the break unless they open it.
 - **Veteran or transitioning service member:** copy the starter list from the tailor skill's `references/veterans.md` into `profile/acronyms.md` ("Explain or replace"), and let them move any their field knows to "Use as is".
 - **Part-time:** set `hours.type` and the weekly maximum.

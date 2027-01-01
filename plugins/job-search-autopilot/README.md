@@ -73,6 +73,7 @@ The digest lists roles to apply to (each with a ready package), notes to send, i
 - "show my dashboard"
 - "process my inbox" (after dropping files into the `inbox` folder)
 - "switch to autopilot", "switch to light mode", "pause the daily run", "update my job criteria", "next role" (another 15-minute career-story session)
+- "I don't know what I want" or "what else could I do?" (five questions, then up to three roles to test by talking to someone first)
 - "check my setup" (a health check that lists anything missing)
 - "review my first week" (a 10-minute tune-up; the digest reminds you after seven days), later "tune my search" and "what's working in my search?"
 - "reply to the recruiter at <company>", "mark <company> ghosted", "no search on weekends", "change my weekly targets"
@@ -178,4 +179,4 @@ This is the full edition: it runs scripts on your computer. Anthropic's plugin d
 
 Job Search Autopilot helps you apply well and often; it can't promise interviews or offers. Claude can make mistakes: read what it writes before you send or submit it, because you're responsible for your applications and messages. Use LinkedIn and job sites within their terms. Provided under the MIT License, as is, without warranty.
 
-Version 1.10.7.
+Version 1.11.0.
