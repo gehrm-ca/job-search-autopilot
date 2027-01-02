@@ -47,6 +47,8 @@ It is a Markdown file named START-HERE, at the top of the folder.
 > | You want to | Say |
 > |---|---|
 > | Finish or redo setup | "continue setup" |
+> | See what is done and what to do next | "show my progress" |
+> | Show it what you like, from five real jobs | "learn what I like" |
 > | See who can get you into a company | "who do I know at <company>?" |
 > | Draft a note to someone | "draft a note to <name> about <role>" |
 > | Tailor a resume for one posting | "tailor my resume for <posting link>" |
@@ -185,11 +187,17 @@ It is a Markdown file named START-HERE, at the top of the folder.
 > - Deal-breakers (auto-skip):
 > - Hard requirements I can't meet (e.g. a certification I don't hold): a posting that demands one is skipped unless someone inside can vouch for me.
 >
-> ## What matters most (ranked; becomes the tie-breaker weights)
+> ## What matters most (ranked; counts most in the want score)
 >
 > 1.
 > 2.
 > 3.
+>
+> ## Learned from roles you passed on
+>
+> Each line: the rule in your words, `skip` (never show these) or `lower` (show them further down), and the date.
+>
+> -
 >
 > ## Timeline
 >

@@ -45,6 +45,8 @@ Follow `references/round-guide.md` for the sections and `references/drills-and-d
 
 Before the guide is done, check it by reading: the three opening sections are there; every source has a date; every question has an anchor; every number of the user's is on the approved list; nothing claims a term on the package's Not claimed list.
 
+Give the guide with one line under it: "Want to practice? Say 'drill me'; about 10 minutes." Leave it out when they already have for this round.
+
 ## 4. Who you're meeting
 
 For each named interviewer: current title and team, time there, earlier companies and functions, public talks, posts or writing from the last two years (each dated), and shared ties with the user (employers, schools, people in `data/contacts.csv`). Then what they will likely test, one opener drawn from their public professional work, and the two or three questions written for them. A source for every line. **Professional information only:** never home location, family, personal social accounts, age, or anything they haven't made public at work.

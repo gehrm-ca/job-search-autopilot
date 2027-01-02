@@ -29,6 +29,7 @@ Split the applications by how they went in, three ways: with a person who acted 
 ## 2. Decide what to say
 
 - **Too little to judge.** Fewer than 20 applications: say so in one line, give the counts, and compare nothing with a reference. The first change is usually sending at the weekly pace in the settings (`weekly_target_applications`), with asks to people first.
+- **Wrong jobs.** When the user passed on more than half of the last ten roles they were shown, the leak is before any application: what they want isn't written down right. The change is the five-job exercise ("learn what I like", the preferences reference in the job-search-setup skill), not more applications.
 - **Conversations first.** Conversations started is the leading measure; the stages after it lag by weeks. Flat for two weeks with few replies: the change is more asks to people the user knows.
 - **Bad luck or a problem.** Use the table in `references/reference-rates.md` for the number of applications in a row with no reply, and name the rate it assumes and that rate's source whenever a chance from it is given. Within ordinary luck: say so, and don't propose a change for a quiet stretch alone. Beyond it: name the stage to look at.
 - **Where it leaks.** With 20 or more applications, compare each stage's rate with the reference in `references/reference-rates.md`, always with the sample beside it ("2 of 31") and the source of the reference. The stage furthest below its reference is this month's focus. A stage with no sourced reference is compared only with the user's own earlier weeks.

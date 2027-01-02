@@ -1,6 +1,6 @@
-# Scoring: fit times access
+# Scoring: fit, access and want
 
-Two questions decide what gets proposed: **Can they truthfully meet what the posting asks?** (fit) and **Is there a person who can get their application read?** (access). Preferences from `profile/criteria.md` only break ties.
+Two questions decide what gets proposed: **Can they truthfully meet what the posting asks?** (fit) and **Is there a person who can get their application read?** (access). A third, **How much would they want it?** (want), orders roles that are close, and keeps work from going into a job they'd turn down. Show all three apart, never blended into one number.
 
 Run "Is this real?" (the reference with that name) on every posting first, so a scam that also fails a knockout is still named as a scam.
 
@@ -8,7 +8,8 @@ Run "Is this real?" (the reference with that name) on every posting first, so a 
 
 Skip the role, with the reason, if any of these holds:
 
-- A company or title on the never-propose lists, or a deal-breaker in `profile/criteria.md`.
+- A company or title on the never-propose lists, a deal-breaker in `profile/criteria.md`, or a rule marked `skip` under "Learned from roles you passed on" there (name the rule).
+- A must-have in `profile/criteria.md` that the posting plainly fails. When the posting says nothing about it, that isn't a knockout: name it as a question in the role's line.
 - Location or work model outside what `profile/criteria.md` allows.
 - Pay is posted and its top is below the base floor. With no pay posted, estimate from the company's other postings or public salary data and mark it "pay unposted".
 - A hard requirement the corpus can't support (a license, a clearance, a degree, a certification, a minimum of hands-on skill), or an application question they couldn't answer truthfully at the level asked.
@@ -44,7 +45,25 @@ A posting that fits well (75 or more) but sits outside every lane in `profile/cr
 
 Record who, and how the user knows them, in the tracker's `contact` cell. Never guess a tie: an inferred one is labeled "inferred".
 
-## 4. Propose or not
+## 4. Want (0 to 10)
+
+From `profile/criteria.md`, or from what they've said in this chat when there is no file. It says nothing about whether they'd get the job.
+
+1. **List what they want.** What matters most counts 3 for the first, 2 for the second and 1 for the third. Then 1 each for an industry they want, the company size or stage they prefer, their target pay, and the work model they prefer. Count nothing twice: when remote is one of the three, leave out work model.
+2. **Mark each** met, partly or not. Partly is half: a posted range that starts below the target but reaches it, or stays between the floor and the target; a hybrid job when they want remote and can live with its office days. What the posting, a page you opened and the user all leave unsaid (growth, a good manager, the culture) counts half too, and is named as a question to ask, so a posting that says little isn't flattered by it.
+3. **Want** is the points met, divided by the points counted, times 10, rounded (a half rounds up).
+4. **Take 2 off** for each rule marked `lower` that applies. It never goes below 0. An industry under "Avoid" scores 0 on its line and caps want at 3, however good the rest is.
+
+Write the want line: `want 8 of 10: remote yes, payments yes, company larger than they like; pay not posted` (3 for remote, their first; 2 for payments, their second; 0 for size; half a point for the pay: so 5.5 of 7).
+
+**When fewer than 3 points could be marked from something said,** write `want not known yet`. Never guess it from the resume. The five-job exercise fills it in ("learn what I like", the preferences reference in the job-search-setup skill).
+
+**When fit and want disagree, say so:**
+
+- **A good fit they wouldn't want** (want 3 or less, and nobody has acted or will vouch): record it as Found, name what it misses, and build nothing until they say so: "You meet 7 of 8, but it's fully on-site at a company of 40,000. Want it anyway?"
+- **A stretch they'd love** (want 8 or more, nobody there, fit from `propose_fit_with_person` up to `propose_fit_cold`): too thin to send cold, and worth asking about if someone there will vouch. Record it as Found with that question: "You'd want this one, and it's a stretch. Who do you know there?"
+
+## 5. Propose or not
 
 Shortlist the role when one of these holds (the names are settings):
 
@@ -52,17 +71,21 @@ Shortlist the role when one of these holds (the names are settings):
 - access is `former-employer` or `1st-degree`, and fit is at least `propose_fit_first_degree` (60); or
 - access is `none`, fit is at least `propose_fit_cold` (75), and the week's cold applications are under `cold_apps_per_week` (10).
 
+A want of 3 or less is the exception in section 4: Found, not shortlisted, unless someone has acted or will vouch.
+
 Everything else is recorded as Found (worth keeping an eye on) or Skipped (with the reason).
 
-## 5. Order
+## 6. Order
 
-Two groups, then fit.
+Two groups, then fit, with want for roles that are close.
 
-1. **Someone has acted, or will vouch** (`inbound`, `referral`, `hm-post`): these come first, in that order, then by fit.
-2. **Everything else, by fit.** A weak tie (`former-employer` or `1st-degree`) counts for a little: add the gap between `propose_fit_cold` and `propose_fit_first_degree` (15 by default) to its fit for ordering only, the same allowance the propose rule gives it. So at about the same fit the role with the tie goes first, and a cold role that fits much better is not buried under it. Say the tie and the fit in each role's line.
+1. **Someone has acted, or will vouch** (`inbound`, `referral`, `hm-post`): these come first, in that order, then by fit plus want.
+2. **Everything else, by fit.** A weak tie (`former-employer` or `1st-degree`) counts for a little: add the gap between `propose_fit_cold` and `propose_fit_first_degree` (15 by default) to its fit for ordering only, the same allowance the propose rule gives it. So at about the same fit the role with the tie goes first, and a cold role that fits much better is not buried under it. Then add want (0 to 10, or 5 when it isn't known yet), also for ordering only: it settles roles that are close, and never lifts a job they can't back far above one they can.
 
-A name on a list is not a way in. A link or a bump from someone who barely knows the user does little more than a cold application; a person who will say "talk to this one" does far more. So a weak tie is a reason to ask that person first (the ask may turn it into a referral), not a reason to put the role ahead. When the user's own counts say otherwise (the Coach's split), their counts win: say so and order by them.
+A name on a list is not a way in. A link or a bump from someone who barely knows the user does little more than a cold application; a person who will say "talk to this one" does far more. So a weak tie is a reason to ask that person first (the ask may turn it into a referral), and moves the role up by that allowance and no more. When the user's own counts say otherwise (the Coach's split), their counts win: say so and order by them.
 
-## 6. Record it
+Each role's line gives the three, in this order: `Fit 81. Want 8 of 10. Way in: Priya Shah, former colleague.` With nobody there: `Way in: nobody yet.`
 
-Each role read gets one row in `data/tracker.csv` (the job-search-setup skill's `references/file-templates.md` has the columns and the rules for editing the file by hand): status Shortlisted, Found or Skipped; `fit`; `access`; `legit`; the link; and in `notes` the fit line and, for a skip, the reason.
+## 7. Record it
+
+Each role read gets one row in `data/tracker.csv` (the job-search-setup skill's `references/file-templates.md` has the columns and the rules for editing the file by hand): status Shortlisted, Found or Skipped; `fit`; `access`; `legit`; the link; and in `notes` the fit line, the want line and, for a skip, the reason.

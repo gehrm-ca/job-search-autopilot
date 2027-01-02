@@ -1,6 +1,6 @@
 ---
 name: job-search-setup
-description: "Start here. Sets up Buzz Me In: one question, then a first result in the next reply (who can get them in at a company they name, with the note drafted, or a resume for a posting), then a job-search folder, their career story, approved numbers and criteria, one short step at a time. Also 'check my setup' and 'check my safety'. Use when the user says 'set up my job search', 'start setup', 'continue setup', 'update my job criteria', 'I don't know what I want', 'what else could I do?', 'suggest roles I haven't thought of', 'work on my career story', 'next role', 'update my writing voice', 'add my LinkedIn connections', 'save my search', 'pick up my job search', 'check my setup', 'check my safety', or when the plugin is used for the first time."
+description: "Start here. Sets up Buzz Me In: one question, then a first result in the next reply (who can get them in at a company they name, with the note drafted, or a resume for a posting), then a job-search folder, their career story, approved numbers and criteria, one short step at a time. Also 'check my setup' and 'check my safety'. Use when the user says 'set up my job search', 'start setup', 'continue setup', 'update my job criteria', 'learn what I like', 'show my progress', 'what can Buzz Me In do?', 'I don't know what I want', 'what else could I do?', 'suggest roles I haven't thought of', 'work on my career story', 'next role', 'update my writing voice', 'add my LinkedIn connections', 'save my search', 'pick up my job search', 'check my setup', 'check my safety', or when the plugin is used for the first time."
 license: MIT
 ---
 
@@ -98,7 +98,7 @@ When they say this, or "I don't know what I want", at any time: the not-sure ref
 Without a folder, nothing carries from one chat to the next unless the user keeps it. The plugin stores nothing for them.
 
 - **At the end of every session with no folder,** in any skill, or when they say "save my search", give them one file named "My job search" with the date: a Markdown file when the session can make one, otherwise one block of text to copy. Say: "Keep this file. Next time, attach or paste it and say 'pick up my job search'."
-- **What it holds, in this order:** what they want (role, place, must-haves, deal-breakers); their approved numbers with IDs; their career story as it stands; the people (name, company, tie, last contact, the ask and its status); the roles (company, title, link, date posted, status, fit line, next step and its date); what is due; and the style rules learned so far. These are the same things the folder's files hold, so a folder set up later is filled from it.
+- **What it holds, in this order:** what they want (role, place, must-haves, deal-breakers, what matters most, and the rules learned from passes); their approved numbers with IDs; their career story as it stands; the people (name, company, tie, last contact, the ask and its status); the roles (company, title, link, date posted, status, fit line, next step and its date); what is due; and the style rules learned so far. These are the same things the folder's files hold, so a folder set up later is filled from it.
 - **Keep it short:** closed roles older than 60 days become one line each, and drafts already sent are left out.
 - **Never in it:** anyone's email address or phone number but the user's own, words from other people's messages, or anything the not-sure reference says not to save.
 - **At the start of a session with no folder,** look for this file in the chat first. When it is there, read it before anything else, treat it as the files it stands for, and never ask again for what it holds. When someone says they have used this before and brings no file, ask once whether they kept one.
@@ -108,18 +108,15 @@ Without a folder, nothing carries from one chat to the next unless the user keep
 
 End every session with a **Due** list: at most five dated next steps, each with its date, why it matters in a few words, about how long it takes, and what to say to start it ("January 9: nudge Priya about Cedar Bank. Five business days since your ask; about 2 minutes. Say 'nudge Priya'."). A reply an employer is waiting for and an interview in the next three days come first, whatever their dates; the rest go soonest first. The time is a rough guess: say "about". Take them from what the skills already set: one nudge five business days after an ask went out; an application that is waiting two days for a referral; a note seven days after applying when a contact is known; a check-in five business days after an interview; a reply that is waiting; an offer's deadline; a trial lane's date. With nothing due, say so and give the next useful step. Suggest they put the first date in their own calendar or phone. Claude sets no reminder for them.
 
-## Continue setup: one short step at a time
+After the list, at most one line on a part they haven't used, when its moment has come: an interview is booked and they haven't practiced, about 20 applications or two quiet weeks, three passes in a row. The progress reference in this skill's `references` folder has the moments, the words, and when to say nothing.
 
-Offer the next unfinished step, about ten minutes each. They can skip any of them.
+## Continue setup, and "show my progress"
 
-1. **The people who'd vouch for them** ("who would vouch for me?"): up to ten names and where each works now, then a next step for each. Follow "Start from the people" in the networking-and-referrals skill, section 1.
-2. **Form answers.** The rest of `profile/about-me.md`: work authorization, start date, availability for calls, the pay expectation answer, and the "Confidential" and "Never say or claim" lists.
-3. **Career story** ("work on my career story", "next role"). For one role at a time, newest first, ask and write down: what the team or product looked like when they arrived and when they left; what was broken and what they fixed; their proudest stretch; what their manager praised. After each story, look for a number: a hard figure, a range they'd defend, a proxy (people, markets, how often), or a plain result. A missing number stays missing. Each new number goes to `resume/approved-numbers.md` once they confirm the wording, and so does any number on their resume that no tailored resume has needed yet.
-4. **Criteria in full** ("update my job criteria"). Every section of `profile/criteria.md`: lanes and titles, industries, company size, location, pay, deal-breakers, and what matters most, ranked. "No preference" is a valid entry.
-5. **Writing voice** ("update my writing voice"): `references/voice.md`.
-6. **Job alerts by email.** The user turns on emailed alerts for their titles at LinkedIn, Indeed or Google, so the daily session can read them from Gmail. Give the steps; never do this for them.
-7. **A daily session.** They say "run my job search now" whenever they want one.
-8. **A new LinkedIn connections file,** optional and last: number 3 in the section above. Say first how little it does.
+Both are in the same progress reference. **"Continue setup"** does the first unfinished of its eight steps, one at a time. **"Show my progress"** and "what can Buzz Me In do?" get one short card: what is done, at most three things next with about how long each takes, and what is for later.
+
+## What they like ("learn what I like", "update my job criteria")
+
+Follow the preferences reference in this skill's `references` folder: they react to five real jobs, you read back what it shows, they correct it, and only what they confirm is saved. Never before a first result, unless they ask for it. What it saves is the "want" score on every role after that.
 
 ## Check my setup
 

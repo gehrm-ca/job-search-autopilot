@@ -13,7 +13,9 @@ EDITIONS = {"directory": REPO / "directory/job-search-autopilot/skills", "chatgp
 @pytest.fixture(params=sorted(EDITIONS))
 def skills(request) -> dict:
     root = EDITIONS[request.param]
-    return {n: (root / n / "SKILL.md").read_text(encoding="utf-8") for n in ("job-search-setup", "networking-and-referrals")}
+    out = {n: (root / n / "SKILL.md").read_text(encoding="utf-8") for n in ("job-search-setup", "networking-and-referrals")}
+    out["progress"] = (root / "job-search-setup/references/progress.md").read_text(encoding="utf-8")     # the steps of "continue setup"
+    return out
 
 
 def section(text: str, heading: str) -> str:
@@ -56,7 +58,7 @@ def test_a_new_file_is_never_pushed(skills):
     setup = skills["job-search-setup"]
     part = section(setup, "Their LinkedIn connections file")
     assert "don't suggest asking for a new one" in part and part.index("They have one.") < part.index("They want a new one anyway")
-    steps = [x for x in section(setup, "Continue setup: one short step at a time").splitlines() if x[:1].isdigit()]
+    steps = [x for x in section(skills["progress"], "The steps, in order").splitlines() if x[:1].isdigit()]
     assert "vouch for them" in steps[0] and "LinkedIn connections file" not in steps[0]
     assert "A new LinkedIn connections file" in steps[-1] and "optional and last" in steps[-1]
 

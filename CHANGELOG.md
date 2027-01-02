@@ -33,6 +33,21 @@ Newest first. Versions follow [semantic versioning](https://semver.org): a new f
 - One more behavior case, `first-message`. Not run yet.
 - The full edition takes fixes only, and its quick start runs in a program, so it is unchanged.
 
+**What you want now counts, and has its own number.** The no-code edition asked for industries, company size and what matters most, and learned rules from roles you passed on. Nothing read them: the scoring text said preferences only break ties, with no rule for it.
+
+- **Each role shows three things apart:** fit (how well you meet its list), want (0 to 10, how much you'd want it) and the way in. Want comes from what matters most, in order, then industry, company size, target pay and work model, with its arithmetic shown. What nobody has said counts half and is named as a question. With too little to go on it says "not known yet".
+- **Fit and a person still decide what is proposed.** Want settles the order of roles that are close, and does two more things: a good fit you wouldn't want gets no package until you say so, and a stretch you'd love leads to "who do you know there?"
+- **Rules learned from passes count:** `skip` rules a role out, `lower` takes 2 off want. An industry you avoid caps want at 3. A must-have that the posting plainly fails rules it out.
+- **"Learn what I like":** five real postings that differ on purpose, a yes, no or maybe on each with a word on why, and a read-back you correct before anything is saved. A pattern you didn't say is called a guess. Then the same five come back scored, as a check on what was written down. Never before a first result unless you ask.
+- The Coach names a fourth kind of leak: passing on most of what you're shown.
+
+**"Show my progress."** One card that fits on a phone: what is done (drafted isn't sent), at most three things next with about how long each takes and what to say, and what is for later. No percentages, points or streaks. "Continue setup" works from the same list of steps.
+
+**A part is named when it would help, not in a tour.** One line a session at most, under the Due list: practice when an interview is booked, the Coach at about 20 applications or two quiet weeks, "learn what I like" after three passes in a row, offers side by side. Not in the first reply, and not in one about a rejection. Once for each such moment.
+
+- Tried in six simulated replies with made-up people, each written by a model given only these files. They showed three holes, now closed: a literal reading let a setup step push a booked interview and an unsent note off the card; a posting that said little scored as well as one that met the first priority; and the order of what matters most followed what the person had said before, not what they had just picked. Two more behavior cases, `learn-what-i-like` and `show-progress`. Not run yet.
+- All of this is in the no-code edition and the ChatGPT version built from it. The full edition already adds up to 10 points for preferences and reads learned rules in a program; it is taking fixes only, so it is unchanged.
+
 ## 1.14.0 (2027-01-01)
 
 **A name on a list is not a way in.** The shortlist used to put any role with a person behind it ahead of every cold one, so a weak tie could bury a role that fit far better.

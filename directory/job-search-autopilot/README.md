@@ -6,7 +6,7 @@ Find a job through people you know. Drafts networking and referral notes, tailor
 
 Version 1.14.0. Written instructions for Claude, with no code. Formerly Job Search Autopilot.
 
-A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections, one link and one screenshot at a time. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
+A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections, one link and one screenshot at a time. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each job it finds comes with three answers, kept apart: how well you meet its list, how much you'd want it, and who could get you in. Each session ends with a short list: who to ask, what to answer, what to apply for.
 
 You can start in any Claude chat, on the web or a phone. There is nothing to set up first. With no folder, each session ends with one file for you to keep; bring it back next time and it picks up where you left off.
 
@@ -18,6 +18,8 @@ The quickest start is one message: a company, the job you want, and anyone you k
 |---|---|
 | Start, with nothing set up | "help me find a job" |
 | Find a direction when you're not sure | "what else could I do?" |
+| See what's done and what to do next | "show my progress" |
+| Teach it what you like, from five real jobs | "learn what I like" |
 | Keep it all in a folder on your computer | "set up my job search" |
 | See who can get you into a company | "who do I know at Cedar Bank?" |
 | Ask someone for a referral or an intro | "draft a note to Priya about the payments role" |
