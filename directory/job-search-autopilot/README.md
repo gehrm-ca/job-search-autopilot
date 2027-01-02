@@ -6,7 +6,7 @@ Find a job through people you know. Drafts networking and referral notes, tailor
 
 Version 1.14.0. Written instructions for Claude, with no code. Formerly Job Search Autopilot.
 
-A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
+A referral is someone inside buzzing you in, and it is worth far more than one more cold resume. This plugin works out who can get you into each company you want, from the people you name, your sent email and your LinkedIn connections, one link and one screenshot at a time. It drafts the referral, intro and catch-up asks first. Then it tailors a resume from your own career story, using only numbers you approved. Each session ends with a short list: who to ask, what to answer, what to apply for.
 
 You can start in any Claude chat, on the web or a phone. There is nothing to set up first. With no folder, each session ends with one file for you to keep; bring it back next time and it picks up where you left off.
 
@@ -19,7 +19,8 @@ You can start in any Claude chat, on the web or a phone. There is nothing to set
 | Keep it all in a folder on your computer | "set up my job search" |
 | See who can get you into a company | "who do I know at Cedar Bank?" |
 | Ask someone for a referral or an intro | "draft a note to Priya about the payments role" |
-| Add your LinkedIn connections file | "add my LinkedIn connections" |
+| Start from the people who'd vouch for you | "who would vouch for me?" |
+| Add a LinkedIn connections file from before December 20, 2026 | "add my LinkedIn connections" |
 | Tailor a resume for one posting | "tailor my resume for this posting", with your resume and the link |
 | Run today's search | "run my job search now" |
 | Fill in an application and stop before Submit | "apply to Cedar Bank" |
@@ -33,10 +34,10 @@ You can start in any Claude chat, on the web or a phone. There is nothing to set
 ## What it runs, reads and sends
 
 - **Runs:** nothing of its own. The plugin is eight skills written in Markdown. It has no scripts, no hooks and no servers.
-- **Reads:** the files in the job-search folder you connect (your resume, career story and tracker, and your LinkedIn connections file if you add one); job postings and company pages, through Claude's own web search and browser; and, when you connect Gmail, your job-search email (job alerts, replies from employers, and the names of people you have written to).
+- **Reads:** the files in the job-search folder you connect (your resume, career story and tracker, and your LinkedIn connections file if you add one); a screenshot of your own LinkedIn search, when you paste one; job postings and company pages, through Claude's own web search and browser; and, when you connect Gmail, your job-search email (job alerts, replies from employers, and the names of people you have written to).
 - **Stores:** what it writes goes in that folder on your computer: your profile, career story, tailored resumes, notes, tracker and interview guides. The plugin keeps nothing anywhere else. Without a folder it works in the chat, what you paste stays in your Claude chat history, and each session ends with one file that you keep yourself.
 - **Sends:** nothing by itself. Notes and emails are drafts saved in your folder, or in your own Gmail when you ask for that, and you send them. An application form is filled in only when you ask, on the employer's own site, and you press Submit. It never messages, connects or posts on LinkedIn, and never fills in LinkedIn's Easy Apply.
-- **Other services your data reaches when you use it:** Gmail, if you connect it (reading, and a draft in your own mailbox when you ask); web search and the pages Claude opens (search words such as a job title, a city or a company name); and an employer's application form when you say "apply". What Claude reads to do the work is processed by Anthropic, like any Claude conversation.
+- **Other services your data reaches when you use it:** Gmail, if you connect it (reading, and a draft in your own mailbox when you ask); web search and the pages Claude opens (search words such as a job title, a city or a company name); LinkedIn, when you open a link Claude wrote for you (it holds the company's name and, for former colleagues, your past employers); and an employer's application form when you say "apply". What Claude reads to do the work is processed by Anthropic, like any Claude conversation.
 - **Changes:** only the files in the folder you connect.
 - No account, no server, no telemetry, and no passwords or keys.
 
@@ -50,7 +51,7 @@ Claude does these checks by reading, following written steps, and records each r
 
 | Where you use it | What it can do there | What it can't |
 |---|---|---|
-| Any Claude chat, on the web or a phone, with nothing connected | Who can get you in, from the people you name and searches you run yourself; a first job search; a resume tailored from one you paste; form answers; interview prep and drills; offers; the Coach from your own counts. Each session ends with one file you keep | Read your email, fill in a form, or save files for you |
+| Any Claude chat, on the web or a phone, with nothing connected | Who can get you in, from the people you name and LinkedIn links you open yourself; a first job search; a resume tailored from one you paste; form answers; interview prep and drills; offers; the Coach from your own counts. Each session ends with one file you keep | Read your email, fill in a form, or save files for you |
 | The same, with web search off | Everything above from what you paste in | Find openings, or confirm one on the employer's site |
 | With Gmail connected | Also reads replies and job alerts, finds people you have written to, and saves a draft in your own mailbox when you ask | Send anything |
 | With a browser | Also opens postings that need one, and fills in an employer's form and leaves it for you | Press Submit, sign in, or use LinkedIn |

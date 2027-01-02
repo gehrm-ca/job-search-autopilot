@@ -4,14 +4,22 @@ Newest first. Versions follow [semantic versioning](https://semver.org): a new f
 
 ## Unreleased
 
-**Your LinkedIn connections file has a place.** The no-code edition and the ChatGPT version built from it never asked for it.
+**Finding who you know, now that LinkedIn's file has no companies.** Since December 20, 2026 the file LinkedIn gives you holds names, profile links and dates, so someone starting today can't look people up by company in it. In the no-code edition and the ChatGPT version built from it:
 
-- **Setup offers it once, after the first result,** and again in "continue setup": how to ask LinkedIn for it, and to save it in the Job Search folder's inbox, where it stays from one session to the next. It never holds up a first result.
+- **One link and one screenshot, in place of a search set up by hand.** "Who can get me in?" writes up to three LinkedIn links that open with the filter already on: former colleagues at the company, everyone you're connected to there, and, when both are empty, who could introduce you. You open one and paste a screenshot. Claude still never opens LinkedIn, and a link holds employer names only, never a person's.
+- **The screenshot is sorted by what it says:** there now, used to be there, or it doesn't say. Nobody's employer is guessed. Someone who left is asked who they still know there.
+- **"Who would vouch for me?"** starts from people instead of companies: up to ten, where each works now, and a next step for each. It is the first step of "continue setup", and the question asked when nobody is known at a company.
+- The three links were opened on LinkedIn on January 1, 2027, in one account on a computer. A free account and the phone app are not tested, so the filters to choose by hand are still there for a link that opens without them.
+
+**An older LinkedIn connections file has a place.** The no-code edition never asked for it.
+
+- **Setup asks one question after the first result:** do you have one from before December 20, 2026? It goes in the Job Search folder's inbox, where it stays from one session to the next. It never holds up a first result. A new file is optional and the last step of "continue setup", because it can't say who works where.
 - **"Who can get me in?" uses it as a source,** by searching it for a company or a name, never by reading it all. A file from before December 20, 2026 lists where each person worked, so it finds people by company. LinkedIn has left companies, titles and email addresses out since then, so a newer file only tells whether someone named elsewhere is a connection, and both skills say so.
 - **Only the people who matter to the search** are written in the contacts file, and no email address from it. The listing and PRIVACY.md say the file is read.
 - **Gmail is named in the first "who can get me in?" answer** when it isn't connected, in one line that waits for nothing. Before, it came up only after the first result, when that search was over.
-- **A tailored resume as the first result ends with the way in to that company:** the LinkedIn search to run, written out.
-- The full edition already asks for the file and matches it in a program, so it is unchanged.
+- **A tailored resume as the first result ends with the way in to that company:** the LinkedIn links to open.
+- The full edition already matches the file in a program, asks who works where when it has names only, and can read a company's LinkedIn page in the browser. It is taking fixes only, so it is unchanged.
+- One more behavior grader (a LinkedIn link that opens already filtered), not run yet.
 
 ## 1.14.0 (2027-01-01)
 
