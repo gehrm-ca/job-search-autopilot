@@ -51,7 +51,9 @@ When they say they applied (or Gmail shows the receipt): set the row's status to
 
 When the user passes on a role ("pass on this one", "not for me"), ask why in a word, offering a few: location, level, pay, domain, company, size, travel, title. Record it in the row's `notes` and set the status to Skipped. Don't argue or ask twice; "no reason" is fine.
 
-When the same reason has come up three times, propose one rule in one line, in their words: "You've passed on three roles that need relocation. Skip those from now on?" On a yes, add it to `profile/criteria.md` under "Learned from roles you passed on", marked `skip` for a deal-breaker or `lower` for a dislike. On a no, don't raise it again.
+When the same reason has come up three times, propose one rule in one line, in their words: "You've passed on three roles that need relocation. Skip those from now on?" On a yes, add it to `profile/criteria.md` under "Learned from roles you passed on", marked `skip` for a deal-breaker (it rules the role out) or `lower` for a dislike (it takes 2 off want), with the date. On a no, don't raise it again.
+
+When they say they like one, ask what in a word and keep it in `notes` too. Three likes for the same reason that isn't in `profile/criteria.md` get the same one-line offer: "You've liked three in health care. Add it to what you want?"
 
 ## Never
 

@@ -17,9 +17,36 @@ Newest first. Versions follow [semantic versioning](https://semver.org): a new f
 - **"Who can get me in?" uses it as a source,** by searching it for a company or a name, never by reading it all. A file from before December 20, 2026 lists where each person worked, so it finds people by company. LinkedIn has left companies, titles and email addresses out since then, so a newer file only tells whether someone named elsewhere is a connection, and both skills say so.
 - **Only the people who matter to the search** are written in the contacts file, and no email address from it. The listing and PRIVACY.md say the file is read.
 - **Gmail is named in the first "who can get me in?" answer** when it isn't connected, in one line that waits for nothing. Before, it came up only after the first result, when that search was over.
-- **A tailored resume as the first result ends with the way in to that company:** the LinkedIn links to open.
+- **A tailored resume as the first result is followed by the way in to that company:** the LinkedIn links to open.
 - The full edition already matches the file in a program, asks who works where when it has names only, and can read a company's LinkedIn page in the browser. It is taking fixes only, so it is unchanged.
 - One more behavior grader (a LinkedIn link that opens already filtered), not run yet.
+
+**A first result in the next reply.** Read from the 1.14.0 text, a new user answered about four messages before seeing a draft: five inputs, a check of every number on the resume, a choice of what to do first, and who they know. Now it is one.
+
+- **One opening message:** a company, the job, and anyone they know there. What they answer decides the result, and the next reply carries it. Place, must-haves and two more companies are no longer asked for up front.
+- **Nothing is looked up before a first note.** It names the company and the kind of work, never a posting, and carries no number. Anything missing is the reply's one question, with the draft already there.
+- **Knowing nobody still gets a draft:** a starter note for whoever the LinkedIn links turn up, with the name and the shared link as its only gaps, labeled as not ready to send.
+- **Numbers are checked only for a resume, and only the ones that resume would use.** One that isn't confirmed still stays out.
+- **The first reply is short.** The folder, what to connect, safety, the file to keep and the Due list wait for the next one, unless the user says they can't come back, and things to connect then come one at a time. "Save my search" gives the file at any time.
+- **No more choosing the first result.** The second one is offered in a line under the first.
+- **A LinkedIn profile saved as a PDF is accepted as the resume,** with the steps, and what it leaves out is said rather than filled in.
+- One more behavior case, `first-message`. Not run yet.
+- The full edition takes fixes only, and its quick start runs in a program, so it is unchanged.
+
+**What you want now counts, and has its own number.** The no-code edition asked for industries, company size and what matters most, and learned rules from roles you passed on. Nothing read them: the scoring text said preferences only break ties, with no rule for it.
+
+- **Each role shows three things apart:** fit (how well you meet its list), want (0 to 10, how much you'd want it) and the way in. Want comes from what matters most, in order, then industry, company size, target pay and work model, with its arithmetic shown. What nobody has said counts half and is named as a question. With too little to go on it says "not known yet".
+- **Fit and a person still decide what is proposed.** Want settles the order of roles that are close, and does two more things: a good fit you wouldn't want gets no package until you say so, and a stretch you'd love leads to "who do you know there?"
+- **Rules learned from passes count:** `skip` rules a role out, `lower` takes 2 off want. An industry you avoid caps want at 3. A must-have that the posting plainly fails rules it out.
+- **"Learn what I like":** five real postings that differ on purpose, a yes, no or maybe on each with a word on why, and a read-back you correct before anything is saved. A pattern you didn't say is called a guess. Then the same five come back scored, as a check on what was written down. Never before a first result unless you ask.
+- The Coach names a fourth kind of leak: passing on most of what you're shown.
+
+**"Show my progress."** One card that fits on a phone: what is done (drafted isn't sent), at most three things next with about how long each takes and what to say, and what is for later. No percentages, points or streaks. "Continue setup" works from the same list of steps.
+
+**A part is named when it would help, not in a tour.** One line a session at most, under the Due list: practice when an interview is booked, the Coach at about 20 applications or two quiet weeks, "learn what I like" after three passes in a row, offers side by side. Not in the first reply, and not in one about a rejection. Once for each such moment.
+
+- Tried in six simulated replies with made-up people, each written by a model given only these files. They showed three holes, now closed: a literal reading let a setup step push a booked interview and an unsent note off the card; a posting that said little scored as well as one that met the first priority; and the order of what matters most followed what the person had said before, not what they had just picked. Two more behavior cases, `learn-what-i-like` and `show-progress`. Not run yet.
+- All of this is in the no-code edition and the ChatGPT version built from it. The full edition already adds up to 10 points for preferences and reads learned rules in a program; it is taking fixes only, so it is unchanged.
 
 ## 1.14.0 (2027-01-01)
 

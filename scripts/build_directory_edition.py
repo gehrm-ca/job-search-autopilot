@@ -271,6 +271,8 @@ TEMPLATES = [
     ]),
     ("profile/criteria.md", [
         ("(also in `target-companies.csv`, tier 1)", "(also in `profile/target-companies.csv`, tier 1)"),
+        ("## What matters most (ranked; becomes the tie-breaker weights)", "## What matters most (ranked; counts most in the want score)"),
+        ("## Timeline\n", "## Learned from roles you passed on\n\nEach line: the rule in your words, `skip` (never show these) or `lower` (show them further down), and the date.\n\n-\n\n## Timeline\n"),
     ]),
     ("profile/voice.md", []),
     ("profile/style-rules.md", []),
@@ -322,6 +324,8 @@ This folder is your job search. Claude reads and writes everything here, and you
 | You want to | Say |
 |---|---|
 | Finish or redo setup | "continue setup" |
+| See what is done and what to do next | "show my progress" |
+| Show it what you like, from five real jobs | "learn what I like" |
 | See who can get you into a company | "who do I know at <company>?" |
 | Draft a note to someone | "draft a note to <name> about <role>" |
 | Tailor a resume for one posting | "tailor my resume for <link>" |

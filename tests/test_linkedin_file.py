@@ -13,7 +13,9 @@ EDITIONS = {"directory": REPO / "directory/job-search-autopilot/skills", "chatgp
 @pytest.fixture(params=sorted(EDITIONS))
 def skills(request) -> dict:
     root = EDITIONS[request.param]
-    return {n: (root / n / "SKILL.md").read_text(encoding="utf-8") for n in ("job-search-setup", "networking-and-referrals")}
+    out = {n: (root / n / "SKILL.md").read_text(encoding="utf-8") for n in ("job-search-setup", "networking-and-referrals")}
+    out["progress"] = (root / "job-search-setup/references/progress.md").read_text(encoding="utf-8")     # the steps of "continue setup"
+    return out
 
 
 def section(text: str, heading: str) -> str:
@@ -30,7 +32,7 @@ def test_setup_says_how_to_get_it_and_where_it_lives(skills):
 def test_it_never_holds_up_the_first_result(skills):
     setup = skills["job-search-setup"]
     assert "Never hold up a first result for it" in section(setup, "Their LinkedIn connections file")
-    start = section(setup, "The ten-minute start")
+    start = section(setup, "The quick start")
     assert start.index("A first result.") < start.index("an older LinkedIn connections file")
     assert "LinkedIn connections" not in start[: start.index("A first result.")]
 
@@ -56,7 +58,7 @@ def test_a_new_file_is_never_pushed(skills):
     setup = skills["job-search-setup"]
     part = section(setup, "Their LinkedIn connections file")
     assert "don't suggest asking for a new one" in part and part.index("They have one.") < part.index("They want a new one anyway")
-    steps = [x for x in section(setup, "Continue setup: one short step at a time").splitlines() if x[:1].isdigit()]
+    steps = [x for x in section(skills["progress"], "The steps, in order").splitlines() if x[:1].isdigit()]
     assert "vouch for them" in steps[0] and "LinkedIn connections file" not in steps[0]
     assert "A new LinkedIn connections file" in steps[-1] and "optional and last" in steps[-1]
 
@@ -103,8 +105,8 @@ def test_gmail_is_named_early_and_never_waited_for(skills):
 
 
 def test_a_first_resume_still_leads_to_a_person(skills):
-    line = next(x for x in skills["job-search-setup"].splitlines() if x.startswith("- **One tailored resume:**"))
-    assert "the way in to that same company" in line and "paste a screenshot" in line
+    line = next(x for x in skills["job-search-setup"].splitlines() if x.startswith("**The second result,"))
+    assert "the way in to that company after a resume" in line and "paste a screenshot" in line
 
 
 def test_the_listing_and_the_privacy_page_say_it_is_read():

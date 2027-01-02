@@ -1,6 +1,6 @@
 ---
 name: find-jobs
-description: "Finds jobs that fit, starting in the chat with nothing set up, and runs the daily job search session for Buzz Me In. Reads job-search email for replies and new leads, puts asks to people the user knows first, finds roles that fit, confirms each at the employer's own site, screens out likely ghost jobs and scams, scores them for fit and access, builds tailored packages for the best ones, drafts notes and follow-ups, and ends with a short summary. Everything is a draft; nothing is sent or submitted. Use when the user says 'help me find a job', 'find me jobs', 'I need a job', 'I got laid off', 'run my job search now', 'any new roles today?', 'do today's run', 'what should I do today?', or when a scheduled task asks for the daily job search."
+description: "Finds jobs that fit, starting in the chat with nothing set up, and runs the daily job search session for Buzz Me In. Reads job-search email for replies and new leads, puts asks to people the user knows first, finds roles that fit, confirms each at the employer's own site, screens out likely ghost jobs and scams, scores them for fit, for how much the user would want them and for a way in, builds tailored packages for the best ones, drafts notes and follow-ups, and ends with a short summary. Everything is a draft; nothing is sent or submitted. Use when the user says 'help me find a job', 'find me jobs', 'I need a job', 'I got laid off', 'run my job search now', 'any new roles today?', 'do today's run', 'what should I do today?', or when a scheduled task asks for the daily job search."
 license: MIT
 ---
 
@@ -21,7 +21,7 @@ Someone who asks for help finding a job should see real openings in the first fe
 1. **Use what they've already said.** Then ask, in one message, only for what is missing of three things: the job they want, where (a city, remote, or both), and their resume. No resume to hand is fine: their last two jobs in a few words will do. Once the job and the place are known, start. Don't wait for the resume. If they don't know what job they want, follow the not-sure reference in the job-search-setup skill first, then search for the role they pick.
 2. **Find up to three openings,** with at most three web searches: Step 4 for where to look, then `references/is-this-real.md` on each. Open every one on the employer's own site. Prefer the last 30 days; leave out anything 60 or more days old. If fewer than three hold up, show those and say so.
 3. **Show each in two or three lines:** the title, the employer and the place; the pay when it is posted; its age, or that the page gives no date; the link; and why it fits. If the page would not open or only the employer's general careers page came up, leave that one out. With a resume or a job history, say what they meet and the biggest gap. With neither, don't score it.
-4. **Ask which one they like, and offer the two next steps for it:** who might get them in there (the **networking-and-referrals** skill), or a resume written for it (the **tailor-resume-and-cover-letter** skill). Do the one they pick, in this chat.
+4. **Ask which one they like, and what puts them off the others, in a word.** Their reasons are the start of what they want: keep them (the preferences reference in the job-search-setup skill says where). Then offer the two next steps for the one they like: who might get them in there (the **networking-and-referrals** skill), or a resume written for it (the **tailor-resume-and-cover-letter** skill). Do the one they pick, in this chat.
 5. **Only after that first result,** give them the one file to keep and the Due list (the **job-search-setup** skill, "One file to keep" and "What is due"), and say once that the same skill can keep it all in a folder on their computer ("set up my job search").
 
 ## Step 0: before starting
@@ -53,11 +53,11 @@ Follow `references/sources.md`. Every candidate needs the full posting text and 
 
 ## Step 5: is it real, then score
 
-`references/is-this-real.md` on every candidate, then `references/scoring.md`: knockouts, fit, access, shortlist. Record every role read as one tracker row: Shortlisted, Found or Skipped with the reason.
+`references/is-this-real.md` on every candidate, then `references/scoring.md`: knockouts, fit, access, want, shortlist. Record every role read as one tracker row: Shortlisted, Found or Skipped with the reason.
 
 ## Step 6: build packages
 
-For the top shortlisted roles, in order, follow the **tailor-resume-and-cover-letter** skill in full, including every check. Build in the shortlist's order (`references/scoring.md`, "Order"): roles where someone has acted or will vouch first, then the rest by fit, with a weak tie counting for a little. Cold applications stay at most `cold_per_day` a day, and only while the week is under `cold_apps_per_week`.
+For the top shortlisted roles, in order, follow the **tailor-resume-and-cover-letter** skill in full, including every check. Build in the shortlist's order (`references/scoring.md`, "Order"): roles where someone has acted or will vouch first, then the rest by fit, with a weak tie and want counting for a little. None for a role with a want of 3 or less until the user says so, unless someone there has acted or will vouch. Cold applications stay at most `cold_per_day` a day, and only while the week is under `cold_apps_per_week`.
 
 **Referral first.** When someone at a top-tier company could refer the user and they haven't applied, draft the referral ask and list the package under "Send", not under "Apply". Once the user says the ask went out, wait two days for an answer; after that it's listed under Apply either way.
 
@@ -74,11 +74,11 @@ Write `digests/<YYYY-MM-DD>.md` and give the same text as the final message, at 
 2. Assumptions made, if nobody was there to ask.
 3. **Offer**, then **Reply today** (with each drafted reply), then **Coming up** (interviews, with the guide).
 4. **Send**: the asks and notes, each with the person, how they know them and where the draft is.
-5. **Apply**: numbered packages, each with the fit line, the Not claimed terms, any "Check first:" signal, and the files.
-6. **Found**: worth a look, not packaged.
+5. **Apply**: numbered packages, each with fit, want and the way in, the fit line, the Not claimed terms, any "Check first:" signal, and the files.
+6. **Found**: worth a look, not packaged, each with the same three and why it waits. A stretch they'd love comes first, with who to look for there.
 7. **Checked**: how many postings were read, how many skipped and the main reasons, and how many looked like scams, even when that is none.
 8. **What I couldn't do**, and one line that the checks were done by reading.
-9. **Due**: the dated next steps (the job-search-setup skill, "What is due").
+9. **Due**: the dated next steps, then at most one line on a part whose moment has come (the job-search-setup skill, "What is due").
 
 Then set `last_run` in `settings/config.json` to the date, changing nothing else in the file. When Gmail is connected and the user asked for the summary by email, save it as a draft addressed to their own address; never send it.
 

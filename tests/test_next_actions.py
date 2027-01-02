@@ -14,7 +14,7 @@ def read(rel: str) -> str:
 
 
 def test_a_weak_tie_counts_for_a_little_and_never_buries_a_better_fit():
-    order = read("find-jobs/references/scoring.md").split("## 5. Order")[1].split("## 6.")[0]
+    order = read("find-jobs/references/scoring.md").split("## 6. Order")[1].split("## 7.")[0]
     assert "`inbound`, `referral`, `hm-post`" in order and "these come first" in order
     assert "`former-employer` or `1st-degree`" in order and "for ordering only" in order
     assert "`propose_fit_cold` and `propose_fit_first_degree` (15 by default)" in order      # no new setting

@@ -436,14 +436,14 @@ def test_a_pasted_resume_is_enough_to_tailor_one():
     first = section(text, "## First time")
     assert "don't stop and don't send the user to setup" in first
     assert "Which of these are right as written?" in first and "stays out" in first      # the numbers rule still holds
-    assert first.index("The numbers.") < first.index("Only after they have the resume")
+    assert first.index("The numbers, only the ones") < first.index("Only after they have the resume")
 
 
 def test_setup_gives_a_first_result_before_any_housekeeping():
     text = (SKILLS / "job-search-setup" / "SKILL.md").read_text(encoding="utf-8")
     assert "The first result comes before any housekeeping" in text
     assert text.index("**A first result.") < text.index("**Then the housekeeping, once:**")
-    assert "If it isn't to hand: their last two jobs" in text
+    assert "If it isn't to hand, either of these will do" in text and "**Their last two jobs:**" in text
 
 
 # ---------- 1.10.1: what the first run in a fresh session missed
