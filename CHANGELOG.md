@@ -17,9 +17,21 @@ Newest first. Versions follow [semantic versioning](https://semver.org): a new f
 - **"Who can get me in?" uses it as a source,** by searching it for a company or a name, never by reading it all. A file from before December 20, 2026 lists where each person worked, so it finds people by company. LinkedIn has left companies, titles and email addresses out since then, so a newer file only tells whether someone named elsewhere is a connection, and both skills say so.
 - **Only the people who matter to the search** are written in the contacts file, and no email address from it. The listing and PRIVACY.md say the file is read.
 - **Gmail is named in the first "who can get me in?" answer** when it isn't connected, in one line that waits for nothing. Before, it came up only after the first result, when that search was over.
-- **A tailored resume as the first result ends with the way in to that company:** the LinkedIn links to open.
+- **A tailored resume as the first result is followed by the way in to that company:** the LinkedIn links to open.
 - The full edition already matches the file in a program, asks who works where when it has names only, and can read a company's LinkedIn page in the browser. It is taking fixes only, so it is unchanged.
 - One more behavior grader (a LinkedIn link that opens already filtered), not run yet.
+
+**A first result in the next reply.** Read from the 1.14.0 text, a new user answered about four messages before seeing a draft: five inputs, a check of every number on the resume, a choice of what to do first, and who they know. Now it is one.
+
+- **One opening message:** a company, the job, and anyone they know there. What they answer decides the result, and the next reply carries it. Place, must-haves and two more companies are no longer asked for up front.
+- **Nothing is looked up before a first note.** It names the company and the kind of work, never a posting, and carries no number. Anything missing is the reply's one question, with the draft already there.
+- **Knowing nobody still gets a draft:** a starter note for whoever the LinkedIn links turn up, with the name and the shared link as its only gaps, labeled as not ready to send.
+- **Numbers are checked only for a resume, and only the ones that resume would use.** One that isn't confirmed still stays out.
+- **The first reply is short.** The folder, what to connect, safety, the file to keep and the Due list wait for the next one, unless the user says they can't come back, and things to connect then come one at a time. "Save my search" gives the file at any time.
+- **No more choosing the first result.** The second one is offered in a line under the first.
+- **A LinkedIn profile saved as a PDF is accepted as the resume,** with the steps, and what it leaves out is said rather than filled in.
+- One more behavior case, `first-message`. Not run yet.
+- The full edition takes fixes only, and its quick start runs in a program, so it is unchanged.
 
 ## 1.14.0 (2027-01-01)
 

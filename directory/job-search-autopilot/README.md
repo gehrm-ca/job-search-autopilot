@@ -10,6 +10,8 @@ A referral is someone inside buzzing you in, and it is worth far more than one m
 
 You can start in any Claude chat, on the web or a phone. There is nothing to set up first. With no folder, each session ends with one file for you to keep; bring it back next time and it picks up where you left off.
 
+The quickest start is one message: a company, the job you want, and anyone you know there. The next reply has a note ready for you to check. Your resume can wait until you want one tailored, and your LinkedIn profile saved as a PDF will do in its place.
+
 ## What you can say
 
 | You want to | Say |
@@ -27,6 +29,7 @@ You can start in any Claude chat, on the web or a phone. There is nothing to set
 | Prepare for an interview, practice, or review a call | "prep me for Cedar Bank", "drill me", "debrief Cedar Bank" |
 | Handle an offer | "I got an offer", "compare my offers" |
 | Find where the search is stuck | "coach me" |
+| Keep what you have, with no folder | "save my search" |
 | Pick up where you left off, with no folder | "pick up my job search", with the file it gave you last time |
 | Help someone else get in | "someone asked me for a referral" |
 | See how your search went, in counts only | "share my outcome card" |

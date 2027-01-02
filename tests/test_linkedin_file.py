@@ -30,7 +30,7 @@ def test_setup_says_how_to_get_it_and_where_it_lives(skills):
 def test_it_never_holds_up_the_first_result(skills):
     setup = skills["job-search-setup"]
     assert "Never hold up a first result for it" in section(setup, "Their LinkedIn connections file")
-    start = section(setup, "The ten-minute start")
+    start = section(setup, "The quick start")
     assert start.index("A first result.") < start.index("an older LinkedIn connections file")
     assert "LinkedIn connections" not in start[: start.index("A first result.")]
 
@@ -103,8 +103,8 @@ def test_gmail_is_named_early_and_never_waited_for(skills):
 
 
 def test_a_first_resume_still_leads_to_a_person(skills):
-    line = next(x for x in skills["job-search-setup"].splitlines() if x.startswith("- **One tailored resume:**"))
-    assert "the way in to that same company" in line and "paste a screenshot" in line
+    line = next(x for x in skills["job-search-setup"].splitlines() if x.startswith("**The second result,"))
+    assert "the way in to that company after a resume" in line and "paste a screenshot" in line
 
 
 def test_the_listing_and_the_privacy_page_say_it_is_read():

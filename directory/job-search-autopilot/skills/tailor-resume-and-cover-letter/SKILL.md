@@ -14,9 +14,9 @@ Everything a package says must be true and traceable to `resume/career-corpus.md
 
 If `resume/career-corpus.md` or `resume/approved-numbers.md` is missing or empty, don't stop and don't send the user to setup. Start from what they have:
 
-1. **The resume** in the chat or attached is the career story for this package. If there isn't one, ask for it. If they don't have one, ask for their last two or three jobs: the title, the employer, the years, and what they did there.
+1. **The resume** in the chat or attached is the career story for this package. If there isn't one, ask for it, and say that their LinkedIn profile saved as a PDF will do (on a computer: their own profile, the More or Resources button, then Save to PDF). If they have neither, ask for their last two or three jobs: the title, the employer, the years, and what they did there.
 2. **The posting.** If they haven't given one, ask for a link or the text. If they have no job in mind, offer to find one (the **find-jobs** skill).
-3. **The numbers.** List every line of the resume that claims a number and ask once: "Which of these are right as written? Say 'all', the ones that are, and any that are estimates." Those are the approved numbers. A number they don't confirm stays out.
+3. **The numbers, only the ones this resume would use.** Read the posting and choose the lines for it first (sections 1 to 3). Then list the numbers in those lines and ask once: "Which of these are right as written? Say 'all', the ones that are, and any that are estimates." Those are the approved numbers. A number they don't confirm stays out. When the chosen lines hold no number, ask nothing and go on. Say in one line which numbers on their resume weren't used or checked.
 4. **Then sections 1 to 7 below.** With no folder, each file they name is kept as a section of this chat. Show the fit line, the resume, the letter if there is one, the **Not claimed** list and the check results; mention the rest only if asked.
 5. **Only after they have the resume,** give them the one file to keep and the Due list (the **job-search-setup** skill, "One file to keep" and "What is due"), and say once that the same skill can keep it all in a folder ("set up my job search").
 
