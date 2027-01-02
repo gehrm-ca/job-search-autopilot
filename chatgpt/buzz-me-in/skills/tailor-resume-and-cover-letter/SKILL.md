@@ -38,7 +38,7 @@ List the stated requirements. Mark each supported, partly supported or not suppo
 - the fit line: `Fit 82: meets 7 of 8; gaps: card issuing`
 - the lead story: `Lead story: <story> because the posting says "<phrase>"`
 
-If fit is below 50, say so before building and ask whether to continue.
+If fit is below 50, say so before building and ask whether to continue. When what they want is on file, give want beside fit (the scoring reference in the find-jobs skill), and ask the same before building for a want of 3 or less. With nothing on file, don't bring it up.
 
 ## 4. Write the resume
 
