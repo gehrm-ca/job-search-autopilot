@@ -1,6 +1,6 @@
 ---
 name: networking-and-referrals
-description: "Works out who can get the user into a company (people they name, their sent email, former employers and schools, and LinkedIn searches they run themselves) and drafts referral, intro, catch-up and reconnect asks, recruiter and hiring-manager notes, follow-ups, thank-yous, speed-up and withdrawal notes in the user's own voice for Buzz Me In. Every note is a draft the user sends. Use when the user says 'who do I know at this company?', 'who can get me in?', 'who can buzz me in?', 'who is my best way in?', 'ask someone for a referral', 'draft a note', 'follow up with the recruiter', 'write a thank-you', 'reply to this message', 'ask for feedback', 'someone asked me for a referral', 'help me refer a friend', or when the daily session drafts the day's asks and notes."
+description: "Works out who can get the user into a company (people they name, their sent email, former employers and schools, and LinkedIn searches they run themselves) and drafts referral, intro, catch-up and reconnect asks, recruiter and hiring-manager notes, follow-ups, thank-yous, speed-up and withdrawal notes in the user's own voice for Buzz Me In. Every note is a draft the user sends. Use when the user says 'who do I know at this company?', 'who can get me in?', 'who can buzz me in?', 'who is my best way in?', 'who would vouch for me?', 'ask someone for a referral', 'draft a note', 'follow up with the recruiter', 'write a thank-you', 'reply to this message', 'ask for feedback', 'someone asked me for a referral', 'help me refer a friend', or when the daily session drafts the day's asks and notes."
 license: MIT
 ---
 
@@ -17,16 +17,36 @@ Applications with a person behind them get answers far more often than cold ones
 **The reply has four parts, in this order, each with its label. It isn't finished until all four are there, however short they are:**
 
 1. **Best way in:** the person, how the user knows them, the tie, and the ask.
-2. **Next place to look:** the best source not checked yet, and exactly what to type or choose there. Usually the LinkedIn search in source 4 below.
-3. **One question:** the one answer that would make the note stronger, such as the role they want or what the two of them worked on.
+2. **Next place to look:** the best source not checked yet, and exactly what to open, type or choose there. Usually the LinkedIn links in source 5 below, written out ready to open. When Gmail isn't connected, add one line: "Connect Gmail and I can also check who you've written to there." Say it once and never wait for it.
+3. **One question:** the one answer that would make the note stronger, such as the role they want or what the two of them worked on. When nobody is known at the company, it is the question in "Start from the people", below.
 4. **Draft:** the note to the warmest person, ready to send (sections 2 to 5), signed with the user's first name when it is known.
 
-For each company the user names (three is a good start), gather people from these four sources and no others, cheapest first, and write each person once in `data/contacts.csv`. Don't search chat apps, calendars or other files, even when they are connected, unless the user asks:
+For each company the user names (three is a good start), gather people from these five sources and no others, cheapest first, and write each person once in `data/contacts.csv`. Don't search chat apps, calendars or other files, even when they are connected, unless the user asks:
 
 1. **People they name.** Ask once: "Who do you know at any of these, however slightly?" These win over every other source.
 2. **Their career story.** `resume/career-corpus.md` lists former employers and schools. Someone now at a target company who overlapped with the user at a former employer is a colleague; a shared school is an alum.
 3. **Their sent email** (only when Gmail is connected; read-only). Search sent mail from the last three years for the company's name and its email domain. Keep, for each person the user wrote to: the name, the company, when they last wrote, and at most eight words of your own on how they know each other. Never keep an email address in the contacts file unless the user asks, and never quote message text.
-4. **LinkedIn, by the user's own hand.** The assistant doesn't open LinkedIn. Ask the user to run this search themselves and paste back the names and headlines: on LinkedIn, search People, filter Connections to "1st", and filter Current company to the company. For a company with nobody, the same search with "2nd" shows who could introduce them, and their school's alumni page shows alumni there. Three searches take about three minutes.
+4. **Their LinkedIn connections file,** when it is in the folder's inbox or in this chat. Search it for the company or for a name; never read it from top to bottom, and never show it. Read its first lines to see which kind it is:
+   - **It has a company column** (asked for before December 20, 2026): search for the company's name. Each company is as old as the file, so call the match "there as of" the file's date, and have the user check where the person works now before a note names it.
+   - **It has names, profile links and dates only** (any asked for since): it can't say who works where. Use it to check a name found another way (the recruiter or hiring manager in the posting, the company's own team page, sent email): whether that person is a connection, and since when. Then go on to source 5 for the company. Never guess an employer from a name.
+
+   Write only the people who matter to this search in the contacts file, never the whole list and never an email address from it.
+5. **LinkedIn: you write the link, the user opens it and pastes a screenshot.** The assistant doesn't open LinkedIn. Each link goes to LinkedIn's own people search results page with two values, `keywords` and `network`, encoded so that one click opens it with the filter already on:
+
+   | Link, in this order | `keywords` | `network` |
+   |---|---|---|
+   | Former colleagues there (when their employers are known) | their last three employers, each in double quotes, joined by OR inside one pair of parentheses, then the company in double quotes | `["F"]` |
+   | Everyone they're connected to there | the company's name alone, with no quotes | `["F"]` |
+   | Who could introduce them (only when the first two show nobody) | the company in double quotes | `["S"]` |
+
+   Nothing else goes in a link: employer names and the connection degree, never a person's name. Show each as a link with a plain label, and say: "Open the first one, take a screenshot and paste it here. If it's empty, open the second." Copied names and headlines do as well. If a link opens with no filter on, they choose "1st" under Connections and the company under Current company. With several companies, do the one they want most first: LinkedIn limits how much an account can search in a month. With nobody at either degree, their school's alumni page on LinkedIn shows alumni there.
+
+   **Read the screenshot, and sort each person by what it says, never by a guess.** The page lists people whose profile mentions the company, so some have left and some never worked there.
+   - **There now:** the headline or the line under it says so.
+   - **Used to be there:** the dates are in the past. Not a referral, but worth one question: who do they still know there?
+   - **It doesn't say:** ask the user, or have them open that profile.
+
+   People from a former employer come first, once the user confirms they worked together. On the third link the useful names are the mutual connections: they are who to ask for the intro. Write down only the people who matter to this search.
 
 Then the tie, for each person. Ask; never infer closeness from a connection alone.
 
@@ -38,7 +58,15 @@ Then the tie, for each person. Ask; never infer closeness from a connection alon
 | connected | A connection with no real history | A catch-up, or nothing yet |
 | alum | Same school or former employer, not known personally | One short catch-up ask |
 
-Show the result as a short table for each company: the person, how they know them, the tie, and the ask. With nobody at a company, say so and offer the next best step: a second-degree introduction, an alum, or the recruiter named in the posting. Never invent a person, a title or a link. A hiring manager is named only when the posting or a public page names them; an inferred one is labeled "likely" with the evidence.
+Show the result as a short table for each company: the person, how they know them, the tie, and the ask. With nobody at a company, say so and offer the next best step: a second-degree introduction, an alum, or the recruiter named in the posting. Never invent a person, a title, or a link to a profile or a posting; the search links in source 5 are yours to build. A hiring manager is named only when the posting or a public page names them; an inferred one is labeled "likely" with the evidence.
+
+**Start from the people** (they say "who would vouch for me?", nobody is known at the company, or "continue setup" reaches it). Someone who would vouch is worth more than a page of connections. Ask once: "Name up to ten people who'd vouch for you, and where each one works now. Old managers, teammates, clients and classmates are a good place to look, and so is anyone who wrote you a LinkedIn recommendation." Write each in `data/contacts.csv` with the tie the user gives and today's date beside the company. Then give each one a next step, in a short table:
+
+- **At a company the user wants:** the way in. Draft that ask first.
+- **At an employer that hires for the user's role:** offer it as a target company, and say who is there. Check its careers page first, for at most three employers a session.
+- **Anywhere else:** a catch-up with one question: who do they know at the company the user wants most?
+
+Never fill in where someone works from memory. "I don't know" stays blank, and asking them is a good reason for a catch-up.
 
 **Never stop at the name.** With no role named, draft the catch-up or intro version in the same reply and leave out what you don't know; the question in part 3 is how you get it.
 
